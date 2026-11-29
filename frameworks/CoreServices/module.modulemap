@@ -8,4 +8,15 @@ framework module CoreServices [system] {
     export *
     module * { export * }
   }
+
+  framework module FSEvents [system] {
+    umbrella header "FSEvents.h"
+    export *
+  }
+
+  framework module LaunchServices [system] {
+    umbrella header "LaunchServices.h"
+    export *
+    module * { export * }
+  }
 }

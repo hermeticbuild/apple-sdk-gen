@@ -5,6 +5,8 @@ LAUNCH_SERVICES_INSTALL_NAME := /System/Library/Frameworks/CoreServices.framewor
 CARBON_CORE_STAGE = $(CORE_SERVICES_CHILDREN)/CarbonCore.framework
 CARBON_CORE_INSTALL_NAME := /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/CarbonCore
 CARBON_HEADER_SOURCE = $(INPUTS)/sources/$(SDK)/CarbonHeaders
+FSEVENTS_STAGE = $(CORE_SERVICES_CHILDREN)/FSEvents.framework
+FSEVENTS_INSTALL_NAME := /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/FSEvents
 LLVM_READTAPI ?= $(dir $(CLANG))llvm-readtapi
 
 CoreServices: require-stage CoreFoundation-versioned-tbd
@@ -19,6 +21,14 @@ CoreServices: require-stage CoreFoundation-versioned-tbd
 		-extra-public-header "$(CARBON_CORE_STAGE)/Headers/Endian.h",$(CARBON_CORE_STAGE)/Versions/A/CarbonCore.tbd)
 	test -s "$(CARBON_CORE_STAGE)/Versions/A/CarbonCore.tbd"
 	ln -s Versions/A/CarbonCore.tbd "$(CARBON_CORE_STAGE)/CarbonCore.tbd"
+	mkdir -p "$(FSEVENTS_STAGE)/Headers" "$(FSEVENTS_STAGE)/Versions/A"
+	install -m 644 CoreServices/Headers/FSEvents.h "$(FSEVENTS_STAGE)/Headers/"
+	ln -sf ../Versions/A/Frameworks/FSEvents.framework/Headers/FSEvents.h "$(CORE_SERVICES_STAGE)/Headers/FSEvents.h"
+	$(call installapi,-iframework"$(STAGE)" -iframework"$(CORE_SERVICES_CHILDREN)" --filetype=tbd-v4 -fapplication-extension \
+		-install_name "$(FSEVENTS_INSTALL_NAME)" \
+		-extra-public-header "$(FSEVENTS_STAGE)/Headers/FSEvents.h",$(FSEVENTS_STAGE)/Versions/A/FSEvents.tbd)
+	test -s "$(FSEVENTS_STAGE)/Versions/A/FSEvents.tbd"
+	ln -s Versions/A/FSEvents.tbd "$(FSEVENTS_STAGE)/FSEvents.tbd"
 	mkdir -p "$(LAUNCH_SERVICES_STAGE)/Headers" "$(LAUNCH_SERVICES_STAGE)/Versions/A"
 	install -m 644 CoreServices/LaunchServices/*.h "$(LAUNCH_SERVICES_STAGE)/Headers/"
 	ln -s ../Versions/A/Frameworks/LaunchServices.framework/Headers/LaunchServices.h "$(CORE_SERVICES_STAGE)/Headers/LaunchServices.h"
@@ -49,3 +59,4 @@ test-CoreServices:
 .PHONY: test-fsevents
 test-fsevents:
 	$(call test-sdk-link,CoreServices/test-fsevents.c,-framework CoreServices -framework CoreFoundation)
+	$(call test-sdk-link,CoreServices/test-fsevents.c,-framework CoreServices -framework CoreFoundation,-x objective-c -fmodules -fmodules-cache-path="$$work/modules")
