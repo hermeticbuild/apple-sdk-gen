@@ -1,7 +1,8 @@
 CORE_MEDIA_STAGE = $(STAGE)/CoreMedia.framework
 
 CoreMedia: require-stage CoreVideo
-	$(call stage-framework-headers,CoreMedia,CMTime CMTimeRange CMFormatDescription CMSampleBuffer)
+	$(call stage-framework-headers,CoreMedia,CMTime CMTimeRange CMFormatDescription CMSampleBuffer CMBlockBuffer)
+	$(call append-docc-records,CoreMedia,CMBlockBufferCustomBlockSource)
 	$(call installapi,-F "$(STAGE)" \
 		-install_name /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia \
 		-extra-public-header "$(CORE_MEDIA_STAGE)/Headers/CoreMedia.h",$(CORE_MEDIA_STAGE)/CoreMedia.tbd)
@@ -10,3 +11,5 @@ CoreMedia: require-stage CoreVideo
 
 test-CoreMedia:
 	$(call test-framework-link,CoreMedia)
+	$(call test-sdk-link,CoreMedia/test-block-buffer.c,-framework CoreFoundation)
+	$(call test-sdk-link,CoreMedia/test-block-buffer.c,-framework CoreFoundation,-x objective-c++ -std=c++17)

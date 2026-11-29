@@ -39,6 +39,12 @@ define stage-local-framework
 	$(call write-tbd,$(1),$(2))
 endef
 
+define append-docc-records
+	bash ../tools/fetch_docc_snapshot.sh "$(SOURCE_LOCK)" "$(INPUTS)/docc" "$(INPUTS)/downloads" --verify
+	PYTHONPATH="$(abspath ..)" "$(INPUTS)/python/bin/python" generate_docc_records.py "$(INPUTS)/docc" $(1) $(2) \
+		>> "$(STAGE)/$(1).framework/Headers/$(1).h"
+endef
+
 # Keep the generated audio exports alongside the C header profile's exports.
 define merge-generated-stub
 @set -eu; \

@@ -7,7 +7,7 @@ from the SDK Gen prototype based on `0828b2e9`. Apple documents the
 The stub exports no symbols.
 [Stream description documentation](https://developer.apple.com/documentation/coreaudiotypes/audiostreambasicdescription)
 
-The [record generator](generate_records.py) reads the pinned DocC snapshot.
+The [record generator](../generate_docc_records.py) reads the pinned DocC snapshot.
 For each selected record it reads the macOS C declaration and the C member
 pages linked by that declaration. SDK Gen's struct emitter uses DocC's
 memberwise initializer to establish field order. A missing field page or
