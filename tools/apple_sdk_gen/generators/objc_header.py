@@ -3,10 +3,11 @@ from __future__ import annotations
 import logging
 import re
 from collections import defaultdict
+from dataclasses import replace
 
 from ..config import FRAMEWORK_NAME_MAPPINGS
 from ..models.availability import availability_macro, deprecated_macro
-from ..models.symbol import Symbol
+from ..models.symbol import Declaration, Symbol
 from ..models.types import SymbolKind, TokenKind
 from ..supplements.enum_values import CORE_GRAPHICS_CONSTANT_INITIALIZERS, get_case_value, is_options_enum
 from ..supplements.inline_functions import INLINE_FUNCTIONS
@@ -898,7 +899,7 @@ def _normalize_struct_field(child: Symbol) -> str | None:
     """
     # Prefer ObjC declaration
     if child.objc_declaration:
-        decl = child.objc_declaration.render().strip()
+        decl = _render_c_field(child.objc_declaration).strip()
         if decl:
             # Already C-style: "CGFloat x" or "CGFloat x;"
             if not decl.endswith(";"):
@@ -912,6 +913,25 @@ def _normalize_struct_field(child: Symbol) -> str | None:
             return _swift_field_to_c(decl, child.title)
 
     return None
+
+
+def _render_c_field(declaration: Declaration) -> str:
+    # DocC can put a whole abstract callback type in one token, followed by
+    # the field name in a separate token. Put that name in the pointer slot.
+    tokens = [token for token in declaration.tokens if token.text.strip()]
+    if tokens and tokens[-1].kind == TokenKind.TEXT and tokens[-1].text.strip() == ";":
+        tokens.pop()
+    if [token.kind for token in tokens] != [TokenKind.TYPE_IDENTIFIER, TokenKind.IDENTIFIER]:
+        return declaration.render()
+
+    callback, name = tokens
+    return_type, _, parameters = callback.text.partition("(*)")
+    # The slot must precede the parameter list. Leave nested declarators alone.
+    if "(" in return_type or not (parameters.startswith("(") and parameters.endswith(")")):
+        return declaration.render()
+
+    named_callback = replace(callback, text=f"{return_type}(*{name.text}){parameters}")
+    return replace(declaration, tokens=[named_callback]).render()
 
 
 # Maps Swift types seen in struct fields to their C equivalents
