@@ -95,6 +95,25 @@ typedef enum NSComparisonResult NSComparisonResult;
         self.assertIn("#ifdef __OBJC__\nenum NSComparisonResult", generated)
         self.assertIn("enum {\n    NSOrderedAscending = -1,\n    NSOrderedDescending = 1,\n};", generated)
 
+    def test_projects_selected_cf_enums_with_documented_bases(self):
+        self.header.write_text("""\
+enum NSComparisonResult : NSInteger {
+    NSOrderedSame = 3,
+};
+typedef enum NSComparisonResult NSComparisonResult;
+""")
+        self.selection.write_text("NSComparisonResult cf-enum\n")
+        anonymous = self.header.with_name("anonymous.txt")
+        anonymous.write_text("type=NSInteger\nNSOrderedAscending\nNSOrderedDescending\n")
+
+        generated = project(self.header, self.selection, anonymous=anonymous)
+
+        self.assertIn("typedef CF_ENUM(NSInteger, NSComparisonResult) {", generated)
+        self.assertIn(
+            "CF_ENUM(NSInteger) {\n#else\nenum {\n#endif\n    NSOrderedAscending = -1,",
+            generated,
+        )
+
     def test_projects_older_layer_masks_as_integer_aliases(self):
         self.header.write_text("""\
 enum API_AVAILABLE(macos(10.10)) CAEdgeAntialiasingMask : unsigned int {

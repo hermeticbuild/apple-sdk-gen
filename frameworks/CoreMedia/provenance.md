@@ -40,3 +40,47 @@ borrowed tagged-buffer accessors.
 - [Queue ownership transfer](https://developer.apple.com/documentation/coremedia/cmbufferqueuedequeue(_:)?language=objc)
 - [Copied attachment dictionary](https://developer.apple.com/documentation/coremedia/cmcopydictionaryofattachments(allocator:target:attachmentmode:)?language=objc)
 - [Tagged sample-buffer access](https://developer.apple.com/documentation/coremedia/cmtaggedbuffergroupgetcmsamplebufferatindex?language=objc)
+
+The clock, sample-buffer, queue, time-mapping, and tag additions use the
+same projection. The device clock uses CoreAudio's `AudioDeviceID`, and
+audio format and sample-buffer operations use CoreAudioTypes' records.
+The pinned DocC initializer and field pages establish the record layouts
+for `CMBufferCallbacks`, `CMSampleTimingInfo`, and `CMTimeMapping`.
+The queue and sample iterators invoke their callbacks during the call.
+The projection restores the nested callback declarators and marks them
+`noescape`. Escaping handler APIs retain their separate block typedefs.
+
+The pinned DocC pages for `CMTimeGetSeconds`, `CMTimeMakeWithSeconds`, and
+`CMSampleBufferCreateWithMakeDataReadyHandler` supply the three local
+declarations. The raw umbrella expands the first two into inline functions
+and leaves the storage class implicit on the third. CoreMedia's composed
+stub exports all three.
+
+- [Audio-device clock](https://developer.apple.com/documentation/coremedia/cmaudiodeviceclockgetaudiodevice(_:deviceuidout:deviceidout:trackingdefaultdeviceout:)?language=objc)
+- [Buffer callbacks](https://developer.apple.com/documentation/coremedia/cmbuffercallbacks?language=objc)
+- [Time mapping](https://developer.apple.com/documentation/coremedia/cmtimemapping?language=objc)
+- [Time functions](https://developer.apple.com/documentation/coremedia/cmtime-api?language=objc)
+- [Sample-buffer handler creation](https://developer.apple.com/documentation/coremedia/cmsamplebuffercreatewithmakedatareadyhandler(_:_:_:_:_:_:_:_:_:_:_:)?language=objc)
+
+The pinned snapshot has the tag collection landing page but lacks the
+individual C declaration pages for the declarations in
+[CMTagCollection.h](Headers/CMTagCollection.h). Those declarations use the
+public Objective-C DocC pages for macOS availability and signatures. The
+Xamarin native bindings independently show the tag record's field order
+and use the collection entry points. The recipe stages the local header
+and adds it to the InstallAPI inputs with no network fetch. The generated
+DocC SDK also supplies the `CMTag.h` spelling for direct imports.
+
+- [Tag collection and operations](https://developer.apple.com/documentation/coremedia/cmtagcollection?language=objc)
+- [Tag values](https://developer.apple.com/documentation/coremedia/tag-values?language=objc)
+- [Xamarin tag binding](https://github.com/dotnet/macios/blob/3009694c636914dfae3893a8bc34f1d88d98532e/src/CoreMedia/CMTag.cs)
+- [Xamarin collection binding](https://github.com/dotnet/macios/blob/3009694c636914dfae3893a8bc34f1d88d98532e/src/CoreMedia/CMTagCollection.cs)
+
+The [nullability patch](docc-externs-nullability.patch) pairs declarations
+by C symbol identity in the pinned Objective-C and Swift DocC pages.
+It keeps the Objective-C types and ownership and takes optionality from
+the Swift pointer type at each level. The fixtures exercise both a required
+output slot with a nullable result and an optional output slot with a
+nullable result. The local sample creation handler follows the same paired
+sources. Other signatures can still differ from the reference where the
+snapshot has no matching Swift declaration or the callback shape differs.

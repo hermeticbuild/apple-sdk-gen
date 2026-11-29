@@ -1,4 +1,4 @@
-CORE_AUDIO_C_TYPES = AudioDeviceID AudioDevicePropertyID AudioHardwarePropertyID AudioStreamID
+CORE_AUDIO_C_TYPES = AudioDevicePropertyID AudioHardwarePropertyID AudioStreamID
 CORE_AUDIO_DOCC_RECORDS = AudioHardwareIOProcStreamUsage AudioStreamRangedDescription
 
 CoreAudio: require-stage
