@@ -3,6 +3,7 @@
 Each manifest row lists a class and the +selectors, -selectors, or .properties
 to omit. Source-backed additions may specify <Protocol>, root, or generic
 parameters as params=Type,+CovariantType and parent=Type.
+A protocol row uses @Protocol and may mark its members @optional.
 """
 
 from pathlib import Path
@@ -12,7 +13,7 @@ import sys
 
 INTERFACE = re.compile(
     r"^((?:(?:API_AVAILABLE|API_DEPRECATED|API_UNAVAILABLE)[^\n]+\n)?)"
-    r"(@interface ([A-Za-z_]\w*)[^;\n]*)\n(.*?)^@end$", re.M | re.S,
+    r"(@(interface|protocol) ([A-Za-z_]\w*)(?:[^;\n]*))\n(.*?)^@end$", re.M | re.S,
 )
 PROTOCOL_TOKEN = re.compile(r"<([A-Za-z_]\w*)>")
 HEADING_PROTOCOLS = re.compile(r"\s+<([^<>]+)>$")
@@ -73,26 +74,31 @@ def project(source: str, selection: str) -> str:
     selections = {row[0]: row[1:] for row in rows}
     forwards = re.findall(r"^@(?:class|protocol) \w+;$", source, re.M)
     projected = []
-    for attributes, declaration, name, body in INTERFACE.findall(source):
-        if name not in selections:
+    for attributes, declaration, kind, name, body in INTERFACE.findall(source):
+        key = "@" + name if kind == "protocol" else name
+        if key not in selections:
             continue
         excluded = set()
         protocols = []
+        optional = False
         own = parent = ""
-        for token in selections.pop(name):
+        for token in selections.pop(key):
             if match := PROTOCOL_TOKEN.fullmatch(token):
                 protocols.append(match[1])
-            elif token == "root":
+            elif token == "@optional" and kind == "protocol":
+                optional = True
+            elif token == "root" and kind == "interface":
                 if ":" in declaration:
                     raise ValueError(f"{name} has a superclass")
                 attributes += "__attribute__((objc_root_class))\n"
             elif token.startswith("params="):
-                own = token.removeprefix("params=")
+                optional = False
+        own = token.removeprefix("params=")
             elif token.startswith("parent="):
                 parent = token.removeprefix("parent=")
             else:
                 excluded.add(token)
-        members = []
+        members = ["@optional"] if optional else []
         seen = set()
         for line in body.splitlines():
             member = member_key(line)

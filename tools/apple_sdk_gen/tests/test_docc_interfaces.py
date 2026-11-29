@@ -47,3 +47,15 @@ Proxy root <NSObject>
         self.assertIn("@interface Derived<Item> : Base<Item>", output)
         self.assertIn("__attribute__((objc_root_class))\n@interface Proxy <NSObject>", output)
         self.assertNotIn("handler", output)
+
+    def test_projects_a_protocol_definition_with_optional_methods(self):
+        source = """@protocol CALayerDelegate;
+@class CALayer;
+API_AVAILABLE(macos(10.12))
+@protocol CALayerDelegate <NSObject>
+- (void) displayLayer:(CALayer *) layer;
+@end
+"""
+        output = project(source, "@CALayerDelegate @optional\n")
+        self.assertIn("@protocol CALayerDelegate;\n@class CALayer;", output)
+        self.assertIn("@protocol CALayerDelegate <NSObject>\n@optional\n- (void) displayLayer:", output)
