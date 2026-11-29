@@ -12,9 +12,10 @@ from .headers import LANGUAGES
 
 COMPLETE = {"ok", "missing", "missing stub"}
 CHECK_STATUSES = ("pass", "confirmed_gap", "unmeasured")
+LANGUAGE_LABELS = {"c": "C", "c++": "C++", "objective-c": "Objective-C", "objective-c++": "Objective-C++"}
 ROUTE_KINDS = ("header", "module")
-ROUTE_COUNTS = ("reference_pass", "composed_pass", "confirmed_gaps", "reference_declined",
-                "reference_unmeasured", "composed_unmeasured")
+REPLAY_COUNTS = ("reference_pass", "composed_pass", "confirmed_gaps", "reference_declined",
+                 "reference_unmeasured", "composed_unmeasured")
 SDK_IDENTITY_KEYS = ("version", "build", "SDKSettings.json_sha256", "composition.json_sha256")
 
 
@@ -66,6 +67,17 @@ def count_headers(report):
                     total, total - len(headers["reference_only"]))
 
 
+def record_replay(counts, status, reference):
+    if reference == "pass":
+        counts["reference_pass"] += 1
+        counts[{"pass": "composed_pass", "confirmed_gap": "confirmed_gaps",
+                "unmeasured": "composed_unmeasured"}[status]] += 1
+    elif reference in {"fail", "compile_error"}:
+        counts["reference_declined"] += 1
+    else:
+        counts["reference_unmeasured"] += 1
+
+
 def count_checks(root, name):
     receipts, results = [], {}
     directory = root / name if root is not None else None
@@ -87,15 +99,25 @@ def count_checks(root, name):
                     raise ValueError(f"unknown client check status in {path}: {row['status']}")
                 route = json.dumps(row.get("route", report.get("route")), sort_keys=True)
                 key = (profile, route, row["id"])
-                result = (row["operation"], row["status"])
+                reference = row.get("outcomes", {}).get("reference")
+                if reference is None and row["status"] in {"pass", "confirmed_gap"}:
+                    reference = "pass"  # These results require a reference pass.
+                result = (row["operation"], row["status"], reference)
                 if results.setdefault(key, result) != result:
                     raise ValueError(f"conflicting results in {path} for {row['id']}")
-    routes = Counter(status for operation, status in results.values() if operation == "import")
-    operations = Counter(status for operation, status in results.values() if operation != "import")
+    routes, operations, by_operation = Counter(), Counter(), {}
+    for operation, status, reference in results.values():
+        if operation == "import":
+            routes[status] += 1
+        else:
+            operations[status] += 1
+            record_replay(by_operation.setdefault(operation, Counter()), status, reference)
     return {"receipt_count": len(receipts),
             "has_semantic_evidence": bool(operations["pass"] or operations["confirmed_gap"]),
             "routes": {status: routes[status] for status in CHECK_STATUSES},
-            "operations": {status: operations[status] for status in CHECK_STATUSES}}, receipts
+            "operations": {status: operations[status] for status in CHECK_STATUSES},
+            "by_operation": {name: {field: counts[field] for field in REPLAY_COUNTS}
+                             for name, counts in by_operation.items()}}, receipts
 
 
 def count_routes(root, name):
@@ -109,20 +131,12 @@ def count_routes(root, name):
     for row in receipt["results"]:
         counts = totals[row["kind"]]
         reference, composed = (row["outcomes"][side] for side in ("reference", "composed"))
-        if reference == "pass":
-            counts["reference_pass"] += 1
-            if composed == "pass" and row["status"] == "pass":
-                counts["composed_pass"] += 1
-            elif row["status"] == "confirmed_gap":
-                counts["confirmed_gaps"] += 1
-            else:
-                counts["composed_unmeasured"] += 1
-        elif reference in {"fail", "failed", "declined"}:
-            counts["reference_declined"] += 1
-        else:
-            counts["reference_unmeasured"] += 1
+        status = row["status"]
+        if (status, composed) not in {("pass", "pass"), ("confirmed_gap", "fail")}:
+            status = "unmeasured"
+        record_replay(counts, status, reference)
     return {"evidence": path.as_posix(),
-            **{kind: {field: counts[field] for field in ROUTE_COUNTS} for kind, counts in totals.items()}}
+            **{kind: {field: counts[field] for field in REPLAY_COUNTS} for kind, counts in totals.items()}}
 
 
 def count_framework(inventory, name):
@@ -175,7 +189,7 @@ def render_checks(checks, field):
     return result
 
 
-def render_routes(counts):
+def render_replays(counts):
     if counts is None:
         return "no receipt"
     if not sum(counts.values()):
@@ -194,6 +208,8 @@ def render_routes(counts):
 
 
 def render_report(frameworks, scope, inventory, routes, receipt_paths, output):
+    columns = ["Framework", "Header paths", *(LANGUAGE_LABELS[lang] for lang in LANGUAGES), "Binding names",
+               "Header routes", "Module routes", "Client imports", "Semantic checks", "Evidence"]
     lines = ["# Scoped framework counts", "",
              f"{link('Scope', scope, output)} · {link('Broad inventory', inventory, output)}", "",
              "Each x/y compares composed entries with the reference entries observed in that inventory.",
@@ -204,8 +220,7 @@ def render_report(frameworks, scope, inventory, routes, receipt_paths, output):
              "to inspect differences and the client-check evidence for confirmed gaps in exercised routes",
              "and operations.", "",
              "Standalone header and module route denominators count routes that passed on the reference SDK.", "",
-             "| Framework | Header paths | C | Objective-C | Objective-C++ | Binding names | Header routes | Module routes | Client imports | Semantic checks | Evidence |",
-             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+             "| " + " | ".join(columns) + " |", "| " + " | ".join(["---"] * len(columns)) + " |"]
     for row in frameworks:
         evidence = []
         if row["inventory_evidence"] is not None:
@@ -218,10 +233,17 @@ def render_report(frameworks, scope, inventory, routes, receipt_paths, output):
                         for i, path in enumerate(receipt_paths[row["framework"]], 1))
         cells = [row["framework"], render_count(row["headers"]),
                  *(render_count(row["declarations"][lang]) for lang in LANGUAGES),
-                 render_count(row["bindings"]), *(render_routes(route_checks[kind]) for kind in ROUTE_KINDS),
+                 render_count(row["bindings"]), *(render_replays(route_checks[kind]) for kind in ROUTE_KINDS),
                  render_checks(receipt, "routes"),
                  render_checks(receipt, "operations"), " · ".join(evidence) or "—"]
         lines.append("| " + " | ".join(cells) + " |")
+    if any(row["client_checks"]["by_operation"] for row in frameworks):
+        lines.extend(["", "## Semantic client operations", "",
+                      "Each denominator counts clients that passed on the reference SDK.", "",
+                      "| Framework | Operation | Composed/reference |", "| --- | --- | --- |"])
+        for row in frameworks:
+            for name, counts in sorted(row["client_checks"]["by_operation"].items()):
+                lines.append(f"| {row['framework']} | {name} | {render_replays(counts)} |")
     return "\n".join([*lines, ""])
 
 
