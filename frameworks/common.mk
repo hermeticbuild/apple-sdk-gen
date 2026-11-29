@@ -66,6 +66,12 @@ define install-docc-protocols
 		"$(1)/docc-protocols.txt" "$(STAGE)/$(1).framework/Headers/DocCProtocols.h" --protocols
 endef
 
+define install-docc-members
+	"$(PYTHON)" generate_docc_interfaces.py \
+		"$(GENERATED_FRAMEWORKS)/$(1).framework/Headers/$(1).h" \
+		"$(1)/docc-members.txt" "$(STAGE)/$(1).framework/Headers/DocCMembers.h" --members
+endef
+
 define install-audio-docc-enums
 	PYTHONPATH="$(abspath ..)" "$(PYTHON)" generate_docc_enums.py \
 		"$(GENERATED_FRAMEWORKS)/$(1).framework/Headers/$(1).h" \

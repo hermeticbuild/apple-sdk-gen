@@ -156,12 +156,46 @@ def project_protocols(source: str, selection: str) -> str:
                         *projected]) + "\n"
 
 
+def project_members(source: str, selection: str) -> str:
+    """Add reviewed selectors to types already defined by the local umbrella."""
+    blocks = re.split(r"\n(?=\S)", selection.strip())
+    selections = selected_rows("\n".join(" ".join(block.split()) for block in blocks))
+    projected = []
+    for _, _, name, body in INTERFACE.findall(source):
+        if name not in selections:
+            continue
+        entries = selections.pop(name)
+        parameters = ""
+        if entries and entries[0].startswith("params="):
+            parameters = entries.pop(0).removeprefix("params=")
+        wanted = set(entries)
+        if not wanted or len(entries) != len(wanted):
+            raise ValueError(f"expected unique members of {name}")
+        declaration = add_type_parameters(f"@interface {name}", name, parameters, "")
+        members = {}
+        for line in body.splitlines():
+            key = member_key(line)
+            if key in wanted:
+                if key in members:
+                    raise ValueError(f"repeated source member of {name}: {key}")
+                members[key] = line
+        if missing := wanted - members.keys():
+            raise ValueError(f"missing source members of {name}: {', '.join(sorted(missing))}")
+        projected.append("\n".join([f"{declaration} (SDKGenDocCMembers)", *members.values(), "@end"]))
+    if selections:
+        raise ValueError(f"missing source interfaces: {', '.join(selections)}")
+    return "\n\n".join(["/* Generated from the pinned DocC snapshot. */\n#pragma once",
+                        *projected]) + "\n"
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("header", type=Path)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--protocols", action="store_true")
+    kind = parser.add_mutually_exclusive_group()
+    kind.add_argument("--protocols", dest="projector", action="store_const", const=project_protocols)
+    kind.add_argument("--members", dest="projector", action="store_const", const=project_members)
+    parser.set_defaults(projector=project)
     args = parser.parse_args()
-    projector = project_protocols if args.protocols else project
-    args.output.write_text(projector(args.header.read_text(), args.manifest.read_text()))
+    args.output.write_text(args.projector(args.header.read_text(), args.manifest.read_text()))
