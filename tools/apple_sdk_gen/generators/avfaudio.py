@@ -12,14 +12,18 @@ def generate_session_route_header(symbols: list[Symbol]) -> str | None:
     declarations: dict[str, str] = {}
     for symbol in symbols:
         objc = symbol.for_objc()
-        declaration = _render_symbol_declaration(objc)
-        if declaration is None:
-            continue
         name = objc.objc_name
         if objc.kind is SymbolKind.TYPEALIAS and name in AVFAUDIO_SESSION_ROUTE_TYPES:
-            typedefs[name] = declaration
+            target = typedefs
         elif objc.kind is SymbolKind.VAR and name.startswith(tuple(AVFAUDIO_SESSION_ROUTE_TYPES)):
-            declarations[name] = declaration
+            target = declarations
+        else:
+            continue
+        # This Objective-C header declares NSString itself. All its constants are
+        # string objects, so the umbrella's mixed-language type index is unused.
+        declaration = _render_symbol_declaration(objc, set())
+        if declaration:
+            target[name] = declaration
 
     if not typedefs:
         return None
