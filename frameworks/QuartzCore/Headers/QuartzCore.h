@@ -7,4 +7,6 @@
 + (instancetype)layer;
 @property (strong) id contents;
 @end
+
+#include <QuartzCore/DocCExterns.h>
 #endif
