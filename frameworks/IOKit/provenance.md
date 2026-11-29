@@ -30,8 +30,11 @@ previous release's USB descriptors have different arm64 sizes and alignments.
 The USBSpec projection omits four function-suspend enum constants. The pinned
 header assigns positions 0 and 1 to those identifiers. Xcode 26.5 assigns
 the corresponding masks 1 and 2. The patch removes the conflicting block.
-SCSITaskLib.h also stays out. Its SCSITaskInterface is 192 bytes versus 200 on
-26.5, and MMCDeviceInterface is 168 bytes versus 200.
+The public SCSITaskLib.h keeps `SCSITaskDeviceInterface`, whose arm64 vtable
+matches Xcode 26.5. The older Apple source provides `SCSITaskInterface` at
+192 bytes versus 200 in Xcode and `MMCDeviceInterface` at 168 bytes versus
+200. The installer projects these two as incomplete types so a device
+client can use typed pointers without the old method tables.
 [Serial CopyFiles](https://github.com/apple-oss-distributions/IOSerialFamily/blob/1c12ee3d9ec665bb53d0151644408d25e54fe012/IOSerialFamily.xcodeproj/project.pbxproj#L199-L221)
 · [ATA CopyFiles](https://github.com/apple-oss-distributions/IOATABlockStorage/blob/b737516b51b5331d314164576cafe67010b80868/IOATABlockStorage.pbproj/project.pbxproj#L814-L830)
 · [SCSI CopyFiles](https://github.com/apple-oss-distributions/IOSCSIArchitectureModelFamily/blob/7bfaab14df58ab758e0e1a30da8c603563ee0aa2/IOSCSIArchitectureModelFamily.pbproj/project.pbxproj#L2115-L2137)
