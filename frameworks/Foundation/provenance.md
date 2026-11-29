@@ -191,3 +191,10 @@ pinned Objective-C DocC declarations. Their types match the native
 declarations, and their addresses resolve from the Foundation dylib.
 Externs needing unproven callback-record layouts or carrying conflicting
 availability remain outside the selection.
+
+The [public header routes](docc-header-routes.txt) use paths present in the
+pinned GNUstep Foundation headers. Each selected route exposes an existing
+Foundation class member or complete protocol. Typed direct-include probes
+compare the generated and native routes.
+
+- [Pinned GNUstep Foundation header paths](https://github.com/gnustep/libs-base/tree/085531c9ea5aa228f0e37ad96ee8fa5c8182004a/Headers/Foundation)
