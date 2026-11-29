@@ -1,10 +1,12 @@
 QUARTZ_CORE_STAGE = $(STAGE)/QuartzCore.framework
 
 QuartzCore: require-stage Foundation
-	$(call stage-framework-headers,QuartzCore,CALayer)
+	$(call stage-framework-headers,QuartzCore,CALayer DocCExterns)
+	$(call install-docc-externs,QuartzCore)
 	$(call installapi,$(objc-installapi) \
 		-install_name /System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore \
-		-extra-public-header "$(QUARTZ_CORE_STAGE)/Headers/QuartzCore.h",$(QUARTZ_CORE_STAGE)/QuartzCore.tbd,objective-c)
+		-extra-public-header "$(QUARTZ_CORE_STAGE)/Headers/QuartzCore.h" \
+		-extra-public-header "$(QUARTZ_CORE_STAGE)/Headers/DocCExterns.h",$(QUARTZ_CORE_STAGE)/QuartzCore.tbd,objective-c)
 	mkdir -p "$(QUARTZ_CORE_STAGE)/Versions/A"
 	ln -s ../../QuartzCore.tbd "$(QUARTZ_CORE_STAGE)/Versions/A/QuartzCore.tbd"
 
