@@ -5,12 +5,8 @@ https://github.com/apple-oss-distributions/IOATABlockStorage/blob/b737516b51b533
 
 --- a/Headers/storage/ata/IOATAStorageDefines.h
 +++ b/Headers/storage/ata/IOATAStorageDefines.h
-@@ -22,6 +22,8 @@
- #ifndef _IOKIT_IO_ATA_STORAGE_DEFINES_H_
- #define _IOKIT_IO_ATA_STORAGE_DEFINES_H_
- 
-+#include <IOKit/IOTypes.h>
+@@ -27 +27,3 @@
+-#define _IOKIT_IO_ATA_STORAGE_DEFINES_H_
++#define _IOKIT_IO_ATA_STORAGE_DEFINES_H_
 +
- 
- /*
-  * Important word offsets in device identify data as
++#include <IOKit/IOTypes.h>

@@ -27,12 +27,20 @@ map. Serial contributes two headers, ATA contributes two, and SCSI contributes
 nine. ATA's definitions header includes its sibling's public IOTypes prerequisite.
 The USB project supplies USBSpec.h. Its latest published USB.h is empty, and the
 previous release's USB descriptors have different arm64 sizes and alignments.
+The USBSpec projection omits four function-suspend enum constants. The pinned
+header assigns positions 0 and 1 to those identifiers. Xcode 26.5 assigns
+the corresponding masks 1 and 2. The patch removes the conflicting block.
 SCSITaskLib.h also stays out. Its SCSITaskInterface is 192 bytes versus 200 on
 26.5, and MMCDeviceInterface is 168 bytes versus 200.
 [Serial CopyFiles](https://github.com/apple-oss-distributions/IOSerialFamily/blob/1c12ee3d9ec665bb53d0151644408d25e54fe012/IOSerialFamily.xcodeproj/project.pbxproj#L199-L221)
 · [ATA CopyFiles](https://github.com/apple-oss-distributions/IOATABlockStorage/blob/b737516b51b5331d314164576cafe67010b80868/IOATABlockStorage.pbproj/project.pbxproj#L814-L830)
 · [SCSI CopyFiles](https://github.com/apple-oss-distributions/IOSCSIArchitectureModelFamily/blob/7bfaab14df58ab758e0e1a30da8c603563ee0aa2/IOSCSIArchitectureModelFamily.pbproj/project.pbxproj#L2115-L2137)
 · [USB CopyFiles](https://github.com/apple-oss-distributions/IOUSBFamily/blob/1398331b04a6bb9ea9b9f76248b8b584811ebcd0/IOUSBFamily.xcodeproj/project.pbxproj#L614-L627)
+
+Clang matched all 778 shared enum values from these headers, including
+anonymous enum cases. All 30 shared record layouts matched on arm64, including
+the ATA SMART interface and the SCSI LUN bitfields. The checks covered C,
+C++, Objective-C and Objective-C++ through direct includes and modules.
 
 The 26.5 distribution has no public client sources for `stream` or `video`. The legacy `ndrvsupport` headers fail
 textual compilation in the macOS 26.5 reference SDK with type and enumerator
