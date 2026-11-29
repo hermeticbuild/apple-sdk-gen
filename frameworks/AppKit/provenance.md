@@ -202,6 +202,7 @@ available from macOS 15.2.
 - [Preferred text accessory placement](https://developer.apple.com/documentation/appkit/nstextinputclient/preferredtextaccessoryplacement())
 - [Pinned GNUstep AppKit header paths](https://github.com/gnustep/libs-gui/tree/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit)
 - [Pinned Darling TextKit 2 header imports](https://github.com/darlinghq/darling/blob/f38f92bf585316984f62e44c3dbea5ee49a275b5/src/private-frameworks/UIFoundation/src/NSTextKit2.m#L29-L31)
+- [Pinned Writing Tools AppKit client](https://github.com/nodes-app/swift-markdown-engine/blob/9283f30eb5b121b1199e470ce1b83edf01f21e47/Sources/MarkdownEngine/TextView/NativeTextView/NativeTextView+WritingTools.swift#L38-L40)
 
 The [member selection](docc-members.txt) adds pinned Objective-C
 declarations to the existing class interfaces through categories. The
