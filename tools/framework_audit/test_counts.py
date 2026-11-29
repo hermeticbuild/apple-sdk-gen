@@ -19,7 +19,9 @@ class CountReportTests(unittest.TestCase):
         self.addCleanup(work.cleanup)
         self.root = Path(work.name)
         (self.root / "inventory/frameworks").mkdir(parents=True)
-        self.write("inventory/inputs.json", {"reference": {"version": "26.5", "path": str(self.root)}})
+        self.write("inventory/inputs.json", {"target": "arm64-apple-macos15.0",
+            "reference": {"version": "26.5", "build": "25F70", "path": str(self.root)},
+            "composed": {"version": "26.5", "composition.json_sha256": "original"}})
 
     def write(self, path, data):
         path = self.root / path
@@ -35,13 +37,14 @@ class CountReportTests(unittest.TestCase):
             "linkage": linkage or section(0, 0, reference_status="missing stub", composed_status="missing stub"),
         })
 
-    def checks(self, name, path, *results):
-        self.write(path, {"framework": name, "profile": {"language": "objective-c"},
+    def checks(self, name, path, *results, profile=None, inputs=None):
+        self.write(path, {"framework": name, "profile": profile or {"language": "objective-c"},
+                          "inputs": inputs or {},
                           "results": [{"id": id_, "operation": operation, "status": status,
                                        "outcomes": {"reference": reference}}
                                       for id_, operation, status, reference in results]})
 
-    def run_counts(self, *names, checks=False, routes=False):
+    def invoke_counts(self, *names, checks=False, routes=False, route_root="routes"):
         self.write("scope.json", {"jobs": [], "frameworks": [{"name": name} for name in names]})
         command = [sys.executable, "-m", "tools.framework_audit.counts",
                    "--inventory", self.root / "inventory", "--scope", self.root / "scope.json",
@@ -49,8 +52,12 @@ class CountReportTests(unittest.TestCase):
         if checks:
             command.extend(["--checks", self.root / "checks"])
         if routes:
-            command.extend(["--routes", self.root / "routes"])
-        subprocess.run(command, text=True, check=True)
+            command.extend(["--routes", self.root / route_root])
+        return subprocess.run(command, text=True, capture_output=True)
+
+    def run_counts(self, *names, checks=False, routes=False):
+        result = self.invoke_counts(*names, checks=checks, routes=routes)
+        self.assertEqual(result.returncode, 0, result.stderr)
         encoded = (self.root / "output/counts.json").read_text(encoding="utf-8")
         self.assertNotIn(str(self.root), encoded)
         markdown = (self.root / "output/counts.md").read_text(encoding="utf-8")
@@ -145,6 +152,48 @@ class CountReportTests(unittest.TestCase):
         self.assertEqual(row["client_checks"]["routes"]["pass"], 0)
         self.assertIn("1/2 observed (1 gaps, 1 reference declined, 1 reference unmeasured)", markdown)
         self.assertIn("../routes/Example/routes.json", markdown)
+
+    def test_rejects_checks_with_a_different_composition_digest(self):
+        self.checks("Example", "checks/Example/checks.json", ("import", "import", "pass", "pass"),
+                    inputs={"composed": {"version": "26.5", "composition.json_sha256": "different"}})
+        result = self.invoke_counts("Example", checks=True)
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("composed composition.json_sha256 does not match inventory", result.stderr)
+        self.assertFalse((self.root / "output").exists())
+
+    def test_rejects_route_metadata_with_a_different_architecture(self):
+        self.write("routes/inputs.json", {"target": "x86_64-apple-macos15.0",
+                                         "sdks": {"reference": {"version": "26.5"}}})
+        self.write("routes/frameworks/Example/routes.json", {"framework": "Example", "results": []})
+        result = self.invoke_counts("Example", routes=True, route_root="routes/frameworks")
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("target architecture mismatch (x86_64-apple-macos15.0 versus inventory arm64", result.stderr)
+
+    def test_rejects_a_duplicate_client_id_with_different_candidate_evidence(self):
+        row = {"id": "layout", "operation": "layout", "status": "unmeasured",
+               "outcomes": {"reference": "pass", "composed": "tool_failure"}}
+        self.write("checks/Example/checks.json", {"framework": "Example", "results": [row]})
+        row["outcomes"]["composed"] = "blocked_import"
+        self.write("checks/Example/second/checks.json", {"framework": "Example", "results": [row]})
+        result = self.invoke_counts("Example", checks=True)
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("duplicate client check ID 'layout' differs from", result.stderr)
+
+    def test_reuses_a_client_id_across_distinct_labeled_profiles(self):
+        result = ("type", "complete-type", "pass", "pass")
+        self.checks("Example", "checks/Example/checks.json", result,
+                    profile={"language": "c", "target": "arm64-apple-macos15.0"})
+        self.checks("Example", "checks/Example/second/checks.json", result,
+                    profile={"language": "c", "target": "arm64-apple-macos16.0"},
+                    inputs={"reference": {"build": "25F70"}})
+        (row,), markdown = self.run_counts("Example", checks=True)
+
+        self.assertEqual(row["client_checks"]["operations"]["pass"], 2)
+        self.assertIn("checks 1 (c, arm64-apple-macos15.0)", markdown)
+        self.assertIn("checks 2 (c, arm64-apple-macos16.0)", markdown)
 
 
 if __name__ == "__main__":
