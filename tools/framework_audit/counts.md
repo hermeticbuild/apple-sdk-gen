@@ -25,6 +25,9 @@ Receipts must agree with the inventory on shared SDK identity fields and
 the target architecture when recorded. The report labels receipt profiles.
 Identical client results from repeated receipts count once per profile.
 Conflicting results with the same client ID and profile stop the report.
+Standalone route receipts need both SDK identities and a target. Legacy
+receipts can use this metadata from their original route run directory.
+The report carries the scope's job statuses and identifies partial and pending jobs.
 
 - **Declarations** count extracted identities present on both SDKs over
   identities observed on the reference SDK, per language. Same details
@@ -45,7 +48,8 @@ Conflicting results with the same client ID and profile stop the report.
 - **Client imports** summarize import results. **Semantic checks** summarize
   client operations separately, with composed passes over reference passes
   for each operation. Unknown reference outcomes appear outside the denominator.
-  Claims apply to the operations and profiles exercised.
+  Claims apply to the operations and profiles exercised. Receipt links show
+  unsupported declaration counts when available. Those can overlap across routes.
 
 ## Run all stages
 
@@ -65,8 +69,9 @@ commands for individual replays with different output paths.
 
 Repeat `--language` to select inventory languages. The standalone route
 scan uses the first selected language or Objective-C, overridable with
-`--route-language`. Client checks use one reference-passing conventional
-umbrella header or top-level module for each top-level framework. They
-default to Objective-C, with C for CoreAudioTypes. Use `--client-language`
-to choose one language. Frameworks without a suitable route and nested
-frameworks have no automatic semantic receipt.
+`--route-language`. Client checks use one conventional umbrella header or
+top-level module for each top-level framework. When the client profile differs
+from the standalone route profile, the client replays the listed route on
+the reference SDK. Client checks default to Objective-C, with C for
+CoreAudioTypes. Use `--client-language` to choose one language. Frameworks
+without a suitable route and nested frameworks have no automatic semantic receipt.
