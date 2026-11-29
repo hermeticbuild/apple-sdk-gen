@@ -904,6 +904,8 @@ def _normalize_struct_field(child: Symbol) -> str | None:
     # Prefer ObjC declaration
     if child.objc_declaration:
         decl = _render_c_field(child.objc_declaration).strip()
+        if re.match(r"extern\b", decl):
+            return None
         if decl:
             # Already C-style: "CGFloat x" or "CGFloat x;"
             if not decl.endswith(";"):
