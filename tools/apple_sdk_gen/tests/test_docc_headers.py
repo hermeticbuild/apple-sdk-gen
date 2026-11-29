@@ -9,6 +9,7 @@ from tools.apple_sdk_gen.assembler.sdk_layout import assemble_sdk
 from tools.apple_sdk_gen.crawler.framework import crawl_framework_symbols
 from tools.apple_sdk_gen.crawler.symbol import parse_symbol
 from tools.apple_sdk_gen.crawler.technologies import FrameworkInfo
+from tools.apple_sdk_gen.generators.objc_header import generate_umbrella_header
 from tools.apple_sdk_gen.models.availability import is_available
 from tools.apple_sdk_gen.models.types import PlatformName
 
@@ -64,6 +65,81 @@ def address_pages(initializer):
 
 
 class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
+    @unittest.skipUnless(CLANG, "requires Clang")
+    async def test_notification_delegate_has_optional_methods_and_a_void_completion_prototype(self):
+        protocol = "UNUserNotificationCenterDelegate"
+        path = "/documentation/usernotifications/unusernotificationcenterdelegate"
+        selector = "userNotificationCenter:didReceiveNotificationResponse:withCompletionHandler:"
+        protocol_usr = f"c:objc(pl){protocol}"
+        method = f"{path}/didreceive"
+        raw = ("- (void)userNotificationCenter:(UNUserNotificationCenter *)center "
+               "didReceiveNotificationResponse:(UNNotificationResponse *)response "
+               "withCompletionHandler:(void (^)())completion;")
+        docc = DocC({
+            "/documentation/usernotifications/unusernotificationcenter": page(
+                "UNUserNotificationCenter", "class", declaration("@interface UNUserNotificationCenter"),
+            ),
+            "/documentation/usernotifications/unnotificationresponse": page(
+                "UNNotificationResponse", "class", declaration("@interface UNNotificationResponse"),
+            ),
+            path: {
+                **page(protocol, "protocol", declaration(f"@protocol {protocol}")),
+                "topicSections": [{"identifiers": ["didreceive"]}],
+                "references": {"didreceive": {"kind": "symbol", "role": "symbol", "url": method}},
+            },
+            method: {
+                **page(selector, "method", {
+                    "languages": ["swift"],
+                    "tokens": [{"kind": "keyword", "text": "optional"},
+                               {"kind": "text", "text": " func didReceive()"}],
+                }),
+                "variantOverrides": [{
+                    "traits": [{"interfaceLanguage": "occ"}],
+                    "patch": [{"op": "replace", "path": "/primaryContentSections/0",
+                               "value": {"kind": "declarations", "declarations": [declaration(raw)]}}],
+                }],
+            },
+        })
+        docc.pages[path]["metadata"]["externalID"] = protocol_usr
+        docc.pages[method]["metadata"]["externalID"] = f"{protocol_usr}(im){selector}"
+
+        with tempfile.TemporaryDirectory() as directory:
+            header = assemble_header(Path(directory), "macos", await docc.symbols())
+            positive = f"""
+__attribute__((objc_root_class))
+@interface NotificationDelegate <{protocol}>
+@end
+@implementation NotificationDelegate
+@end
+void deliver(id<{protocol}> delegate, void (^completion)(void)) {{
+    [delegate userNotificationCenter:0 didReceiveNotificationResponse:0 withCompletionHandler:completion];
+}}
+"""
+            negative = positive.replace("(void))", "(int))")
+            for language, standard in (("objective-c", "c11"), ("objective-c++", "c++17")):
+                command = [CLANG, "-target", "arm64-apple-macos11", "-ffreestanding",
+                           "-fsyntax-only", "-fblocks", "-Werror", f"-std={standard}",
+                           "-isysroot", str(header.parents[5]), "-include", str(header),
+                           "-x", language, "-"]
+                with self.subTest(language=language):
+                    result = subprocess.run(command, input=positive, text=True, capture_output=True)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    result = subprocess.run(command, input=negative, text=True, capture_output=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("void (^)(int)", result.stderr)
+                    self.assertIn("void (^)(void)", result.stderr)
+
+        # A Swift-only identity cannot override the default @required.
+        required = f"{path}/requiredprobe"
+        docc.pages[path]["topicSections"][0]["identifiers"].append("required")
+        docc.pages[path]["references"]["required"] = {"kind": "symbol", "role": "symbol", "url": required}
+        docc.pages[required] = page("requiredProbe", "method", {
+            "languages": ["swift"], "tokens": [{"kind": "keyword", "text": "optional"}],
+        }, declaration("- (void)requiredProbe;"))
+        docc.pages[required]["metadata"]["externalID"] = "s:RequiredProbe"
+        contents = generate_umbrella_header("UserNotifications", await docc.symbols())
+        self.assertRegex(contents, r"@optional\n- \(void\)userNotificationCenter:[^\n]+\n@required\n- \(void\)requiredProbe;")
+
     @unittest.skipUnless(CLANG, "requires Clang")
     async def test_objc_interface_omits_related_top_level_declarations(self):
         path = "/documentation/foundation/application"
