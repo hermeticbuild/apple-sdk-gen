@@ -75,3 +75,25 @@ class DocCExternsTest(TestCase):
         self.header.write_text("extern int Calculate(int value);\n")
         with self.assertRaisesRegex(ValueError, "expected an empty parameter list for Calculate"):
             project(self.header, self.selection, void_prototypes=["Calculate"])
+
+    def test_only_marks_reviewed_empty_block_parameters_as_void(self):
+        self.selection.write_text("Calculate\nLegacy\n")
+        self.header.write_text(
+            "extern int Calculate(int value, void (^complete)()) API_AVAILABLE(macos(14.0));\n"
+            "extern int Legacy(void (^complete)());\n"
+        )
+
+        generated = project(self.header, self.selection, void_block_prototypes=["Calculate"])
+
+        self.assertIn("extern int Calculate(int value, void (^complete)(void)) API_AVAILABLE(macos(14.0));", generated)
+        self.assertIn("extern int Legacy(void (^complete)());", generated)
+        with self.assertRaisesRegex(ValueError, "no declaration selected for Missing"):
+            project(self.header, self.selection, void_block_prototypes=["Missing"])
+
+    def test_requires_one_empty_block_parameter_list(self):
+        self.selection.write_text("Calculate\n")
+        for parameters in ("int value", "void (^first)(), void (^second)()"):
+            with self.subTest(parameters=parameters):
+                self.header.write_text(f"extern int Calculate({parameters});\n")
+                with self.assertRaisesRegex(ValueError, "expected one empty block parameter list for Calculate"):
+                    project(self.header, self.selection, void_block_prototypes=["Calculate"])
