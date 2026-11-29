@@ -51,6 +51,8 @@ FIELD(AudioValueTranslation, mOutputData, void *, 16);
 FIELD(AudioValueTranslation, mOutputDataSize, UInt32, 24);
 
 #if (__has_include(<CoreAudioTypes/DocCAudioRecords.h>) && __has_include(<CoreFoundation/CFAvailability.h>)) || __has_include(<CoreAudioTypes/CoreAudioBaseTypes.h>)
+_Static_assert(kAudioFormatFlagsAudioUnitCanonical == 41, "canonical Audio Unit format mask");
+_Static_assert(kAudioFormatFlagsNativeFloatPacked == 9, "native packed float format mask");
 RECORD(AudioChannelDescription, 20, 4);
 FIELD(AudioChannelDescription, mChannelLabel, AudioChannelLabel, 0);
 FIELD(AudioChannelDescription, mChannelFlags, AudioChannelFlags, 4);

@@ -6,6 +6,17 @@ PyObjC tests: https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677
 
 AUDIO_ENUM_VALUES: dict[str, str] = {
     # AudioToolbox
+    # AUHostTransportStateFlags, AudioUnit/AUEnums.cs.
+    "AUHostTransportStateChanged": "1",
+    "AUHostTransportStateCycling": "8",
+    "AUHostTransportStateMoving": "2",
+    "AUHostTransportStateRecording": "4",
+    # AURenderEventType, AudioUnit/AudioUnit.cs.
+    "AURenderEventMIDI": "8",
+    "AURenderEventMIDIEventList": "10",
+    "AURenderEventMIDISysEx": "9",
+    "AURenderEventParameter": "1",
+    "AURenderEventParameterRamp": "2",
     # AUParameterAutomationEventType
     # AudioUnit/AUEnums.cs
     "AUParameterAutomationEventTypeRelease": "2",
@@ -1412,6 +1423,9 @@ AUDIO_ENUM_VALUES: dict[str, str] = {
     "kAudioFormatFlagIsPacked": "8",
     "kAudioFormatFlagIsSignedInteger": "4",
     "kAudioFormatFlagsAreAllClear": "0x80000000",
+    # PyObjCTest/test_coreaudiotypes.py checks the native little-endian masks.
+    "kAudioFormatFlagsAudioUnitCanonical": "41",
+    "kAudioFormatFlagsNativeFloatPacked": "9",
     "kLinearPCMFormatFlagIsAlignedHigh": "16",
     "kLinearPCMFormatFlagIsBigEndian": "2",
     "kLinearPCMFormatFlagIsFloat": "1",
@@ -1477,6 +1491,12 @@ AUDIO_ENUM_VALUES: dict[str, str] = {
     "kAudio_TooManyFilesOpenError": "-42",
     "kAudio_UnimplementedError": "-4",
     # CoreMIDI
+    # PyObjCTest/test_midinetworksession.py and test_midiumpendpoint.py.
+    "MIDINetworkConnectionPolicy_Anyone": "2",
+    "MIDINetworkConnectionPolicy_HostsInContactList": "1",
+    "MIDINetworkConnectionPolicy_NoOne": "0",
+    "kMIDIUMPProtocolOptionsMIDI1": "1",
+    "kMIDIUMPProtocolOptionsMIDI2": "2",
     # MIDICICategoryOptions
     # pyobjc-framework-CoreMIDI/PyObjCTest/test_midiumpci.py
     "kMIDICICategoryOptionsProcessInquirySupported": "16",

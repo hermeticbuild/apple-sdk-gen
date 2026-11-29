@@ -4,6 +4,10 @@
 int main(void) {
     @autoreleasepool {
         _Static_assert(AUAudioUnitBusTypeInput == 1 && AUAudioUnitBusTypeOutput == 2, "audio unit bus values");
+#if __has_include(<AudioToolbox/DocCObjCEnums.h>)
+        _Static_assert((AUHostTransportStateMoving | AUHostTransportStateCycling) == 10, "transport flags");
+        _Static_assert(sizeof(AURenderEventType) == 1 && AURenderEventMIDIEventList == 10, "render event type");
+#endif
         AUAudioUnitPreset *preset = [AUAudioUnitPreset new];
         preset.name = @"preset";
         preset.number = 12;

@@ -10,6 +10,11 @@ The legacy graph and file APIs use the documented opaque struct tags in their
 parameter lists. The local header declares those tags at file scope so that
 all prototypes share the same type in C.
 
+The transport state flags and render event cases use the pinned .NET audio
+bindings for their values. Both families are exposed in Objective-C modes.
+[Transport flags](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/AudioUnit/AUEnums.cs)
+· [Render event cases](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/AudioUnit/AudioUnit.cs)
+
 The local C header carries forward the handwritten macOS audio profile
 from the SDK Gen prototype based on `0828b2e9`. The profile records
 Apple's documentation for the Audio Component descriptor and functions

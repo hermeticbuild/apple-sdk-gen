@@ -19,6 +19,12 @@ extern MIDIDeviceRef MIDIGetDevice(ItemCount index);
 #include <CoreMIDI/DocCEnums.h>
 #endif
 
+#if defined(__OBJC__) && __has_include(<CoreMIDI/DocCObjCEnums.h>) && \
+    __has_include(<Foundation/Foundation.h>) && __has_include(<CoreFoundation/CFAvailability.h>)
+#include <Foundation/Foundation.h>
+#include <CoreMIDI/DocCObjCEnums.h>
+#endif
+
 #if __has_include(<CoreMIDI/DocCExterns.h>) && __has_include(<CoreFoundation/CoreFoundation.h>)
 #include <Availability.h>
 #include <CoreFoundation/CoreFoundation.h>
