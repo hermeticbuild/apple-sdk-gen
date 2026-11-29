@@ -11,6 +11,7 @@ from ..models.symbol import Declaration, Symbol
 from ..models.types import SymbolKind, TokenKind
 from ..supplements.enum_values import CORE_GRAPHICS_CONSTANT_INITIALIZERS, get_case_value, is_options_enum
 from ..supplements.native_framework_enum_values import (
+    NETWORK_NEWER_ENUM_CASES,
     USER_NOTIFICATIONS_CONSTANT_INITIALIZERS,
     USER_NOTIFICATIONS_OPTIONS_ENUMS,
 )
@@ -836,6 +837,12 @@ def _render_enum_definition(
     # Find child enum cases
     children = _find_children(sym, all_framework_symbols, all_symbols)
     cases = [c for c in children if c.kind == SymbolKind.ENUM_CASE]
+    if sym.framework == "Network" and sym.usr and sym.usr.startswith("c:@EA@"):
+        # DocC can omit topic links for cases identified by this typedef's USR.
+        existing = {case.usr for case in cases}
+        cases.extend(case for case in all_framework_symbols
+                     if case.kind == SymbolKind.ENUM_CASE and case.usr
+                     and case.usr.startswith(sym.usr + "@") and case.usr not in existing)
 
     if placeholder:
         raw_name = f"{_normalize_path(sym.identifier)}/rawvalue"
@@ -868,7 +875,9 @@ def _render_enum_definition(
         )
         known_val = explicit[1] if explicit else get_case_value(case_name)
         if known_val is not None:
-            case_lines.append(f"    {case_name} = {known_val},")
+            case_avail = availability_macro(case_sym) if case_name in NETWORK_NEWER_ENUM_CASES else None
+            annotation = f" {case_avail}" if case_avail else ""
+            case_lines.append(f"    {case_name}{annotation} = {known_val},")
         elif placeholder:
             # The placeholder contains no values. A named constant needs evidence.
             continue
