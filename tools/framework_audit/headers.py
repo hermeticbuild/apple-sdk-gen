@@ -6,7 +6,9 @@ import re
 import subprocess
 import tempfile
 
-LANGUAGES = {"c": "c11", "objective-c": "c11", "objective-c++": "c++20"}
+LANGUAGES = {"c": "c11", "objective-c": "c11", "objective-c++": "c++20", "c++": "c++20"}
+OBJC = {"objective-c", "objective-c++"}
+CXX = {"c++", "objective-c++"}
 LOCATION = re.compile(r"(?:^|[ <,])(/[^<>\n]*?\.h):\d+")
 NODE = re.compile(r"^((?:\| |  )*)(?:\|-|`-)([A-Za-z]\w*)(.*)")
 QUOTED = re.compile(r"'([^']*)'(?:\s*:\s*'([^']*)')?")
@@ -44,11 +46,11 @@ def compiler(clang, sdk, target, language, overlay=None, modules=None):
     cmd = [str(clang), "--no-default-config", "-target", target, "-isysroot", str(sdk),
            "-x", language, f"-std={LANGUAGES[language]}", "-fblocks",
            "-fno-color-diagnostics", "-ferror-limit=8", "-nostdinc"]
-    if language != "c":
+    if language in OBJC:
         cmd.append("-fobjc-arc")
     if overlay:
         cmd += ["-F", str(overlay)]
-    if language == "objective-c++":
+    if language in CXX:
         cmd += ["-isystem", str(sdk / "usr/include/c++/v1")]
     cmd += ["-isystem", str(resource_dir(clang) / "include"),
             "-isystem", str(sdk / "usr/include"),
@@ -71,13 +73,14 @@ def diagnostic(stderr):
 
 def path_owner(bundle):
     bundle = bundle.resolve()
+    directory = (bundle / "Headers").resolve()
 
     @lru_cache(maxsize=None)
     def owned(path):
         if not path.startswith("/"):
             return None
         target = Path(path).resolve()
-        if not target.is_relative_to(bundle):
+        if not target.is_relative_to(directory) or not target.is_relative_to(bundle):
             return None
         return target.relative_to(bundle).as_posix()
 
@@ -277,16 +280,18 @@ def compare_layouts(command, source, rows):
     return {"status": "ok", "count": len(measured)}
 
 
-def measure(clang, sdk, bundle, target, language, original=None, modules=None):
+def measure(clang, sdk, bundle, target, language, original=None, modules=None, nested=False):
     """Compare the umbrella and the remaining public headers, keeping failed routes visible."""
     headers = bundle_headers(bundle)
     primary = umbrella(bundle, headers)
     if not headers:
         return {"status": "missing", "diagnostics": [], "unmeasured": [], "rows": {}, "reachable": []}
     owned = path_owner(original or bundle)
+    search = bundle.parent if original or nested else None
+    route = f"<{bundle.stem}/…> with the nested framework search directory" if nested else None
     with tempfile.TemporaryDirectory(prefix="framework-audit-") as directory:
-        command = compiler(clang, sdk, target, language, bundle.parent if original else None)
-        include = "#include" if language == "c" else "#import"
+        command = compiler(clang, sdk, target, language, search)
+        include = "#import" if language in OBJC else "#include"
 
         def include_source(names):
             return "".join(f"{include} <{bundle.stem}/{p}>\n" for p in names)
@@ -310,23 +315,25 @@ def measure(clang, sdk, bundle, target, language, original=None, modules=None):
         layout = {"status": "not measured", "count": 0}
         if rows or not diagnostics:
             rows.update(preprocess_macros(command, source, owned))
-            if language != "objective-c++":
+            if language not in CXX:
                 layout = compare_layouts(command, source, rows)
         module = None
-        if modules and language != "c" and bundle.stem.isidentifier():
-            modulemap = bundle / "Modules/module.modulemap"
-            if modulemap.is_file():
+        if modules and language in OBJC:
+            parts = [Path(part).stem for part in bundle.relative_to(sdk).parts if part.endswith(".framework")]
+            modulemap = sdk / "System/Library/Frameworks" / (parts[0] + ".framework") / "Modules/module.modulemap"
+            if all(part.isidentifier() for part in parts) and modulemap.is_file():
+                name = ".".join(parts)
                 result = subprocess.run([*compiler(clang, sdk, target, language,
-                    bundle.parent if original else None, modules), "-fsyntax-only", "-"],
-                    input=f"@import {bundle.stem};\n", text=True, capture_output=True, errors="replace")
-                module = {"status": "blocked" if result.returncode else "ok",
+                                                  modules=modules), "-fsyntax-only", "-"],
+                    input=f"@import {name};\n", text=True, capture_output=True, errors="replace")
+                module = {"name": name, "status": "blocked" if result.returncode else "ok",
                           "diagnostics": diagnostic(result.stderr) if result.returncode else []}
             else:
                 module = {"status": "missing module map"}
     return {"status": "partial" if unmeasured else "blocked" if diagnostics else "ok",
             "rows": rows, "diagnostics": diagnostics, "unmeasured": unmeasured,
             "reachable": [name for name, p in headers.items() if p.resolve() in reached],
-            "module": module, "layouts": layout}
+            "module": module, "layouts": layout, "route": route, "entry_headers": first}
 
 
 @lru_cache(maxsize=None)
