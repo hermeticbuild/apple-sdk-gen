@@ -62,6 +62,22 @@ typedef enum NSControlSize NSControlSize;
         generated = project(self.header, self.selection)
         self.assertIn("NSControlSizeExtraLarge API_AVAILABLE(macos(26.0)) =", generated)
 
+    def test_applies_only_documented_availability_to_verified_options(self):
+        self.header.write_text("""\
+enum API_AVAILABLE(macos(12.0)) AVDelegatingPlaybackCoordinatorRateChangeOptions : NSUInteger {
+    AVDelegatingPlaybackCoordinatorRateChangeOptionPlayImmediately = 0,
+    UnverifiedOption = 1,
+};
+typedef enum AVDelegatingPlaybackCoordinatorRateChangeOptions AVDelegatingPlaybackCoordinatorRateChangeOptions;
+""")
+        self.selection.write_text("AVDelegatingPlaybackCoordinatorRateChangeOptions options-alias-availability\n")
+
+        generated = project(self.header, self.selection, verified_only=True)
+
+        self.assertIn("typedef NSUInteger AVDelegatingPlaybackCoordinatorRateChangeOptions API_AVAILABLE(macos(12.0));", generated)
+        self.assertIn("AVDelegatingPlaybackCoordinatorRateChangeOptionPlayImmediately = 1,", generated)
+        self.assertNotIn("UnverifiedOption", generated)
+
     def test_projects_anonymous_groups_and_objective_c_only_enums(self):
         self.header.write_text("""\
 enum NSComparisonResult : NSInteger {

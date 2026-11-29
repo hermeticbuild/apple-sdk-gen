@@ -14,6 +14,7 @@ from ..models.symbol import (
     Symbol,
 )
 from ..models.types import SymbolKind
+from ..supplements.test_backed_enum_values import AVFAUDIO_SESSION_ENUMS, TEST_BACKED_ENUM_VALUES
 
 logger = logging.getLogger(__name__)
 
@@ -118,9 +119,14 @@ async def parse_symbol(
     objc_metadata = objc_data.get("metadata", {})
 
     declaration_metadata = metadata
-    if (framework_name == "AVFAudio" and objc_declarations
-            and objc_metadata.get("title") in AVFAUDIO_SESSION_ROUTE_TYPES):
-        declaration_metadata = objc_metadata
+    if framework_name == "AVFAudio" and objc_declarations:
+        name = objc_metadata.get("title")
+        usr = objc_metadata.get("externalID", "")
+        parent, _, case = usr.removeprefix("c:@E@").partition("@")
+        if (name in AVFAUDIO_SESSION_ROUTE_TYPES
+                or (usr.startswith("c:@E@") and parent in AVFAUDIO_SESSION_ENUMS
+                    and (not case or case in TEST_BACKED_ENUM_VALUES["AVFAudio"]))):
+            declaration_metadata = objc_metadata
     availability = []
     for plat_data in declaration_metadata.get("platforms", []):
         if (avail := PlatformAvailability.from_api(plat_data)) is not None:

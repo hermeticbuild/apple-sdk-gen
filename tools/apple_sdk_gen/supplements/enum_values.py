@@ -18,6 +18,11 @@ from .coregraphics_enum_values import CORE_GRAPHICS_ENUM_VALUES
 from .corevideo_enum_values import CORE_VIDEO_ENUM_VALUES
 from .coremedia_enum_values import CORE_MEDIA_ENUM_VALUES
 from .corefoundation_enum_values import CORE_FOUNDATION_ENUM_VALUES
+from .test_backed_enum_values import TEST_BACKED_ENUM_VALUES
+
+_TEST_BACKED_CASES = {
+    name: value for entries in TEST_BACKED_ENUM_VALUES.values() for name, value in entries.items()
+}
 
 # case_name -> numeric value (as a string for direct emission)
 KNOWN_ENUM_VALUES: dict[str, str] = {
@@ -655,6 +660,7 @@ def get_case_value(case_name: str) -> str | None:
         or FOUNDATION_APPKIT_ENUM_VALUES.get(case_name)
         or AUDIO_ENUM_VALUES.get(case_name)
         or NATIVE_FRAMEWORK_ENUM_VALUES.get(case_name)
+        or _TEST_BACKED_CASES.get(case_name)
     )
 
 

@@ -25,6 +25,7 @@ from ..supplements.inline_functions import INLINE_FUNCTIONS
 from ..supplements.metal import METAL_CONSTANT_INITIALIZERS, METAL_RECORDS
 from ..supplements.metal_enum_values import METAL_ENUM_VALUES, METAL_OPTIONS_ENUMS
 from ..supplements.modelio_enum_values import MODEL_IO_ENUM_VALUES
+from ..supplements.test_backed_enum_values import AVFAUDIO_SESSION_ENUMS, TEST_BACKED_ENUM_VALUES
 
 logger = logging.getLogger(__name__)
 
@@ -37,6 +38,13 @@ _VERIFIED_ENUM_VALUES = {
     "ModelIO": MODEL_IO_ENUM_VALUES,
 }
 _NATIVE_OPTIONS_ENUMS = {
+    "AVFAudio": {
+        "AVAudioPlayerNodeBufferOptions",
+        "AVAudioSessionCategoryOptions",
+        "AVAudioSessionInterruptionOptions",
+        "AVAudioSessionSetActiveOptions",
+        "AVSpeechSynthesisVoiceTraits",
+    },
     "CloudKit": CLOUDKIT_OPTIONS_ENUMS,
     "CoreGraphics": CORE_GRAPHICS_OPTIONS_ENUMS,
     "UserNotifications": USER_NOTIFICATIONS_OPTIONS_ENUMS,
@@ -480,7 +488,8 @@ def generate_umbrella_header(
     if forward_classes or forward_protocols:
         lines.extend(("#endif", ""))
 
-    if anonymous_values := _ANONYMOUS_ENUM_VALUES.get(framework_name):
+    anonymous_values = _ANONYMOUS_ENUM_VALUES.get(framework_name)
+    if anonymous_values:
         # DocC gives an anonymous enum group in the C USR but no parent
         # declaration for these cases. Preserve each group in C and C++.
         enum_groups = defaultdict(dict)
@@ -870,6 +879,8 @@ def _render_enum_definition(
     bitmap_flags = bool(tag and tag[1] == "CGBitmapInfo")
     native_options = bool(tag and tag[1] in _NATIVE_OPTIONS_ENUMS.get(sym.framework, ()))
     verified_values = _VERIFIED_ENUM_VALUES.get(sym.framework)
+    if sym.framework == "AVFAudio" and sym.objc_name in AVFAUDIO_SESSION_ENUMS:
+        verified_values = TEST_BACKED_ENUM_VALUES["AVFAudio"]
     if bitmap_flags:
         # The public type is a uint32_t bitmask, with separately named flags.
         # In C++, combining flags with | must produce a usable CGBitmapInfo.
@@ -889,6 +900,14 @@ def _render_enum_definition(
         cases.extend(case for case in all_framework_symbols
                      if case.kind == SymbolKind.ENUM_CASE and case.usr
                      and case.usr.startswith(sym.usr + "@") and case.usr not in existing)
+    if sym.framework in TEST_BACKED_ENUM_VALUES and sym.usr and sym.usr.startswith("c:@E@"):
+        # Some native cases are documented independently of their parent topic.
+        seen_cases = {case.usr for case in cases}
+        supported = TEST_BACKED_ENUM_VALUES[sym.framework]
+        cases.extend(case for case in all_framework_symbols
+                     if case.kind == SymbolKind.ENUM_CASE and case.usr
+                     and case.usr.startswith(sym.usr + "@") and case.usr not in seen_cases
+                     and case.objc_name in supported)
 
     if placeholder:
         raw_name = f"{_normalize_path(sym.identifier)}/rawvalue"
@@ -923,7 +942,10 @@ def _render_enum_definition(
             verified_values.get(case_name) if verified_values is not None else get_case_value(case_name)
         )
         if known_val is not None:
-            annotate_case = verified_values is not None or case_name in NETWORK_NEWER_ENUM_CASES
+            annotate_case = (
+                verified_values is not None or case_name in NETWORK_NEWER_ENUM_CASES
+                or case_name in TEST_BACKED_ENUM_VALUES.get(sym.framework, {})
+            )
             case_availability = availability_macro(case_sym) if annotate_case else None
             case_suffix = f" {case_availability}" if case_availability and case_availability != avail else ""
             case_lines.append(f"    {case_name}{case_suffix} = {known_val},")
