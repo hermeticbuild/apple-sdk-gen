@@ -25,3 +25,20 @@ class FrameworkTBDTest(unittest.TestCase):
         stub = generate_tbd("CoreGraphics", symbols, ["arm64-macos"])
         self.assertNotIn("_CGRectMake", stub)
         self.assertIn("_CGRectApplyAffineTransform", stub)
+
+    def test_macos_iokit_excludes_symbols_from_other_builds(self):
+        symbols = [
+            Symbol(name, name, SymbolKind.FUNC, usr=f"c:@F@{name}")
+            for name in (
+                "IORPCMessageFromMach",
+                "IOURLWriteDataAndPropertiesToResource",
+                "IOURLCreateDataAndPropertiesFromResource",
+            )
+        ]
+        stub = generate_tbd("IOKit", symbols, ["arm64-macos"])
+        self.assertNotIn("_IORPCMessageFromMach", stub)
+        self.assertNotIn("_IOURLWriteDataAndPropertiesToResource", stub)
+        self.assertIn("_IOURLCreateDataAndPropertiesFromResource", stub)
+
+        driverkit_stub = generate_tbd("DriverKit", symbols[:1], ["arm64e-macos"])
+        self.assertIn("_IORPCMessageFromMach", driverkit_stub)
