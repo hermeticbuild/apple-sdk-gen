@@ -1,26 +1,35 @@
 """Project reviewed Objective-C interface definitions from a DocC umbrella.
 
-Each manifest row lists a class, optional source-backed <Protocol> tokens,
-and the +selectors, -selectors, or .properties to omit from its definition.
+Each manifest row lists a class and the +selectors, -selectors, or .properties
+to omit. Source-backed additions may specify <Protocol>, root, or generic
+parameters as params=Type,+CovariantType and parent=Type.
+A protocol row uses @Protocol and may mark its members @optional.
 """
 
+import argparse
 from pathlib import Path
 import re
-import sys
 
 
 INTERFACE = re.compile(
     r"^((?:(?:API_AVAILABLE|API_DEPRECATED|API_UNAVAILABLE)[^\n]+\n)?)"
-    r"(@interface ([A-Za-z_]\w*)\s*:[^\n]+)\n(.*?)^@end$", re.M | re.S,
+    r"(@(interface|protocol) ([A-Za-z_]\w*)(?:[^;\n]*))\n(.*?)^@end$", re.M | re.S,
+)
+PROTOCOL = re.compile(
+    r"^((?:API_\w+[^\n]+\n)*@protocol ([A-Za-z_]\w*)[^;\n]*)\n(.*?)^@end$", re.M | re.S,
 )
 PROTOCOL_TOKEN = re.compile(r"<([A-Za-z_]\w*)>")
 HEADING_PROTOCOLS = re.compile(r"\s+<([^<>]+)>$")
+BLOCK_PROPERTY = re.compile(r"\(\^\s*([A-Za-z_]\w*)\)")
+GENERIC_PARAMETER = re.compile(r"([+-]?)([A-Za-z_]\w*)")
 
 
 def member_key(line: str) -> str:
     declaration = re.split(r"\s+(?:API_|__attribute__|NS_SWIFT_)", line.strip().rstrip(";"), maxsplit=1)[0]
     if declaration.startswith("@property "):
-        return "." + re.search(r"\b([A-Za-z_]\w*)$", declaration)[1]
+        name = BLOCK_PROPERTY.search(declaration) or re.search(r"\b([A-Za-z_]\w*)$", declaration)
+        if name:
+            return "." + name[1]
     if not declaration.startswith(("+ (", "- (")):
         raise ValueError(f"unexpected interface member: {line}")
     pieces = re.findall(r"\b(\w+):\s*\(", declaration)
@@ -38,25 +47,64 @@ def add_conformances(declaration: str, protocols: list[str]) -> str:
     return f"{declaration} <{', '.join(dict.fromkeys(protocols))}>"
 
 
-def project(source: str, selection: str) -> str:
+def add_type_parameters(declaration: str, name: str, own: str, parent: str) -> str:
+    if own:
+        parameters = []
+        for token in own.split(","):
+            if not (match := GENERIC_PARAMETER.fullmatch(token)):
+                raise ValueError(f"invalid generic parameter of {name}: {token}")
+            variance = {"": "", "+": "__covariant ", "-": "__contravariant "}[match[1]]
+            parameters.append(variance + match[2])
+        declaration = declaration.replace(f"@interface {name}", f"@interface {name}<{', '.join(parameters)}>", 1)
+    if parent:
+        arguments = parent.split(",")
+        if not own or not all(re.fullmatch(r"[A-Za-z_]\w*", arg) for arg in arguments):
+            raise ValueError(f"invalid generic superclass arguments of {name}: {parent}")
+        declaration, replacements = re.subn(
+            r"(:\s*[A-Za-z_]\w*)(?=\s|$)",
+            lambda match: f"{match[1]}<{', '.join(arguments)}>", declaration, count=1,
+        )
+        if not replacements:
+            raise ValueError(f"missing non-parameterized superclass of {name}")
+    return declaration
+
+
+def selected_rows(selection: str) -> dict[str, list[str]]:
     rows = [line.split() for line in selection.splitlines() if line.strip()]
     names = [row[0] for row in rows]
     if not names or names != sorted(set(names)):
-        raise ValueError("expected sorted, unique interface names")
-    selections = {row[0]: row[1:] for row in rows}
+        raise ValueError("expected sorted, unique declaration names")
+    return {row[0]: row[1:] for row in rows}
+
+
+def project(source: str, selection: str) -> str:
+    selections = selected_rows(selection)
     forwards = re.findall(r"^@(?:class|protocol) \w+;$", source, re.M)
     projected = []
-    for attributes, declaration, name, body in INTERFACE.findall(source):
-        if name not in selections:
+    for attributes, declaration, kind, name, body in INTERFACE.findall(source):
+        key = "@" + name if kind == "protocol" else name
+        if key not in selections:
             continue
         excluded = set()
         protocols = []
-        for token in selections.pop(name):
+        optional = False
+        own = parent = ""
+        for token in selections.pop(key):
             if match := PROTOCOL_TOKEN.fullmatch(token):
                 protocols.append(match[1])
+            elif token == "@optional" and kind == "protocol":
+                optional = True
+            elif token == "root" and kind == "interface":
+                if ":" in declaration:
+                    raise ValueError(f"{name} has a superclass")
+                attributes += "__attribute__((objc_root_class))\n"
+            elif token.startswith("params="):
+                own = token.removeprefix("params=")
+            elif token.startswith("parent="):
+                parent = token.removeprefix("parent=")
             else:
                 excluded.add(token)
-        members = []
+        members = ["@optional"] if optional else []
         seen = set()
         for line in body.splitlines():
             member = member_key(line)
@@ -65,6 +113,7 @@ def project(source: str, selection: str) -> str:
                 members.append(line)
         if missing := excluded - seen:
             raise ValueError(f"missing source members of {name}: {', '.join(sorted(missing))}")
+        declaration = add_type_parameters(declaration, name, own, parent)
         projected.append("\n".join([attributes + add_conformances(declaration, protocols), *members, "@end"]))
 
     if selections:
@@ -73,6 +122,46 @@ def project(source: str, selection: str) -> str:
                          "\n".join(forwards), *projected]) + "\n"
 
 
+def project_protocols(source: str, selection: str) -> str:
+    """Read ?optional and !required members from a reviewed protocol selection."""
+    selections = selected_rows(selection)
+    projected = []
+    for declaration, name, body in PROTOCOL.findall(source):
+        if name not in selections:
+            continue
+        selected = {}
+        for token in selections.pop(name):
+            if not re.fullmatch(r"[?!][+.^-]\w[\w:]*", token) or token[1:] in selected:
+                raise ValueError(f"invalid protocol selection for {name}: {token}")
+            selected[token[1:]] = "@required" if token[0] == "!" else "@optional"
+        members = []
+        requirement = None
+        for line in body.splitlines():
+            key = member_key(line)
+            if re.match(r"@property\s+\([^)]*\bclass\b", line):
+                key = "^" + key[1:]
+            if key not in selected:
+                continue
+            selected_requirement = selected.pop(key)
+            if selected_requirement != requirement:
+                members.append(selected_requirement)
+                requirement = selected_requirement
+            members.append(line)
+        if selected:
+            raise ValueError(f"missing source members of {name}: {', '.join(sorted(selected))}")
+        projected.append("\n".join([declaration, *members, "@end"]))
+    if selections:
+        raise ValueError(f"missing source protocols: {', '.join(selections)}")
+    return "\n\n".join(["/* Generated from the pinned DocC snapshot. */\n#pragma once",
+                        *projected]) + "\n"
+
+
 if __name__ == "__main__":
-    header, manifest, output = map(Path, sys.argv[1:])
-    output.write_text(project(header.read_text(), manifest.read_text()))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("header", type=Path)
+    parser.add_argument("manifest", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--protocols", action="store_true")
+    args = parser.parse_args()
+    projector = project_protocols if args.protocols else project
+    args.output.write_text(projector(args.header.read_text(), args.manifest.read_text()))

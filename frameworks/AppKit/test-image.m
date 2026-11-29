@@ -5,6 +5,11 @@ _Static_assert(NSImageResizingModeStretch == 0 && NSImageResizingModeTile == 1, 
 _Static_assert(NSTIFFCompressionNone == 1 && NSTIFFCompressionLZW == 5, "TIFF values");
 _Static_assert(sizeof(NSEdgeInsets) == 4 * sizeof(CGFloat), "edge insets ABI");
 
+@interface WindowDelegate : NSObject <NSWindowDelegate>
+@end
+@implementation WindowDelegate
+@end
+
 int main(void) {
     @autoreleasepool {
         NSImage *image = [NSImage imageWithSystemSymbolName:@"checkmark"
@@ -15,7 +20,13 @@ int main(void) {
         image.cacheMode = NSImageCacheNever;
         image.capInsets = (NSEdgeInsets){1, 2, 3, 4};
         NSEdgeInsets insets = image.capInsets;
+        NSShadow *shadow = [[NSShadow alloc] init];
+        shadow.shadowOffset = (NSSize){4, 5};
+        NSSize offset = shadow.shadowOffset;
+        WindowDelegate *delegate = [[WindowDelegate alloc] init];
         return !image.isTemplate || image.cacheMode != NSImageCacheNever ||
-            insets.top != 1 || insets.left != 2 || insets.bottom != 3 || insets.right != 4;
+            insets.top != 1 || insets.left != 2 || insets.bottom != 3 || insets.right != 4 ||
+            offset.width != 4 || offset.height != 5 ||
+            ![delegate conformsToProtocol:@protocol(NSWindowDelegate)];
     }
 }

@@ -54,6 +54,18 @@ define install-docc-externs
 		"$(1)/docc-externs.txt" "$(STAGE)/$(1).framework/Headers/DocCExterns.h" $(2)
 endef
 
+define install-docc-classes
+	"$(PYTHON)" generate_docc_interfaces.py \
+		"$(GENERATED_FRAMEWORKS)/$(1).framework/Headers/$(1).h" \
+		"$(1)/docc-interfaces.txt" "$(STAGE)/$(1).framework/Headers/$(2).h"
+endef
+
+define install-docc-protocols
+	"$(PYTHON)" generate_docc_interfaces.py \
+		"$(GENERATED_FRAMEWORKS)/$(1).framework/Headers/$(1).h" \
+		"$(1)/docc-protocols.txt" "$(STAGE)/$(1).framework/Headers/DocCProtocols.h" --protocols
+endef
+
 define install-audio-docc-enums
 	PYTHONPATH="$(abspath ..)" "$(PYTHON)" generate_docc_enums.py \
 		"$(GENERATED_FRAMEWORKS)/$(1).framework/Headers/$(1).h" \

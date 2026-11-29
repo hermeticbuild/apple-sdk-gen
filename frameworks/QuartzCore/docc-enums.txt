@@ -1,0 +1,4 @@
+CAAutoresizingMask integer
+CAConstraintAttribute
+CACornerMask cf-options
+CAEdgeAntialiasingMask integer

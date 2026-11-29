@@ -2,6 +2,7 @@
 
 #include <CoreFoundation/CFBase.h>
 #include <objc/objc.h>
+#include <stdarg.h>
 #include <Foundation/NSGeometry.h>
 
 #ifndef NS_ENUM
@@ -26,6 +27,7 @@ typedef struct _NSRange {
     NSUInteger location;
     NSUInteger length;
 } NSRange;
+typedef NSRange *NSRangePointer;
 
 static inline NSRange NSMakeRange(NSUInteger location, NSUInteger length) {
     NSRange result = {location, length};
@@ -303,4 +305,6 @@ CF_EXTERN_C_END
 #import <Foundation/DocCInterfaces.h>
 #import <Foundation/DocCEnums.h>
 #import <Foundation/DocCExterns.h>
+#import <Foundation/DocCClasses.h>
+#import <Foundation/DocCProtocols.h>
 #endif

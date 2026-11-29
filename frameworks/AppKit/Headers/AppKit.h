@@ -8,7 +8,18 @@
 
 #ifdef __OBJC__
 #import <QuartzCore/CALayer.h>
+#include <mach/machine.h>
+
+#if !__has_include(<CoreGraphics/CGGeometry.h>) || !__has_include(<CoreGraphics/CoreGraphics.h>)
+/* Public CoreGraphics scalar and opaque pointer types used by the standalone profile. */
+typedef unsigned short CGGlyph;
+typedef struct CGColorSpace *CGColorSpaceRef;
+typedef struct CGContext *CGContextRef;
+typedef const struct CGPath *CGPathRef;
+#endif
+
 @class NSApplication, NSButton, NSEvent, NSGraphicsContext, NSImageRep, NSPasteboard, NSScreen, NSWindow;
+@protocol NSWindowDelegate;
 
 typedef NSInteger NSApplicationActivationPolicy;
 typedef NSInteger NSLineBreakMode;
@@ -22,8 +33,15 @@ typedef NSUInteger NSEventType;
 typedef NSUInteger NSWindowCollectionBehavior;
 typedef NSUInteger NSWindowStyleMask;
 typedef CGFloat NSFontWeight;
+typedef float NSAnimationProgress;
+typedef float NSLayoutPriority;
+typedef unsigned int NSGlyph;
 typedef NSString *NSAppearanceName;
+typedef NSString *NSCollectionViewDecorationElementKind;
+typedef NSString *NSColorName;
+typedef NSString *NSColorListName;
 typedef NSString *NSImageName;
+typedef NSString *NSNibName;
 enum NSWindowDepth : int32_t;
 typedef enum NSWindowDepth NSWindowDepth API_AVAILABLE(macos(10.6));
 
@@ -224,6 +242,7 @@ enum {
 @end
 
 @interface NSWindow : NSResponder
+@property (weak, nullable) id<NSWindowDelegate> delegate;
 + (CGFloat)minFrameWidthWithTitle:(NSString *)title styleMask:(NSWindowStyleMask)styleMask;
 - (instancetype)initWithContentRect:(NSRect)rect styleMask:(NSWindowStyleMask)styleMask
                              backing:(NSBackingStoreType)backing defer:(BOOL)defer screen:(NSScreen *)screen;
@@ -252,4 +271,6 @@ enum {
 
 #include <AppKit/DocCEnums.h>
 #include <AppKit/DocCExterns.h>
+#include <AppKit/DocCInterfaces.h>
+#include <AppKit/DocCProtocols.h>
 #endif
