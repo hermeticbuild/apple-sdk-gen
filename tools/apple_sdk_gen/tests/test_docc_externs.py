@@ -70,6 +70,18 @@ class DocCExternsTest(TestCase):
         with self.assertRaisesRegex(ValueError, "no declaration selected for Missing"):
             project(self.header, self.selection, void_prototypes=["Missing"])
 
+    def test_projects_selected_callback_types_and_guards_block_users(self):
+        callback = "typedef int (*Callback)(void *);"
+        handler = "typedef int (^Handler)(void *);"
+        setter = "extern int SetHandler(Handler handler);"
+        self.header.write_text(f"{handler}\n{callback}\n{setter}\nextern int SetCallback(Callback fn);")
+        self.selection.write_text("SetCallback\nSetHandler\n")
+
+        output = project(self.header, self.selection, callback_aliases=["Callback", "Handler"])
+
+        self.assertIn(f"{callback}\n#ifdef __BLOCKS__\n{handler}\n#endif", output)
+        self.assertIn(f"extern int SetCallback(Callback fn);\n#ifdef __BLOCKS__\n{setter}\n#endif", output)
+
     def test_rejects_void_prototype_selection_for_a_function_with_parameters(self):
         self.selection.write_text("Calculate\n")
         self.header.write_text("extern int Calculate(int value);\n")
