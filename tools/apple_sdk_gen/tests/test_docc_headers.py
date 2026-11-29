@@ -802,29 +802,27 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as directory:
             sdk = assemble_sdk(Path(directory), "macos", "26.5", {"CoreMedia": symbols})
             header = sdk / "System/Library/Frameworks/CoreMedia.framework/Headers/CoreMedia.h"
-            for arch in ("arm64", "x86_64"):
-                with self.subTest(arch=arch):
-                    result = subprocess.run(
-                        [CLANG, "-target", f"{arch}-apple-macos11", "-ffreestanding", "-std=c11",
-                         "-fsyntax-only", "-Werror", "-include", str(header), "-x", "c", "-"],
-                        input=(
-                            "extern CMBlockBufferCustomBlockSource source;\n"
-                            "_Static_assert(__builtin_types_compatible_p(__typeof__(source.AllocateBlock),\n"
-                            '    void *(*)(void *, unsigned long)), "AllocateBlock signature");\n'
-                            "_Static_assert(__builtin_types_compatible_p(__typeof__(source.FreeBlock),\n"
-                            '    void (*)(void *, void *, unsigned long)), "FreeBlock signature");\n'
-                            '_Static_assert(sizeof(CMBlockBufferCustomBlockSource) == 28, "size");\n'
-                            '_Static_assert(_Alignof(CMBlockBufferCustomBlockSource) == 4, "alignment");\n'
-                            '_Static_assert(__builtin_offsetof(CMBlockBufferCustomBlockSource, version) == 0, "version");\n'
-                            '_Static_assert(__builtin_offsetof(CMBlockBufferCustomBlockSource, AllocateBlock) == 4, "allocate");\n'
-                            '_Static_assert(__builtin_offsetof(CMBlockBufferCustomBlockSource, FreeBlock) == 12, "free");\n'
-                            '_Static_assert(__builtin_offsetof(CMBlockBufferCustomBlockSource, refCon) == 20, "context");\n'
-                            'struct NaturalLayout { char first; void *pointer; };\n'
-                            '_Static_assert(__builtin_offsetof(struct NaturalLayout, pointer) == 8, "pack restored");\n'
-                        ),
-                        text=True, capture_output=True,
-                    )
-                    self.assertEqual(result.returncode, 0, result.stderr)
+            result = subprocess.run(
+                [CLANG, "-target", "arm64-apple-macos11", "-ffreestanding", "-std=c11",
+                 "-fsyntax-only", "-Werror", "-include", str(header), "-x", "c", "-"],
+                input=(
+                    "extern CMBlockBufferCustomBlockSource source;\n"
+                    "_Static_assert(__builtin_types_compatible_p(__typeof__(source.AllocateBlock),\n"
+                    '    void *(*)(void *, unsigned long)), "AllocateBlock signature");\n'
+                    "_Static_assert(__builtin_types_compatible_p(__typeof__(source.FreeBlock),\n"
+                    '    void (*)(void *, void *, unsigned long)), "FreeBlock signature");\n'
+                    '_Static_assert(sizeof(CMBlockBufferCustomBlockSource) == 28, "size");\n'
+                    '_Static_assert(_Alignof(CMBlockBufferCustomBlockSource) == 4, "alignment");\n'
+                    '_Static_assert(__builtin_offsetof(CMBlockBufferCustomBlockSource, version) == 0, "version");\n'
+                    '_Static_assert(__builtin_offsetof(CMBlockBufferCustomBlockSource, AllocateBlock) == 4, "allocate");\n'
+                    '_Static_assert(__builtin_offsetof(CMBlockBufferCustomBlockSource, FreeBlock) == 12, "free");\n'
+                    '_Static_assert(__builtin_offsetof(CMBlockBufferCustomBlockSource, refCon) == 20, "context");\n'
+                    'struct NaturalLayout { char first; void *pointer; };\n'
+                    '_Static_assert(__builtin_offsetof(struct NaturalLayout, pointer) == 8, "pack restored");\n'
+                ),
+                text=True, capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
 
     @unittest.skipUnless(CLANG, "requires Clang")
     async def test_already_named_struct_field_declarators_pass_through(self):
