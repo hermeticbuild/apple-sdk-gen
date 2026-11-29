@@ -126,7 +126,7 @@ three classes.
 - [NSPersonNameComponents](https://developer.apple.com/documentation/foundation/personnamecomponents?language=objc)
 - [NSQualityOfService](https://developer.apple.com/documentation/foundation/qualityofservice?language=objc)
 
-The coding and extension protocols come from the complete Objective-C DocC
+The coding, copying and extension protocols and the opaque NSZone typedef come from the Objective-C DocC
 protocol declarations. Audio unit presets, parameters and extension factories
 refer to these protocols.
 [NSCoding](https://developer.apple.com/documentation/foundation/nscoding) ·
