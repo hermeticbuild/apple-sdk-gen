@@ -6,7 +6,7 @@ from collections.abc import Iterator
 from copy import deepcopy
 
 from .client import APIClient
-from ..config import AVFAUDIO_SESSION_ROUTE_TYPES
+from ..config import AVFAUDIO_SESSION_ROUTE_TYPES, AVFAUDIO_SESSION_STRING_TYPES
 from ..models.symbol import (
     Declaration,
     PlatformAvailability,
@@ -125,6 +125,11 @@ async def parse_symbol(
         objc_usr = objc_metadata.get("externalID", "")
         parent, _, case = objc_usr.removeprefix("c:@E@").partition("@")
         route_type = framework_name == "AVFAudio" and name in AVFAUDIO_SESSION_ROUTE_TYPES
+        session_string_type = (
+            framework_name == "AVFAudio"
+            and name in AVFAUDIO_SESSION_STRING_TYPES
+            and objc_usr == f"c:@T@{name}"
+        )
         verified_case = case in TEST_BACKED_ENUM_VALUES.get(framework_name, {})
         native_enum = (
             (framework_name == "AVFAudio" and parent in AVFAUDIO_SESSION_ENUMS and (not case or verified_case))
@@ -136,7 +141,7 @@ async def parse_symbol(
         native_extern = NATIVE_EXTERN_PATHS.get(framework_name, {}).get(doc_path.casefold())
         if native_extern and native_extern != objc_usr:
             raise ValueError(f"{doc_path}: expected {native_extern}, found {objc_usr!r}")
-        if native_extern or route_type or (objc_usr.startswith("c:@E@") and native_enum):
+        if native_extern or route_type or session_string_type or (objc_usr.startswith("c:@E@") and native_enum):
             declaration_metadata = objc_metadata
             usr = objc_usr or usr
     availability = []
