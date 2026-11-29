@@ -5,6 +5,7 @@ import re
 import sys
 
 from tools.apple_sdk_gen.supplements.enum_values import get_case_value
+from tools.apple_sdk_gen.supplements.foundation_appkit_enum_values import APPKIT_ENUM_CASE_INTRODUCTIONS
 
 
 DEFINITION = re.compile(
@@ -36,7 +37,9 @@ def project(header: Path, selection: Path) -> str:
             value = get_case_value(case[1]) if case else None
             if value is None:
                 raise ValueError(f"{header}: {name} has an unverified case: {line.strip()}")
-            lines.append(f"    {case[1]} = {value},\n")
+            introduction = APPKIT_ENUM_CASE_INTRODUCTIONS.get(case[1])
+            availability = f" API_AVAILABLE(macos({introduction}))" if introduction else ""
+            lines.append(f"    {case[1]}{availability} = {value},\n")
         if not lines:
             raise ValueError(f"{header}: {name} has no cases")
         body = "".join(lines)

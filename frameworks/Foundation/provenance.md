@@ -113,3 +113,13 @@ outside the selection.
 · [NSExceptionName](https://developer.apple.com/documentation/foundation/nsexceptionname?language=objc)
 · [NSCalendarIdentifier](https://developer.apple.com/documentation/foundation/nscalendar/identifier?language=objc)
 · [NSURLResourceKey](https://developer.apple.com/documentation/foundation/urlresourcekey?language=objc)
+
+The [enum selection](docc-enums.txt) exposes 81 C enum and option types.
+The pinned DocC declarations provide type and case spellings. The
+[numeric table](../../tools/apple_sdk_gen/supplements/foundation_appkit_enum_values.py)
+provides verified values for all 492 selected cases using GNUstep and the
+.NET Apple bindings. The option types support direct bitwise combinations
+in Objective-C++.
+
+- [Pinned GNUstep Foundation headers](https://github.com/gnustep/libs-base/tree/085531c9ea5aa228f0e37ad96ee8fa5c8182004a/Headers/Foundation)
+- [Pinned .NET Foundation bindings](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/Foundation/Enums.cs)
