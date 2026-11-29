@@ -196,6 +196,8 @@ CF_EXTERN_C_END
 @end
 
 #include <AVFoundation/DocCEnums.h>
+#include <AVFoundation/DocCCaptureRecords.h>
+@class AVContentKey;
 #include <AVFoundation/DocCExterns.h>
 #include <AVFoundation/DocCInterfaces.h>
 #endif
