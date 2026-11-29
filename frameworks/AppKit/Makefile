@@ -28,6 +28,8 @@ APPKIT_DOCC_STRING_TYPES = \
 	NSTouchBarItemIdentifier NSUserInterfaceItemIdentifier NSViewAnimationEffectName \
 	NSViewAnimationKey NSViewFullScreenModeOptionKey NSVoiceAttributeKey NSVoiceGenderName \
 	NSWorkspaceDesktopImageOptionKey NSWorkspaceFileOperationName NSWorkspaceLaunchConfigurationKey
+APPKIT_DOCC_VOID_PROTOTYPES = NSApplicationLoad NSAvailableWindowDepths \
+	NSDisableScreenUpdates NSEnableScreenUpdates NSUpdateDynamicServices
 
 AppKit: require-stage Foundation QuartzCore
 AppKit: $(filter ApplicationServices CoreGraphics,$(FRAMEWORKS))
@@ -35,7 +37,8 @@ AppKit: $(filter ApplicationServices CoreGraphics,$(FRAMEWORKS))
 	$(call stage-framework-headers,AppKit,NSColor NSResponder NSApplication NSEvent NSGraphicsContext NSScreen NSView NSCell NSControl NSSlider NSTextField NSAlert NSImage NSImageRep NSBitmapImageRep NSWindow DocCEnums DocCExterns DocCInterfaces DocCProtocols)
 	PYTHONPATH="$(abspath ..)" "$(PYTHON)" generate_docc_enums.py \
 		"$(APPKIT_DOCC_HEADER)" AppKit/docc-enums.txt "$(APPKIT_STAGE)/Headers/DocCEnums.h"
-	$(call install-docc-externs,AppKit,$(APPKIT_DOCC_STRING_TYPES))
+	$(call install-docc-externs,AppKit,$(APPKIT_DOCC_STRING_TYPES) --c-typedefs NSFontWidth \
+		--void-prototypes $(APPKIT_DOCC_VOID_PROTOTYPES))
 	patch -f -s -F 0 -V none "$(APPKIT_STAGE)/Headers/DocCExterns.h" AppKit/docc-externs.patch
 	$(call install-docc-classes,AppKit,DocCInterfaces)
 	$(call install-docc-protocols,AppKit)

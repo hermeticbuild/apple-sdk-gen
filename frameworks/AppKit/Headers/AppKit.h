@@ -27,6 +27,7 @@ typedef CGFloat NSFontWeight;
 typedef float NSAnimationProgress;
 typedef float NSLayoutPriority;
 typedef unsigned int NSGlyph;
+typedef int GLint;
 typedef NSString *NSAppearanceName;
 typedef NSString *NSCollectionViewDecorationElementKind;
 typedef NSString *NSColorName;

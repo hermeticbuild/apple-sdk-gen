@@ -460,9 +460,12 @@ NSApplicationFileType
 NSApplicationLaunchIsDefaultLaunchKey
 NSApplicationLaunchRemoteNotificationKey
 NSApplicationLaunchUserNotificationKey
+NSApplicationLoad
 NSApplicationMain
 NSApplicationProtectedDataDidBecomeAvailableNotification
 NSApplicationProtectedDataWillBecomeUnavailableNotification
+NSApplicationShouldBeginSuppressingHighDynamicRangeContentNotification
+NSApplicationShouldEndSuppressingHighDynamicRangeContentNotification
 NSApplicationWillBecomeActiveNotification
 NSApplicationWillFinishLaunchingNotification
 NSApplicationWillHideNotification
@@ -474,6 +477,7 @@ NSArgumentBinding
 NSAttachmentAttributeName
 NSAttributedStringBinding
 NSAuthorDocumentAttribute
+NSAvailableWindowDepths
 NSBackgroundColorAttributeName
 NSBackgroundColorDocumentAttribute
 NSBackingPropertyOldColorSpaceKey
@@ -490,6 +494,8 @@ NSBeginAlertSheet
 NSBeginCriticalAlertSheet
 NSBeginInformationalAlertSheet
 NSBestDepth
+NSBitsPerPixelFromDepth
+NSBitsPerSampleFromDepth
 NSBlack
 NSBottomMarginDocumentAttribute
 NSBrowserColumnConfigurationDidChangeNotification
@@ -538,6 +544,7 @@ NSControlTextDidBeginEditingNotification
 NSControlTextDidChangeNotification
 NSControlTextDidEndEditingNotification
 NSControlTintDidChangeNotification
+NSConvertGlyphsToPackedGlyphs
 NSConvertedDocumentAttribute
 NSCopyBits
 NSCopyrightDocumentAttribute
@@ -570,6 +577,7 @@ NSDeviceResolution
 NSDeviceSize
 NSDeviceWhiteColorSpace
 NSDirectoryFileType
+NSDisableScreenUpdates
 NSDisplayNameBindingOption
 NSDisplayPatternBindingOption
 NSDisplayPatternTitleBinding
@@ -601,6 +609,7 @@ NSDrawerWillCloseNotification
 NSDrawerWillOpenNotification
 NSEditableBinding
 NSEditorDocumentAttribute
+NSEnableScreenUpdates
 NSEnabledBinding
 NSEraseRect
 NSEventTrackingRunLoopMode
@@ -691,6 +700,10 @@ NSFontWeightRegular
 NSFontWeightThin
 NSFontWeightTrait
 NSFontWeightUltraLight
+NSFontWidthCompressed
+NSFontWidthCondensed
+NSFontWidthExpanded
+NSFontWidthStandard
 NSFontWidthTrait
 NSForegroundColorAttributeName
 NSFrameRect
@@ -936,6 +949,9 @@ NSOffStateImageBinding
 NSOfficeOpenXMLTextDocumentType
 NSOnStateImageBinding
 NSOpenDocumentTextDocumentType
+NSOpenGLGetOption
+NSOpenGLGetVersion
+NSOpenGLSetOption
 NSOptionsKey
 NSOutlineViewColumnDidMoveNotification
 NSOutlineViewColumnDidResizeNotification
@@ -992,6 +1008,7 @@ NSPatternColorSpace
 NSPerformService
 NSPlainFileType
 NSPlainTextDocumentType
+NSPlanarFromDepth
 NSPopUpButtonCellWillPopUpNotification
 NSPopUpButtonWillPopUpNotification
 NSPopoverCloseReasonDetachToWindow
@@ -1114,6 +1131,7 @@ NSSelectionIndexPathsBinding
 NSSelectionIndexesBinding
 NSSelectorNameBindingOption
 NSSelectsAllWhenSettingContentBindingOption
+NSSetFocusRingStyle
 NSSetShowsServicesMenuItem
 NSShadowAttributeName
 NSSharingServiceNameAddToAperture
@@ -1137,6 +1155,7 @@ NSSharingServiceNameUseAsFacebookProfileImage
 NSSharingServiceNameUseAsLinkedInProfileImage
 NSSharingServiceNameUseAsTwitterProfileImage
 NSShellCommandFileType
+NSShowAnimationEffect
 NSShowsServicesMenuItem
 NSSortDescriptorsBinding
 NSSourceTextScalingDocumentAttribute
@@ -1376,6 +1395,7 @@ NSUnderlineColorAttributeName
 NSUnderlineStrikethroughMask
 NSUnderlineStyleAttributeName
 NSUnregisterServicesProvider
+NSUpdateDynamicServices
 NSUserActivityDocumentURLKey
 NSUsesScreenFontsDocumentAttribute
 NSVCardPboardType
