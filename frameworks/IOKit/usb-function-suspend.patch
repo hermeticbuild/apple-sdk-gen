@@ -1,0 +1,15 @@
+Remove the four function-suspend constants whose published positions
+differ from the masks in the current public ABI.
+
+--- a/Headers/usb/USBSpec.h
++++ b/Headers/usb/USBSpec.h
+@@ -163,9 +162,0 @@
+-    /*!
+-	 @enum Miscellaneous bits and masks
+-	 */
+-	enum {
+-		kUSBFunctionRemoteWakeCapableBit	=	0,		//  GET_STATUS
+-		kUSBFunctionRemoteWakeupBit			=	1,		//  GET_STATUS
+-		kUSBLowPowerSuspendStateBit			=	0,		//  SET_FEATURE(FUNCTION_SUSPEND)
+-		kUSBFunctionRemoteWakeEnableBit		=	1		//  SET_FEATURE(FUNCTION_SUSPEND)
+-		};
