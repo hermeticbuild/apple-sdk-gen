@@ -182,3 +182,12 @@ declarations to the existing class interfaces through categories. The
 selection checks the C-family signatures and the native Objective-C
 runtime selectors. The standalone profile gets `CGEventRef` and
 `CGDirectDisplayID` from the pinned public CoreGraphics declarations.
+
+The additional complete enum families use independently verified values
+from pinned PyObjC tests, GNUstep, and the .NET bindings. The named
+replacement cases also supply the values and types of existing event
+and compositing aliases. Objective-C DocC case pages supply later macOS
+introductions.
+
+- [Additional overlay enum values](../foundation_appkit_enum_values.py)
+- [Pinned PyObjC Foundation and AppKit tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-Cocoa/PyObjCTest)
