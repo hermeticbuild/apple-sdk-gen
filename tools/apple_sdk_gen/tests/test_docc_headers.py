@@ -555,6 +555,10 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
                 {"kind": "typeIdentifier", "text": "dispatch_queue_t",
                  "identifier": "doc://com.apple.dispatch/documentation/Dispatch/dispatch_queue_t"},
                 {"kind": "text", "text": " queue, "},
+                {"kind": "typeIdentifier", "text": "xpc_object_t",
+                 "identifier": "doc://com.apple.documentation/documentation/XPC/xpc_object_t",
+                 "preciseIdentifier": "c:@T@xpc_object_t"},
+                {"kind": "text", "text": " object, "},
                 {"kind": "typeIdentifier", "text": "mach_port_t",
                  "identifier": "doc://com.apple.documentation/documentation/kernel/mach_port_t",
                  "preciseIdentifier": "c:@T@mach_port_t"},
@@ -606,7 +610,8 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
             ["#import <CoreFoundation/CoreFoundation.h>", "#import <bsm/audit.h>",
              "#import <dispatch/dispatch.h>", "#import <mach/kern_return.h>",
              "#import <mach/mach_types.h>", "#import <mach/port.h>",
-             "#import <simd/simd.h>", "#import <stddef.h>", "#import <stdint.h>", "#import <sys/types.h>"],
+             "#import <simd/simd.h>", "#import <stddef.h>", "#import <stdint.h>", "#import <sys/types.h>",
+             "#import <xpc/xpc.h>", "#import <xpc/_xpc_object.h>"],
         )
 
     async def test_kernel_topic_uses_public_c_headers_and_reports_unknown_types(self):

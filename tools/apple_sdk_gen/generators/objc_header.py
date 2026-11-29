@@ -383,6 +383,10 @@ def generate_umbrella_header(
     for header in sorted(imports):
         if header == "objc/NSObject.h" or header in _FOUNDATION_COLLECTION_HEADERS.values():
             lines.extend(("#ifdef __OBJC__", f"#import <{header}>", "#endif"))
+        elif header == "xpc/_xpc_object.h":
+            # An SDK with libxpc development headers can supply the same type.
+            lines.extend(("#if __has_include(<xpc/xpc.h>)", "#import <xpc/xpc.h>",
+                          "#else", f"#import <{header}>", "#endif"))
         else:
             lines.append(f"#import <{header}>")
     if imports:
@@ -415,6 +419,10 @@ def generate_umbrella_header(
 
     # Group symbols by kind for proper ordering
     groups = _group_symbols(symbols)
+    objc_string_types = {
+        sym.usr for sym in groups["typedef"] if sym.usr and sym.objc_declaration and
+        re.fullmatch(r"typedef\s+NSString\s*\*\s*\w+\s*;", sym.objc_declaration.render().strip())
+    }
 
     forward_classes = external_classes | {sym.objc_name for sym in groups.get("class", [])}
     forward_protocols = {sym.objc_name for sym in groups.get("protocol", [])}
@@ -445,7 +453,7 @@ def generate_umbrella_header(
         elif sym.kind == SymbolKind.STRUCT:
             decl = render_struct_definition(sym, symbols, all_symbols)
         else:
-            decl = _render_symbol_declaration(sym)
+            decl = _render_symbol_declaration(sym, objc_string_types)
         if decl:
             lines.append(decl)
             lines.append("")
@@ -459,7 +467,7 @@ def generate_umbrella_header(
 
     # Emit global variables
     for sym in groups.get("var", []):
-        decl = _render_symbol_declaration(sym)
+        decl = _render_symbol_declaration(sym, objc_string_types)
         if decl:
             lines.append(decl)
             lines.append("")
@@ -471,7 +479,7 @@ def generate_umbrella_header(
             lines.append(INLINE_FUNCTIONS[func_name])
             lines.append("")
         else:
-            decl = _render_symbol_declaration(sym)
+            decl = _render_symbol_declaration(sym, objc_string_types)
             if decl:
                 lines.append(decl)
                 lines.append("")
@@ -576,6 +584,9 @@ def _collect_dependencies(
             identifier = token.identifier or ""
             _, _, path = identifier.partition("/documentation/")
             module = path.split("/", 1)[0]
+            if module.casefold() == "xpc" and token.precise_identifier == "c:@T@xpc_object_t":
+                imports.add("xpc/_xpc_object.h")
+                continue
             if module.casefold() == "simd" or (
                 module.casefold() == "kernel" and token.text.strip() in _KERNEL_SIMD_TYPES
             ):
@@ -653,7 +664,7 @@ def _group_symbols(symbols: list[Symbol]) -> dict[str, list[Symbol]]:
     return groups
 
 
-def _render_symbol_declaration(sym: Symbol) -> str | None:
+def _render_symbol_declaration(sym: Symbol, objc_string_types: set[str]) -> str | None:
     if not sym.objc_declaration:
         return None
 
@@ -693,7 +704,9 @@ def _render_symbol_declaration(sym: Symbol) -> str | None:
         if value is not None:
             initializer = f" = {value}"
     declaration = f"{decl_text.removesuffix(';')}{suffix}{initializer};" if not decl_text.endswith("}") else f"{decl_text}{suffix}"
-    if re.search(r"\b(?:id|Class)\s*<", decl_text):
+    if (re.search(r"\b(?:id|Class)\s*<", decl_text)
+            or re.search(r"\bNSString\s*\*", decl_text)
+            or any(token.precise_identifier in objc_string_types for token in sym.objc_declaration.tokens)):
         return f"#ifdef __OBJC__\n{declaration}\n#endif"
     return declaration
 
