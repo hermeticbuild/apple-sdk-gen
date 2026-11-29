@@ -32,3 +32,8 @@ that interface.
 - [Apple CGFont Reference](https://leopard-adc.pepas.com/documentation/GraphicsImaging/Reference/CGFont/CGFont.pdf)
 - [.NET CoreGraphics bindings](https://github.com/dotnet/macios/blob/36c7da52d3f0a7d66adca044040db5eb6231f5bd/src/CoreGraphics/CGImage.cs)
 - [Apple Quartz Display Services Reference](https://leopard-adc.pepas.com/documentation/GraphicsImaging/Reference/Quartz_Services_Ref/Reference/reference.html)
+
+The [enum supplement](../../tools/apple_sdk_gen/supplements/coregraphics_enum_values.py)
+maps 288 documented cases to values from the pinned macios bindings.
+The event, gradient, PDF, and window option families preserve their
+integral types so bitwise combinations work in C++ and Objective-C++.

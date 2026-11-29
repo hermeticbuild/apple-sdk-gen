@@ -9,6 +9,7 @@ from ..config import FRAMEWORK_NAME_MAPPINGS
 from ..models.availability import availability_macro, deprecated_macro
 from ..models.symbol import Declaration, Symbol
 from ..models.types import SymbolKind, TokenKind
+from ..supplements.coregraphics_enum_values import CORE_GRAPHICS_OPTIONS_ENUMS
 from ..supplements.coreimage_enum_values import CORE_IMAGE_ENUM_VALUES
 from ..supplements.enum_values import CORE_GRAPHICS_CONSTANT_INITIALIZERS, get_case_value, is_options_enum
 from ..supplements.imageio_enum_values import IMAGE_IO_ENUM_VALUES
@@ -25,6 +26,10 @@ _VERIFIED_ENUM_VALUES = {
     "ImageIO": IMAGE_IO_ENUM_VALUES,
     "Metal": METAL_ENUM_VALUES,
     "ModelIO": MODEL_IO_ENUM_VALUES,
+}
+_NATIVE_OPTIONS_ENUMS = {
+    "CoreGraphics": CORE_GRAPHICS_OPTIONS_ENUMS,
+    "Metal": METAL_OPTIONS_ENUMS,
 }
 
 _OS_OBJECT_POINTER = re.compile(r"NSObject\s*<OS_((?:nw|dispatch|sec)_\w+)>\s*\*")
@@ -830,8 +835,7 @@ def _render_enum_definition(
     tag = re.fullmatch(r"enum\s+([A-Za-z_]\w*)(?:\s*:[^{}]+)?", header)
     typedef = f"\ntypedef enum {tag[1]} {tag[1]}{suffix};" if tag else ""
     bitmap_flags = bool(tag and tag[1] == "CGBitmapInfo")
-    metal = sym.framework == "Metal"
-    metal_options = bool(tag and metal and tag[1] in METAL_OPTIONS_ENUMS)
+    native_options = bool(tag and tag[1] in _NATIVE_OPTIONS_ENUMS.get(sym.framework, ()))
     verified_values = _VERIFIED_ENUM_VALUES.get(sym.framework)
     if bitmap_flags:
         # The public type is a uint32_t bitmask, with separately named flags.
@@ -900,7 +904,7 @@ def _render_enum_definition(
         if opaque:
             return f"enum{suffix} {opaque[1]} : {opaque[2]};\ntypedef enum {opaque[1]}{alias}{suffix};"
         return None
-    if metal_options and tag:
+    if native_options and tag:
         # Apple's CF_OPTIONS uses an integer typedef in C++ so callers can
         # assign the result of a bitwise operation to the option type.
         # https://github.com/apple-oss-distributions/CF/blob/dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3/CFAvailability.h
