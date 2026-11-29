@@ -1,0 +1,10 @@
+CMPackingType
+CMProjectionType
+CMStereoViewComponents options
+CMStereoViewInterpretationOptions options
+CMTagCategory
+CMTagDataType
+CMTagError
+CMTaggedBufferGroupError
+CMTimeFlags options
+CMTimeRoundingMethod
