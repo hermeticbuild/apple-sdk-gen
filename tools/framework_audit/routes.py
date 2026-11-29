@@ -12,14 +12,12 @@ import subprocess
 import sys
 import tempfile
 
-from . import headers, route_probe
+from . import CLANG_ENV_IGNORED, headers, route_probe
 from .__main__ import bundle_path, input_identity
 from .scope import valid_framework
 
 MODULE_MAP = "Modules/module.modulemap"
 HEADER_SUFFIXES = {".h", ".hh", ".hpp", ".hxx"}
-CLANG_ENV_IGNORED = {"CCC_OVERRIDE_OPTIONS", "CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH",
-                     "OBJC_INCLUDE_PATH", "OBJCPLUS_INCLUDE_PATH"}
 MODULE_TOKENS = re.compile(
     r'(?P<framework>\bframework\s+)?\bmodule\s+(?P<module>[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*|\*)'
     r'\s*(?:\[[^\]]*\]\s*)*\{'

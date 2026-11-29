@@ -5,6 +5,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
+import os
 from pathlib import Path
 import plistlib
 import re
@@ -12,7 +13,7 @@ import subprocess
 import sys
 import tempfile
 
-from . import headers, stubs
+from . import CLANG_ENV_IGNORED, headers, stubs
 from .scope import valid_framework
 
 FRAMEWORKS = Path("System/Library/Frameworks")
@@ -255,6 +256,8 @@ def main():
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--link-probe", action="append", default=[], metavar="FRAMEWORK=KIND NAME")
     args = parser.parse_args()
+    for name in CLANG_ENV_IGNORED:
+        os.environ.pop(name, None)
     args.output = args.output.resolve()
     args.languages = tuple(dict.fromkeys(args.language or DEFAULT_LANGUAGES))
     args.clang = args.llvm.resolve() / "bin/clang"
