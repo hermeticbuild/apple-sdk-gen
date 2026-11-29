@@ -1,0 +1,1 @@
+MIDICIProfileResponderDelegate !-connectInitiator:withDeviceInfo: ?-handleDataForProfile:onChannel:data: !-initiatorDisconnected: ?-willSetProfile:onChannel:enabled:

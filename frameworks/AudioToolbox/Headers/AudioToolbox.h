@@ -68,3 +68,11 @@ struct FSRef;
 #if __has_include(<AudioToolbox/DocCAudioUnit.h>)
 #include <AudioToolbox/DocCAudioUnit.h>
 #endif
+
+#if defined(__OBJC__) && defined(__BLOCKS__) && __has_include(<AudioToolbox/DocCProtocols.h>) && \
+    __has_include(<Foundation/Foundation.h>)
+#include <Foundation/Foundation.h>
+// https://developer.apple.com/documentation/audiotoolbox/callhostblock
+typedef NSDictionary *(^CallHostBlock)(NSDictionary *);
+#include <AudioToolbox/DocCProtocols.h>
+#endif

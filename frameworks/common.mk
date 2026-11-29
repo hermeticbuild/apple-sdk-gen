@@ -63,7 +63,7 @@ endef
 define install-docc-protocols
 	"$(PYTHON)" generate_docc_interfaces.py \
 		"$(GENERATED_FRAMEWORKS)/$(1).framework/Headers/$(1).h" \
-		"$(1)/docc-protocols.txt" "$(STAGE)/$(1).framework/Headers/DocCProtocols.h" --protocols
+		"$(1)/docc-protocols.txt" "$(STAGE)/$(1).framework/Headers/DocCProtocols.h" --protocols $(2)
 endef
 
 define install-docc-members

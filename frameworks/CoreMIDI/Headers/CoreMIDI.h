@@ -23,6 +23,11 @@ extern MIDIDeviceRef MIDIGetDevice(ItemCount index);
     __has_include(<Foundation/Foundation.h>) && __has_include(<CoreFoundation/CFAvailability.h>)
 #include <Foundation/Foundation.h>
 #include <CoreMIDI/DocCObjCEnums.h>
+#if __has_include(<CoreMIDI/DocCProtocols.h>)
+// https://developer.apple.com/documentation/coremidi/midiciinitiatiormuid
+typedef NSNumber *MIDICIInitiatiorMUID;
+#include <CoreMIDI/DocCProtocols.h>
+#endif
 #endif
 
 #if __has_include(<CoreMIDI/DocCExterns.h>) && __has_include(<CoreFoundation/CoreFoundation.h>)
