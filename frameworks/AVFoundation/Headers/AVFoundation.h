@@ -195,6 +195,7 @@ CF_EXTERN_C_END
 @property (readonly) NSError *error;
 @end
 
+#include <AVFoundation/DocCEnums.h>
 #include <AVFoundation/DocCExterns.h>
 #include <AVFoundation/DocCInterfaces.h>
 #endif

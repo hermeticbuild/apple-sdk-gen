@@ -1,5 +1,9 @@
 # CoreAudio
 
+`AudioHardwareIOProcStreamUsage` and `AudioStreamRangedDescription` use
+field declarations and order from the pinned macOS DocC snapshot.
+[Core Audio documentation](https://developer.apple.com/documentation/coreaudio?language=objc)
+
 The two local C headers carry forward the handwritten macOS audio profile
 from the SDK Gen prototype based on `0828b2e9`. The profile uses Apple
 documentation for the property types and signatures. It uses the
@@ -31,5 +35,7 @@ The enum selection exposes 361 values from 73 complete families. The pinned
 Apple DocC pages establish the case spellings and grouping. Authored PyObjC
 API tests supply the numeric values, including FourCC property selectors.
 The projection retains the newer macOS introductions recorded in DocC.
+The same sources establish a further 31 anonymous cases for device
+transport types, HAL errors, the system object and wildcard properties.
 
 - [Pinned PyObjC CoreAudio tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-CoreAudio/PyObjCTest)

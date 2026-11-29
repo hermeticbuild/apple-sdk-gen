@@ -4,8 +4,9 @@ import argparse
 from pathlib import Path
 import re
 
+from frameworks.foundation_appkit_enum_values import MACOS_INTRODUCTIONS, VALUES
 from frameworks.generate_docc_externs import ATTRIBUTES, C_TYPEDEF
-from tools.apple_sdk_gen.supplements.enum_values import ENUM_CASE_MACOS_INTRODUCTIONS, get_case_value
+from tools.apple_sdk_gen.supplements.enum_values import ENUM_CASE_MACOS_INTRODUCTIONS, get_case_value, guard_shared_enum
 
 
 DEFINITION = re.compile(
@@ -13,24 +14,27 @@ DEFINITION = re.compile(
     r"(?P<cases>.*?)^\};\ntypedef enum (?P=name)[^\n]*;",
     re.MULTILINE | re.DOTALL,
 )
-CASE = re.compile(r"^\s*(\w+) = .+,$")
+CASE = re.compile(r"^\s*(\w+)(?P<availability> API_[^=]+)? = .+,$")
 
 
-def render_case(name: str) -> str:
-    value = get_case_value(name)
+def render_case(name: str, availability: str = "") -> str:
+    value = VALUES.get(name)
+    if value is None:
+        value = get_case_value(name)
     if value is None:
         raise ValueError(f"unverified case: {name}")
-    introduction = ENUM_CASE_MACOS_INTRODUCTIONS.get(name)
-    availability = f" API_AVAILABLE(macos({introduction}))" if introduction else ""
+    introduction = MACOS_INTRODUCTIONS.get(name) or ENUM_CASE_MACOS_INTRODUCTIONS.get(name)
+    if introduction:
+        availability = f" API_AVAILABLE(macos({introduction}))"
     return f"    {name}{availability} = {value},\n"
 
 
 def project(header: Path, selection: Path, *, anonymous: Path | None = None,
-            options_macro: str = "NS_OPTIONS", type_aliases=()) -> str:
+            options_macro: str = "NS_OPTIONS", type_aliases=(), verified_only: bool = False) -> str:
     modes = {}
     for entry in selection.read_text().splitlines():
         name, space, mode = entry.partition(" ")
-        if not name.isidentifier() or (space and mode not in ("cf-options", "integer", "objc", "options")) or name in modes:
+        if not name.isidentifier() or (space and mode not in ("cf-options", "integer", "objc", "options", "options-alias-availability")) or name in modes:
             raise ValueError(f"{selection}: invalid enum selection {entry!r}")
         modes[name] = mode
 
@@ -50,8 +54,10 @@ def project(header: Path, selection: Path, *, anonymous: Path | None = None,
                 raise ValueError(f"{header}: {name} has an unverified case: {line.strip()}")
             seen.add(case[1])
             try:
-                lines.append(render_case(case[1]))
+                lines.append(render_case(case[1], case["availability"] or ""))
             except ValueError as error:
+                if verified_only:
+                    continue
                 raise ValueError(f"{header}: {name} has an {error}") from error
         if not lines:
             raise ValueError(f"{header}: {name} has no cases")
@@ -59,6 +65,19 @@ def project(header: Path, selection: Path, *, anonymous: Path | None = None,
         if modes[name] in ("cf-options", "options"):
             macro = "CF_OPTIONS" if modes[name] == "cf-options" else options_macro
             selected[name] = f'typedef {macro}({match["base"]}, {name}) {{\n{body}}}{match["availability"]};'
+        elif modes[name] == "options-alias-availability":
+            base = match["base"]
+            selected[name] = (
+                "#ifdef __cplusplus\n"
+                f'typedef {base} {name}{match["availability"]};\n'
+                f'enum : {base} {{\n'
+                "#else\n"
+                f'enum {name} : {base};\n'
+                f'typedef enum {name} {name}{match["availability"]};\n'
+                f'enum {name} : {base} {{\n'
+                "#endif\n"
+                f'{body}}};'
+            )
         elif modes[name] == "integer":
             selected[name] = (
                 f'typedef {match["base"]} {name}{match["availability"]};\n'
@@ -70,6 +89,7 @@ def project(header: Path, selection: Path, *, anonymous: Path | None = None,
             selected[name] = match[0][:start - offset] + body + match[0][end - offset:]
             if modes[name] == "objc":
                 selected[name] = f"#ifdef __OBJC__\n{selected[name]}\n#endif"
+        selected[name] = guard_shared_enum(name, selected[name])
 
     missing = modes.keys() - selected.keys()
     if missing:
@@ -107,9 +127,11 @@ if __name__ == "__main__":
     parser.add_argument("--anonymous", type=Path, help="selected anonymous enum groups separated by blank lines")
     parser.add_argument("--options-macro", choices=("CF_OPTIONS", "NS_OPTIONS"), default="NS_OPTIONS")
     parser.add_argument("--type-aliases", nargs="+", default=())
+    parser.add_argument("--verified-only", action="store_true", help="omit cases with no independently verified value")
     args = parser.parse_args()
     try:
         args.output.write_text(project(args.header, args.selection, anonymous=args.anonymous,
-                                       options_macro=args.options_macro, type_aliases=args.type_aliases))
+                                       options_macro=args.options_macro, type_aliases=args.type_aliases,
+                                       verified_only=args.verified_only))
     except (OSError, ValueError) as error:
         raise SystemExit(str(error)) from error

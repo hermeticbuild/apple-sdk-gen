@@ -1,4 +1,5 @@
 #import <Foundation/NSPathUtilities.h>
+#import <Foundation/NSCache.h>
 #import <Foundation/NSRange.h>
 #import <Foundation/NSString.h>
 #import <Foundation/NSOperation.h>
@@ -11,6 +12,8 @@ _Static_assert(__builtin_offsetof(NSRange, length) == sizeof(unsigned long), "NS
 _Static_assert(NSDesktopDirectory == 12 && NSDownloadsDirectory == 15 && NSUserDomainMask == 1,
                "NSPathUtilities ABI");
 _Static_assert(NSKeyValueSetSetMutation == 4, "key-value set mutation ABI");
+_Static_assert(NSUserDirectory == 7 && NSJSONReadingFragmentsAllowed == 4,
+               "search and JSON enum ABI");
 
 static const NSKeyValueObservingOptions observationOptions =
     NSKeyValueObservingOptionNew | NSKeyValueObservingOptionOld;

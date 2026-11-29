@@ -176,3 +176,25 @@ selectors, signatures with unresolved dependencies, and declarations
 whose type, ownership, or availability differs from the native
 comparison. Each selected method and property accessor resolves in the
 macOS Objective-C runtime.
+
+The additional complete enum families use independently verified values
+from pinned PyObjC tests, GNUstep, and the .NET bindings. The source table
+names the evidence for each family. Published Objective-C DocC pages
+supply later case introductions, and the generated option types retain
+integer mask semantics in Objective-C++.
+
+- [Additional overlay enum values](../foundation_appkit_enum_values.py)
+- [Pinned PyObjC Foundation and AppKit tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-Cocoa/PyObjCTest)
+
+The legacy hash-table, map-table, zone, and logging externs come from the
+pinned Objective-C DocC declarations. Their types match the native
+declarations, and their addresses resolve from the Foundation dylib.
+Externs needing unproven callback-record layouts or carrying conflicting
+availability remain outside the selection.
+
+The [public header routes](docc-header-routes.txt) use paths present in the
+pinned GNUstep Foundation headers. Each selected route exposes an existing
+Foundation class member or complete protocol. Typed direct-include probes
+compare the generated and native routes.
+
+- [Pinned GNUstep Foundation header paths](https://github.com/gnustep/libs-base/tree/085531c9ea5aa228f0e37ad96ee8fa5c8182004a/Headers/Foundation)

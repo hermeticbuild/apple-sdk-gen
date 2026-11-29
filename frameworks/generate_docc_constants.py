@@ -1,10 +1,10 @@
 """Project selected anonymous C enum constants with independently verified values."""
 
+import argparse
 import asyncio
 from collections import defaultdict
 from pathlib import Path
 import re
-import sys
 
 from tools.apple_sdk_gen.crawler.cache import CacheDB
 from tools.apple_sdk_gen.crawler.client import APIClient
@@ -17,7 +17,9 @@ CONSTANT = re.compile(r"([A-Za-z_]\w*) (-?(?:0x[0-9a-f]+|[0-9]+))")
 ANONYMOUS_ENUM_CASE = re.compile(r"c:@Ea@([A-Za-z_]\w*)@([A-Za-z_]\w*)")
 
 
-async def project(cache_dir: Path, framework: str, sdk_version: str, selection: Path) -> str:
+async def project(
+    cache_dir: Path, framework: str, sdk_version: str, selection: Path, enum_bases: Path | None = None,
+) -> str:
     if not (cache_dir / "cache.db").is_file():
         raise ValueError(f"Missing pinned DocC cache at {cache_dir}")
     entries = {}
@@ -31,7 +33,18 @@ async def project(cache_dir: Path, framework: str, sdk_version: str, selection: 
     if not entries:
         raise ValueError(f"{selection}: expected at least one verified constant")
 
+    bases = {}
+    if enum_bases:
+        for line in enum_bases.read_text().splitlines():
+            if line.startswith("#"):
+                continue
+            fields = line.split()
+            if len(fields) != 2 or not all(field.isidentifier() for field in fields) or fields[0] in bases:
+                raise ValueError(f"{enum_bases}: invalid enum base entry {line!r}")
+            bases[fields[0]] = fields[1]
+
     groups = defaultdict(list)
+    observed_groups = set()
     cache = CacheDB(cache_dir, ttl=None)
     try:
         async with APIClient(cache=cache, cache_only=True) as client:
@@ -42,6 +55,7 @@ async def project(cache_dir: Path, framework: str, sdk_version: str, selection: 
                 case = ANONYMOUS_ENUM_CASE.fullmatch(symbol.usr or "") if symbol else None
                 if not case or case[2] != name or symbol.objc_name != name:
                     raise ValueError(f"{path}: expected an Objective-C anonymous enum case for {name}")
+                observed_groups.add(case[1])
                 if is_available(symbol, PlatformName.MACOS, sdk_version):
                     available = availability_macro(symbol)
                     suffix = f" {available}" if available else ""
@@ -49,13 +63,28 @@ async def project(cache_dir: Path, framework: str, sdk_version: str, selection: 
     finally:
         cache.close()
 
-    definitions = ["\n".join(["enum {", *cases, "};"]) for cases in groups.values()]
-    return "\n\n".join(["/* Generated from the pinned DocC snapshot. */\n#pragma once", *definitions]) + "\n"
+    if missing := bases.keys() - observed_groups:
+        raise ValueError(f"{enum_bases}: no selected cases in groups {', '.join(sorted(missing))}")
+    definitions = ["/* Generated from the pinned DocC snapshot. */\n#pragma once"]
+    if bases:
+        definitions.append("#include <CoreFoundation/CFBase.h>")
+    for group, cases in groups.items():
+        base = f" : {bases[group]}" if group in bases else ""
+        definitions.append("\n".join([f"enum{base} {{", *cases, "};"]))
+    return "\n\n".join(definitions) + "\n"
 
 
 if __name__ == "__main__":
-    cache, framework, sdk_version, selection, output = sys.argv[1:]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("cache", type=Path)
+    parser.add_argument("framework")
+    parser.add_argument("sdk_version")
+    parser.add_argument("selection", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--enum-bases", type=Path)
+    args = parser.parse_args()
     try:
-        Path(output).write_text(asyncio.run(project(Path(cache), framework, sdk_version, Path(selection))))
+        args.output.write_text(asyncio.run(project(args.cache, args.framework, args.sdk_version, args.selection,
+                                                   args.enum_bases)))
     except (OSError, ValueError) as error:
         raise SystemExit(str(error)) from error

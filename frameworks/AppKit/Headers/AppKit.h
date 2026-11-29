@@ -24,20 +24,12 @@ typedef const struct CGPath *CGPathRef;
 @protocol NSWindowDelegate;
 
 typedef NSInteger NSApplicationActivationPolicy;
-typedef NSInteger NSLineBreakMode;
-typedef NSUInteger NSBackingStoreType;
-typedef NSUInteger NSBitmapFormat;
-typedef NSUInteger NSCompositingOperation;
 typedef NSUInteger NSEventMask;
-typedef NSUInteger NSEventModifierFlags;
-typedef short NSEventSubtype;
-typedef NSUInteger NSEventType;
-typedef NSUInteger NSWindowCollectionBehavior;
-typedef NSUInteger NSWindowStyleMask;
 typedef CGFloat NSFontWeight;
 typedef float NSAnimationProgress;
 typedef float NSLayoutPriority;
 typedef unsigned int NSGlyph;
+typedef int GLint;
 typedef NSString *NSAppearanceName;
 typedef NSString *NSCollectionViewDecorationElementKind;
 typedef NSString *NSColorName;
@@ -47,36 +39,32 @@ typedef NSString *NSNibName;
 enum NSWindowDepth : int32_t;
 typedef enum NSWindowDepth NSWindowDepth API_AVAILABLE(macos(10.6));
 
+#include <AppKit/DocCEnums.h>
+
 enum {
     NSApplicationActivationPolicyRegular = 0,
     NSApplicationActivationPolicyAccessory = 1,
     NSApplicationActivationPolicyProhibited = 2,
-    NSBackingStoreBuffered = 2,
-    NSCompositeSourceOver = 2,
-    NSLineBreakByTruncatingTail = 4,
-    NSViewWidthSizable = 2,
     NSTitledWindowMask = 1u << 0,
     NSMiniaturizableWindowMask = 1u << 2,
     NSResizableWindowMask = 1u << 3,
     NSFullScreenWindowMask = 1u << 14,
-    NSWindowCollectionBehaviorFullScreenPrimary = 1u << 7,
 };
 
+static const NSCompositingOperation NSCompositeSourceOver = NSCompositingOperationSourceOver;
+static const NSEventType NSLeftMouseDown = NSEventTypeLeftMouseDown;
+static const NSEventType NSLeftMouseUp = NSEventTypeLeftMouseUp;
+static const NSEventType NSRightMouseDown = NSEventTypeRightMouseDown;
+static const NSEventType NSRightMouseUp = NSEventTypeRightMouseUp;
+static const NSEventType NSMouseMoved = NSEventTypeMouseMoved;
+static const NSEventType NSLeftMouseDragged = NSEventTypeLeftMouseDragged;
+static const NSEventType NSRightMouseDragged = NSEventTypeRightMouseDragged;
+static const NSEventType NSKeyDown = NSEventTypeKeyDown;
+static const NSEventType NSOtherMouseDown = NSEventTypeOtherMouseDown;
+static const NSEventType NSOtherMouseUp = NSEventTypeOtherMouseUp;
+static const NSEventType NSOtherMouseDragged = NSEventTypeOtherMouseDragged;
+
 enum {
-    NSLeftMouseDown = 1,
-    NSLeftMouseUp = 2,
-    NSRightMouseDown = 3,
-    NSRightMouseUp = 4,
-    NSMouseMoved = 5,
-    NSLeftMouseDragged = 6,
-    NSRightMouseDragged = 7,
-    NSKeyDown = 10,
-    NSEventTypeApplicationDefined = 15,
-    NSEventSubtypeApplicationActivated = 1,
-    NSEventTypeScrollWheel = 22,
-    NSOtherMouseDown = 25,
-    NSOtherMouseUp = 26,
-    NSOtherMouseDragged = 27,
     NSShiftKeyMask = 1u << 17,
     NSControlKeyMask = 1u << 18,
     NSAlternateKeyMask = 1u << 19,
@@ -282,7 +270,6 @@ typedef NS_ENUM(NSUInteger, NSTIFFCompression) {
 @property (readonly, getter=isVisible) BOOL visible;
 @end
 
-#include <AppKit/DocCEnums.h>
 #include <AppKit/DocCExterns.h>
 #include <AppKit/DocCInterfaces.h>
 #include <AppKit/DocCProtocols.h>

@@ -46,6 +46,7 @@ scsi/SCSICmds_REQUEST_SENSE_Defs.h	IOSCSIArchitectureModelFamily/IOSCSIArchitect
 scsi/SCSICommandDefinitions.h	IOSCSIArchitectureModelFamily/IOSCSIArchitectureModel/SCSICommandDefinitions.h
 scsi/SCSICommandOperationCodes.h	IOSCSIArchitectureModelFamily/IOSCSIArchitectureModel/SCSICommandOperationCodes.h
 scsi/SCSITask.h	IOSCSIArchitectureModelFamily/IOSCSIArchitectureModel/SCSITask.h
+scsi/SCSITaskLib.h	IOSCSIArchitectureModelFamily/UserClientLib/SCSITaskLib.h
 serial/IOSerialKeys.h	IOSerialFamily/IOSerialFamily.kmodproj/IOSerialKeys.h
 serial/ioss.h	IOSerialFamily/IOSerialFamily.kmodproj/ioss.h
 storage/IOAppleLabelScheme.h	IOStorageFamily/IOAppleLabelScheme.h

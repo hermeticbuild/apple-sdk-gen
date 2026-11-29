@@ -12,6 +12,7 @@
 @import IOKit.ps;
 @import IOKit.pwr_mgt;
 @import IOKit.sbp2;
+@import IOKit.scsi;
 @import IOKit.storage;
 #else
 #include <IOKit/IOKitLib.h>
@@ -28,6 +29,7 @@
 #include <IOKit/ps/IOPowerSources.h>
 #include <IOKit/pwr_mgt/IOPMLib.h>
 #include <IOKit/sbp2/IOFireWireSBP2Lib.h>
+#include <IOKit/scsi/SCSITaskLib.h>
 #include <IOKit/storage/IOCDTypes.h>
 #endif
 
@@ -46,6 +48,12 @@ FIELD_AT(IOI2CRequest, replyBuffer, 76);
 _Static_assert(sizeof(IOEthernetStats) == 216, "Ethernet statistics layout");
 FIELD_AT(IOEthernetStats, dot3RxExtraEntry, 120);
 _Static_assert(sizeof(IOFireWireSBP2LibLUNInterface) == 16 * sizeof(void *), "SBP2 LUN interface slots");
+_Static_assert(sizeof(SCSITaskDeviceInterface) == 11 * sizeof(void *), "SCSI task device interface");
+FIELD_AT(SCSITaskDeviceInterface, CreateSCSITask, 10 * sizeof(void *));
+typedef SCSITaskInterface **(*CreateSCSITaskProc)(void *);
+_Static_assert(__builtin_types_compatible_p(
+    __typeof__(((SCSITaskDeviceInterface *)0)->CreateSCSITask), CreateSCSITaskProc),
+    "SCSI task factory type");
 
 static __typeof__(&IOPMAssertionCreateWithName) volatile createAssertion = &IOPMAssertionCreateWithName;
 static __typeof__(&IOPMAssertionRelease) volatile releaseAssertion = &IOPMAssertionRelease;
@@ -63,6 +71,9 @@ int main(void) {
 
     if (CDConvertMSFToLBA((CDMSF){0, 2, 3}) != 3)
         return 3;
+
+    if (CFEqual(kIOSCSITaskDeviceInterfaceID, kIOSCSITaskInterfaceID))
+        return 6;
 
     CFMutableDictionaryRef matching = IOServiceMatching("IOService");
     if (!matching)

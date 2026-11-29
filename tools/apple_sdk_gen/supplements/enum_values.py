@@ -17,6 +17,12 @@ from .native_framework_enum_values import NATIVE_FRAMEWORK_ENUM_VALUES
 from .coregraphics_enum_values import CORE_GRAPHICS_ENUM_VALUES
 from .corevideo_enum_values import CORE_VIDEO_ENUM_VALUES
 from .coremedia_enum_values import CORE_MEDIA_ENUM_VALUES
+from .corefoundation_enum_values import CORE_FOUNDATION_ENUM_VALUES
+from .test_backed_enum_values import TEST_BACKED_ENUM_VALUES
+
+_TEST_BACKED_CASES = {
+    name: value for entries in TEST_BACKED_ENUM_VALUES.values() for name, value in entries.items()
+}
 
 # case_name -> numeric value (as a string for direct emission)
 KNOWN_ENUM_VALUES: dict[str, str] = {
@@ -634,6 +640,7 @@ CORE_GRAPHICS_CONSTANT_INITIALIZERS = {
 # macOS introductions of cases added after their enum type, from the
 # Objective-C variants of the respective pinned DocC pages.
 ENUM_CASE_MACOS_INTRODUCTIONS = {
+    "kCMProjectionType_ParametricImmersive": "26.0",  # CoreMedia CMProjectionType/parametricImmersive
     **AUDIO_ENUM_CASE_MACOS_INTRODUCTIONS,
     "NSBezelStyleAutomatic": "14.0",  # AppKit NSButton/BezelStyle/automatic
     "NSBezelStyleGlass": "26.0",  # AppKit NSButton/BezelStyle/glass
@@ -648,13 +655,25 @@ def get_case_value(case_name: str) -> str | None:
         CORE_GRAPHICS_ENUM_VALUES.get(case_name)
         or CORE_VIDEO_ENUM_VALUES.get(case_name)
         or CORE_MEDIA_ENUM_VALUES.get(case_name)
+        or CORE_FOUNDATION_ENUM_VALUES.get(case_name)
         or KNOWN_ENUM_VALUES.get(case_name)
         or FOUNDATION_APPKIT_ENUM_VALUES.get(case_name)
         or AUDIO_ENUM_VALUES.get(case_name)
         or NATIVE_FRAMEWORK_ENUM_VALUES.get(case_name)
+        or _TEST_BACKED_CASES.get(case_name)
     )
 
 
 def is_options_enum(enum_name: str) -> bool:
     """Check whether an enum uses NS_OPTIONS bitmask semantics."""
     return enum_name in OPTIONS_ENUMS
+
+
+def guard_shared_enum(name: str, declaration: str) -> str:
+    if name == "CGRectEdge":
+        return (
+            "#ifndef _APPLE_SDK_GEN_CGRECT_EDGE_DEFINED\n"
+            "#define _APPLE_SDK_GEN_CGRECT_EDGE_DEFINED\n"
+            f"{declaration}\n#endif"
+        )
+    return declaration

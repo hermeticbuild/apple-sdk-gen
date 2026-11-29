@@ -182,3 +182,25 @@ declarations to the existing class interfaces through categories. The
 selection checks the C-family signatures and the native Objective-C
 runtime selectors. The standalone profile gets `CGEventRef` and
 `CGDirectDisplayID` from the pinned public CoreGraphics declarations.
+
+The additional complete enum families use independently verified values
+from pinned PyObjC tests, GNUstep, and the .NET bindings. The named
+replacement cases also supply the values and types of existing event
+and compositing aliases. Objective-C DocC case pages supply later macOS
+introductions.
+
+- [Additional overlay enum values](../foundation_appkit_enum_values.py)
+- [Pinned PyObjC Foundation and AppKit tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-Cocoa/PyObjCTest)
+
+The additional AppKit externs use the pinned Objective-C DocC signatures,
+the documented `NSFontWidth` scalar, and Khronos's `GLint` scalar.
+GNUstep declarations, published
+Swift signatures, and PyObjC calls corroborate the zero-parameter APIs,
+which get explicit `(void)` C prototypes.
+
+The [public header routes](docc-header-routes.txt) use paths present in the
+pinned GNUstep AppKit headers. Each selected route exposes an existing
+AppKit class member or complete protocol. Typed direct-include probes
+compare the generated and native routes.
+
+- [Pinned GNUstep AppKit header paths](https://github.com/gnustep/libs-gui/tree/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit)

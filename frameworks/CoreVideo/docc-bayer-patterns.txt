@@ -1,0 +1,5 @@
+# https://github.com/ronaldoussoren/pyobjc/blob/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-Quartz/PyObjCTest/test_cvpixelbuffer.py
+kCVVersatileBayer_BayerPattern_BGGR 3
+kCVVersatileBayer_BayerPattern_GBRG 2
+kCVVersatileBayer_BayerPattern_GRBG 1
+kCVVersatileBayer_BayerPattern_RGGB 0

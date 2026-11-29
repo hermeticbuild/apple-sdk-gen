@@ -191,6 +191,9 @@ NATIVE_FRAMEWORK_ENUM_VALUES = {
     "nw_ip_local_address_preference_default": "0",
     "nw_ip_local_address_preference_stable": "2",
     "nw_ip_local_address_preference_temporary": "1",
+    # https://github.com/ronaldoussoren/pyobjc/blob/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-Network/PyObjCTest/test_ip_options.py
+    "nw_ip_version_4": "4",
+    "nw_ip_version_6": "6",
     "nw_ip_version_any": "0",
     "nw_link_quality_good": "30",
     "nw_link_quality_minimal": "10",

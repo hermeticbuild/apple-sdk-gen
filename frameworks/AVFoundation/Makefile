@@ -1,6 +1,10 @@
 AV_FOUNDATION_STAGE = $(STAGE)/AVFoundation.framework
 AV_FOUNDATION_PROJECTED_HEADERS = AVAssetExportSession AVAssetImageGenerator AVAssetResourceLoader \
 	AVComposition AVMetadataItem AVPlayer AVPlayerItem AVSampleBufferRenderSynchronizer
+AV_FOUNDATION_PUBLIC_HEADERS = AVAssetCache AVAudioMix AVCapturePhotoOutput AVContentKeySession AVError \
+	AVMediaSelectionGroup AVPlayerInterstitialEventController AVPlayerItemOutput AVPlayerItemTrack \
+	AVRouteDetector AVSampleBufferAudioRenderer AVSampleBufferDisplayLayer AVSampleBufferVideoRenderer \
+	AVVideoPerformanceMetrics
 AV_FOUNDATION_STRING_TYPES = AVAssetWriterInputMediaDataLocation AVAudioTimePitchAlgorithm AVCaptionConversionAdjustmentType \
 	AVCaptionConversionWarningType AVCaptionSettingsKey AVCaptureDeviceType \
 	AVCaptureReactionType AVCaptureSceneMonitoringStatus AVContentKeyRequestRetryReason \
@@ -14,8 +18,11 @@ AV_FOUNDATION_STRING_TYPES = AVAssetWriterInputMediaDataLocation AVAudioTimePitc
 	AVVideoApertureMode AVVideoCompositionPerFrameHDRDisplayMetadataPolicy AVVideoRange
 
 AVFoundation: require-stage CoreMedia CoreGraphics Foundation
-	$(call stage-framework-headers,AVFoundation,AVAsset AVAssetTrack AVAssetReader AVAssetReaderOutput AVAssetWriter AVAssetWriterInput AVCaptureDevice AVCaptureInput AVCaptureOutput AVCaptureSession AVCaptureVideoDataOutput AVMediaFormat AVVideoSettings $(AV_FOUNDATION_PROJECTED_HEADERS) DocCExterns DocCInterfaces)
+	$(call stage-framework-headers,AVFoundation,AVAsset AVAssetTrack AVAssetReader AVAssetReaderOutput AVAssetWriter AVAssetWriterInput AVCaptureDevice AVCaptureInput AVCaptureOutput AVCaptureSession AVCaptureVideoDataOutput AVMediaFormat AVVideoSettings $(AV_FOUNDATION_PROJECTED_HEADERS) $(AV_FOUNDATION_PUBLIC_HEADERS) DocCEnums DocCExterns DocCInterfaces)
 	$(call install-docc-externs,AVFoundation,$(AV_FOUNDATION_STRING_TYPES))
+	PYTHONPATH="$(abspath ..)" "$(PYTHON)" generate_docc_enums.py \
+		"$(GENERATED_FRAMEWORKS)/AVFoundation.framework/Headers/AVFoundation.h" \
+		AVFoundation/docc-enums.txt "$(AV_FOUNDATION_STAGE)/Headers/DocCEnums.h" --verified-only
 	"$(PYTHON)" generate_docc_interfaces.py \
 		"$(GENERATED_FRAMEWORKS)/AVFoundation.framework/Headers/AVFoundation.h" \
 		AVFoundation/docc-interfaces.txt "$(AV_FOUNDATION_STAGE)/Headers/DocCInterfaces.h"

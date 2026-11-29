@@ -17,12 +17,33 @@ FIELD_AT(AudioComponentDescription, componentManufacturer, 8);
 FIELD_AT(AudioComponentDescription, componentFlags, 12);
 FIELD_AT(AudioComponentDescription, componentFlagsMask, 16);
 
+#if __has_include(<AudioToolbox/DocCRecords.h>) && __has_include(<CoreAudioTypes/CoreAudioTypes.h>)
+_Static_assert(sizeof(AudioQueueBuffer) == 56, "AudioQueueBuffer");
+_Static_assert(sizeof(AudioUnitConnection) == 16, "AudioUnitConnection");
+FIELD_AT(AudioUnitConnection, sourceOutputNumber, 8);
+FIELD_AT(AudioOutputUnitStartAtTimeParams, mTimestamp, 0);
+#endif
+
 int main(void) {
     AudioComponentDescription wildcard = {0};
     if (AudioComponentCount(&wildcard) == 0)
         return 1;
 
+#if __has_include(<AudioToolbox/DocCRecordFunctions.h>) && __has_include(<CoreAudio/CoreAudio.h>)
+    AUGraph graph = NULL;
+    UInt32 nodeCount = 1;
+    if (NewAUGraph(&graph) != noErr ||
+        AUGraphGetNodeCount(graph, &nodeCount) != noErr || nodeCount != 0 ||
+        DisposeAUGraph(graph) != noErr)
+        return 4;
+#endif
+
 #if __has_include(<AudioToolbox/DocCExterns.h>) && __has_include(<CoreFoundation/CFURL.h>)
+    UInt32 readableTypesSize = 0;
+    if (AudioFileGetGlobalInfoSize(kAudioFileGlobalInfo_ReadableTypes, 0, NULL,
+                                   &readableTypesSize) != noErr || readableTypesSize == 0)
+        return 3;
+
     MusicSequence sequence = NULL;
     if (NewMusicSequence(&sequence) != noErr || !sequence)
         return 2;

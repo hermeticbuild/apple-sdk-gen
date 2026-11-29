@@ -12,6 +12,13 @@ FIELD_AT(AudioObjectPropertyAddress, mSelector, 0);
 FIELD_AT(AudioObjectPropertyAddress, mScope, 4);
 FIELD_AT(AudioObjectPropertyAddress, mElement, 8);
 
+#if __has_include(<CoreAudio/DocCRecords.h>)
+_Static_assert(sizeof(AudioHardwareIOProcStreamUsage) == 16, "AudioHardwareIOProcStreamUsage");
+FIELD_AT(AudioHardwareIOProcStreamUsage, mStreamIsOn, 12);
+_Static_assert(sizeof(AudioStreamRangedDescription) == 56, "AudioStreamRangedDescription");
+FIELD_AT(AudioStreamRangedDescription, mSampleRateRange, 40);
+#endif
+
 #define VTABLE_SLOT(field, slot) \
     FIELD_AT(AudioServerPlugInDriverInterface, field, (slot) * sizeof(void *))
 
@@ -43,6 +50,15 @@ VTABLE_SLOT(EndIOOperation, 22);
 
 int main(void) {
 #if __has_include(<CoreAudio/DocCExterns.h>)
+    AudioObjectPropertyAddress devices = {
+        kAudioHardwarePropertyDevices,
+        kAudioObjectPropertyScopeGlobal,
+        kAudioObjectPropertyElementMain,
+    };
+    UInt32 size = 0;
+    if (AudioObjectGetPropertyDataSize(kAudioObjectSystemObject, &devices, 0, NULL, &size)
+        != kAudioHardwareNoError)
+        return 2;
     return AudioGetCurrentHostTime() == 0 || AudioGetHostClockFrequency() <= 0;
 #else
     return 0;

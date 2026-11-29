@@ -14,6 +14,19 @@ KERNEL_FILTERED_PROJECTS = {"IOBDStorageFamily", "IOCDStorageFamily", "IODVDStor
                             "IONetworkingFamily", "IOStorageFamily"}
 
 
+def hide_legacy_scsi_vtables(header: Path) -> None:
+    source = header.read_bytes()
+    for record in ("SCSITaskInterface", "MMCDeviceInterface"):
+        # Keep the tag used by SCSITaskDeviceInterface's CreateSCSITask method.
+        # Apple's published older task and MMC vtables have incompatible sizes.
+        source, count = re.subn(rf"^typedef struct {record}\n\{{.*?^\}} {record};$".encode(),
+                                f"typedef struct {record} {record};".encode(), source,
+                                flags=re.M | re.S)
+        if count != 1:
+            raise ValueError(f"{header}: expected one legacy vtable for {record}")
+    header.write_bytes(source)
+
+
 def install_header(source: Path, destination: Path, *unifdef_flags: str) -> None:
     if not unifdef_flags:
         shutil.copyfile(source, destination)
@@ -34,11 +47,7 @@ def install(sources: Path, xnu_headers: Path, framework: Path) -> None:
         block = re.search(rf"^  explicit module {name} \{{\n.*?^  \}}", source_map, re.M | re.S)
         if block is None:
             raise ValueError(f"missing upstream IOKit submodule: {name}")
-        section = block[0]
-        if name == "scsi":
-            # The older OSS task vtables have different sizes on arm64.
-            section = section.replace('    header "scsi/SCSITaskLib.h"\n', "")
-        sections.append(section)
+        sections.append(block[0])
     module_map = "\n\n".join(sections) + "\n}\n"
     additional_headers = dict(line.split("\t") for line in
                               Path(__file__).with_name("additional-headers.tsv").read_text().splitlines())
@@ -62,6 +71,8 @@ def install(sources: Path, xnu_headers: Path, framework: Path) -> None:
             if header.parent != Path("."):
                 source = iokit_user / f"{header.parent.name}.subproj" / header.name
             install_header(source, destination, "-UBUILDING_LIBKEXT")
+        if header.as_posix() == "scsi/SCSITaskLib.h":
+            hide_legacy_scsi_vtables(destination)
 
     if additional_headers:
         raise ValueError(f"IOKit public sources missing from module map: {', '.join(additional_headers)}")
