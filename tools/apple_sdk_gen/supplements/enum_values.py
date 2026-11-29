@@ -10,8 +10,99 @@ for regular enums and power-of-two (1, 2, 4, 8, ...) for NS_OPTIONS bitmasks.
 
 from __future__ import annotations
 
+from .foundation_appkit_enum_values import FOUNDATION_APPKIT_ENUM_VALUES
+
 # case_name -> numeric value (as a string for direct emission)
 KNOWN_ENUM_VALUES: dict[str, str] = {
+    # Core Data native values from the MIT-licensed .NET Apple bindings.
+    # https://github.com/dotnet/macios/blob/36c7da52d3f0a7d66adca044040db5eb6231f5bd/src/CoreData/Enums.cs
+    # https://github.com/dotnet/macios/blob/36c7da52d3f0a7d66adca044040db5eb6231f5bd/src/coredata.cs
+    "NSBinaryDataAttributeType": "1000",
+    "NSBooleanAttributeType": "800",
+    "NSCompositeAttributeType": "2100",
+    "NSDateAttributeType": "900",
+    "NSDecimalAttributeType": "400",
+    "NSDoubleAttributeType": "500",
+    "NSFloatAttributeType": "600",
+    "NSInteger16AttributeType": "100",
+    "NSInteger32AttributeType": "200",
+    "NSInteger64AttributeType": "300",
+    "NSObjectIDAttributeType": "2000",
+    "NSStringAttributeType": "700",
+    "NSTransformableAttributeType": "1800",
+    "NSUndefinedAttributeType": "0",
+    "NSURIAttributeType": "1200",
+    "NSUUIDAttributeType": "1100",
+    "NSBatchDeleteResultTypeCount": "2",
+    "NSBatchDeleteResultTypeObjectIDs": "1",
+    "NSBatchDeleteResultTypeStatusOnly": "0",
+    "NSBatchInsertRequestResultTypeCount": "2",
+    "NSBatchInsertRequestResultTypeObjectIDs": "1",
+    "NSBatchInsertRequestResultTypeStatusOnly": "0",
+    "NSStatusOnlyResultType": "0",
+    "NSUpdatedObjectIDsResultType": "1",
+    "NSUpdatedObjectsCountResultType": "2",
+    "NSCascadeDeleteRule": "2",
+    "NSDenyDeleteRule": "3",
+    "NSNoActionDeleteRule": "0",
+    "NSNullifyDeleteRule": "1",
+    "NSAddEntityMappingType": "2",
+    "NSCopyEntityMappingType": "4",
+    "NSCustomEntityMappingType": "1",
+    "NSRemoveEntityMappingType": "3",
+    "NSTransformEntityMappingType": "5",
+    "NSUndefinedEntityMappingType": "0",
+    "NSFetchedResultsChangeDelete": "2",
+    "NSFetchedResultsChangeInsert": "1",
+    "NSFetchedResultsChangeMove": "3",
+    "NSFetchedResultsChangeUpdate": "4",
+    "NSFetchIndexElementTypeBinary": "0",
+    "NSFetchIndexElementTypeRTree": "1",
+    "NSCountResultType": "4",
+    "NSDictionaryResultType": "2",
+    "NSManagedObjectIDResultType": "1",
+    "NSManagedObjectResultType": "0",
+    "NSConfinementConcurrencyType": "0",
+    "NSMainQueueConcurrencyType": "2",
+    "NSPrivateQueueConcurrencyType": "1",
+    "NSErrorMergePolicyType": "0",
+    "NSMergeByPropertyObjectTrumpMergePolicyType": "2",
+    "NSMergeByPropertyStoreTrumpMergePolicyType": "1",
+    "NSOverwriteMergePolicyType": "3",
+    "NSRollbackMergePolicyType": "4",
+    "NSPersistentCloudKitContainerEventTypeExport": "2",
+    "NSPersistentCloudKitContainerEventTypeImport": "1",
+    "NSPersistentCloudKitContainerEventTypeSetup": "0",
+    "NSPersistentCloudKitContainerEventResultTypeCountEvents": "1",
+    "NSPersistentCloudKitContainerEventResultTypeEvents": "0",
+    "NSPersistentCloudKitContainerSchemaInitializationOptionsDryRun": "2",
+    "NSPersistentCloudKitContainerSchemaInitializationOptionsNone": "0",
+    "NSPersistentCloudKitContainerSchemaInitializationOptionsPrintSchema": "4",
+    "NSPersistentHistoryChangeTypeDelete": "2",
+    "NSPersistentHistoryChangeTypeInsert": "0",
+    "NSPersistentHistoryChangeTypeUpdate": "1",
+    "NSPersistentHistoryResultTypeChangesOnly": "4",
+    "NSPersistentHistoryResultTypeCount": "2",
+    "NSPersistentHistoryResultTypeObjectIDs": "1",
+    "NSPersistentHistoryResultTypeStatusOnly": "0",
+    "NSPersistentHistoryResultTypeTransactionsAndChanges": "5",
+    "NSPersistentHistoryResultTypeTransactionsOnly": "3",
+    "NSBatchDeleteRequestType": "7",
+    "NSBatchInsertRequestType": "5",
+    "NSBatchUpdateRequestType": "6",
+    "NSFetchRequestType": "1",
+    "NSSaveRequestType": "2",
+    "NSPersistentStoreUbiquitousTransitionTypeAccountAdded": "1",
+    "NSPersistentStoreUbiquitousTransitionTypeAccountRemoved": "2",
+    "NSPersistentStoreUbiquitousTransitionTypeContentRemoved": "3",
+    "NSPersistentStoreUbiquitousTransitionTypeInitialImportCompleted": "4",
+    "NSSnapshotEventMergePolicy": "64",
+    "NSSnapshotEventRefresh": "32",
+    "NSSnapshotEventRollback": "16",
+    "NSSnapshotEventUndoDeletion": "4",
+    "NSSnapshotEventUndoInsertion": "2",
+    "NSSnapshotEventUndoUpdate": "8",
+
     # AppKit event values corroborated by the GNUstep compatibility headers.
     # https://github.com/gnustep/libs-gui/blob/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit/NSEvent.h
     # https://github.com/gnustep/libs-gui/blob/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit/NSRunningApplication.h
@@ -508,9 +599,19 @@ CORE_GRAPHICS_CONSTANT_INITIALIZERS = {
 }
 
 
+# macOS introductions of cases added after their enum type, from the
+# Objective-C variants of the respective pinned DocC pages.
+ENUM_CASE_MACOS_INTRODUCTIONS = {
+    "NSBezelStyleAutomatic": "14.0",  # AppKit NSButton/BezelStyle/automatic
+    "NSBezelStyleGlass": "26.0",  # AppKit NSButton/BezelStyle/glass
+    "NSCompositeAttributeType": "14.0",  # CoreData NSAttributeType/compositeAttributeType
+    "NSControlSizeExtraLarge": "26.0",  # AppKit NSControl/ControlSize/extraLarge
+}
+
+
 def get_case_value(case_name: str) -> str | None:
     """Look up the numeric value for a known enum case."""
-    return KNOWN_ENUM_VALUES.get(case_name)
+    return KNOWN_ENUM_VALUES.get(case_name) or FOUNDATION_APPKIT_ENUM_VALUES.get(case_name)
 
 
 def is_options_enum(enum_name: str) -> bool:
