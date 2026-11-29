@@ -8,7 +8,7 @@ import sys
 
 
 SUBMODULES = ("audio", "avc", "firewire", "graphics", "hid", "hidsystem", "i2c",
-              "kext", "network", "ps", "pwr_mgt", "sbp2", "storage")
+              "kext", "network", "ps", "pwr_mgt", "sbp2", "scsi", "serial", "storage", "usb")
 AUDIO_FAMILY_HEADERS = {"IOAudioDefines.h", "IOAudioTypes.h"}
 KERNEL_FILTERED_PROJECTS = {"IOBDStorageFamily", "IOCDStorageFamily", "IODVDStorageFamily",
                             "IONetworkingFamily", "IOStorageFamily"}
@@ -35,15 +35,18 @@ def install(sources: Path, xnu_headers: Path, framework: Path) -> None:
         if block is None:
             raise ValueError(f"missing upstream IOKit submodule: {name}")
         section = block[0]
-        if name == "storage":
-            # The distribution does not supply the standalone ATA client headers.
-            section = re.sub(r"\n    explicit module ata \{\n.*?\n    \}\n", "\n", section, flags=re.S)
+        if name == "scsi":
+            # The older OSS task vtables have different sizes on arm64.
+            section = section.replace('    header "scsi/SCSITaskLib.h"\n', "")
         sections.append(section)
     module_map = "\n\n".join(sections) + "\n}\n"
     additional_headers = dict(line.split("\t") for line in
                               Path(__file__).with_name("additional-headers.tsv").read_text().splitlines())
 
-    for header in map(Path, re.findall(r'^ +header "([\w/.]+\.h)"$', module_map, re.M)):
+    module_headers = re.findall(r'^ +header "([\w/.]+\.h)"$', module_map, re.M)
+    # The USB submodule names an umbrella directory instead of listing its headers.
+    module_headers.extend(path for path in additional_headers if path.startswith("usb/"))
+    for header in map(Path, module_headers):
         destination = framework / "Headers" / header
         destination.parent.mkdir(parents=True, exist_ok=True)
         if (xnu_headers / header).is_file():

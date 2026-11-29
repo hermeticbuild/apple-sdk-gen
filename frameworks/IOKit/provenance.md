@@ -21,10 +21,20 @@ when installing framework headers. FireWire keeps Apple's unavailable
 · [IOGraphics public install phases](https://github.com/apple-oss-distributions/IOGraphics/blob/76285384ff0ce63965a21b8023bf6d7e447fcc19/IOGraphics.xcodeproj/project.pbxproj)
 · [Full SDK source pins](../../locks/macosx26.5.json)
 
-`IOSCSIParallelFamily` does not supply the SCSI client headers named in the
-module map. `IOATAFamily` lacks `ATASMARTLib.h` and `IOATAStorageDefines.h`.
-The distribution has no corresponding public client source projects for
-`serial`, `stream`, `usb`, or `video`. The legacy `ndrvsupport` headers fail
+The Apple OSS projects below supply public CopyFiles phases missing from the
+26.5 source distribution. The install destinations match the IOKitUser module
+map. Serial contributes two headers, ATA contributes two, and SCSI contributes
+nine. ATA's definitions header includes its sibling's public IOTypes prerequisite.
+The USB project supplies USBSpec.h. Its latest published USB.h is empty, and the
+previous release's USB descriptors have different arm64 sizes and alignments.
+SCSITaskLib.h also stays out. Its SCSITaskInterface is 192 bytes versus 200 on
+26.5, and MMCDeviceInterface is 168 bytes versus 200.
+[Serial CopyFiles](https://github.com/apple-oss-distributions/IOSerialFamily/blob/1c12ee3d9ec665bb53d0151644408d25e54fe012/IOSerialFamily.xcodeproj/project.pbxproj#L199-L221)
+· [ATA CopyFiles](https://github.com/apple-oss-distributions/IOATABlockStorage/blob/b737516b51b5331d314164576cafe67010b80868/IOATABlockStorage.pbproj/project.pbxproj#L814-L830)
+· [SCSI CopyFiles](https://github.com/apple-oss-distributions/IOSCSIArchitectureModelFamily/blob/7bfaab14df58ab758e0e1a30da8c603563ee0aa2/IOSCSIArchitectureModelFamily.pbproj/project.pbxproj#L2115-L2137)
+· [USB CopyFiles](https://github.com/apple-oss-distributions/IOUSBFamily/blob/1398331b04a6bb9ea9b9f76248b8b584811ebcd0/IOUSBFamily.xcodeproj/project.pbxproj#L614-L627)
+
+The 26.5 distribution has no public client sources for `stream` or `video`. The legacy `ndrvsupport` headers fail
 textual compilation in the macOS 26.5 reference SDK with type and enumerator
 redefinitions. The composed SDK also carries SDK Gen's separate textual
 `IOKit.h`.

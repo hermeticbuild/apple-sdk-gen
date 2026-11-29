@@ -1,0 +1,16 @@
+IOATABlockStorage's public IOATAStorageDefines.h uses UInt32. Its companion
+ATASMARTLib.h includes IOKit/IOTypes.h first. Include the same prerequisite
+for clients including the definitions directly, including C++ clients.
+https://github.com/apple-oss-distributions/IOATABlockStorage/blob/b737516b51b5331d314164576cafe67010b80868/UserClientLib/ATASMARTLib.h#L30-L39
+
+--- a/Headers/storage/ata/IOATAStorageDefines.h
++++ b/Headers/storage/ata/IOATAStorageDefines.h
+@@ -22,6 +22,8 @@
+ #ifndef _IOKIT_IO_ATA_STORAGE_DEFINES_H_
+ #define _IOKIT_IO_ATA_STORAGE_DEFINES_H_
+ 
++#include <IOKit/IOTypes.h>
++
+ 
+ /*
+  * Important word offsets in device identify data as

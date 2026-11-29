@@ -17,6 +17,7 @@ IOKit: require-stage
 	$(call iokit-install-xnu,.); \
 	$(call iokit-install-xnu,pwr_mgt); \
 	"$(PYTHON)" IOKit/install_headers.py "$(SOURCE_ROOT)" "$$work/usr/include" "$(IOKIT_STAGE)"
+	patch -s -p1 -d "$(IOKIT_STAGE)" < IOKit/ata-types.patch
 	$(call write-tbd,IOKit,IOKit/exports.list)
 ifneq ($(call generated-bundle,IOKit),)
 	$(call merge-generated-stub,IOKit)
