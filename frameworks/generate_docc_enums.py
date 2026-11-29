@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 from frameworks.generate_docc_externs import ATTRIBUTES, C_TYPEDEF
-from tools.apple_sdk_gen.supplements.enum_values import ENUM_CASE_MACOS_INTRODUCTIONS, get_case_value
+from tools.apple_sdk_gen.supplements.enum_values import ENUM_CASE_MACOS_INTRODUCTIONS, get_case_value, guard_shared_enum
 
 
 DEFINITION = re.compile(
@@ -70,6 +70,7 @@ def project(header: Path, selection: Path, *, anonymous: Path | None = None,
             selected[name] = match[0][:start - offset] + body + match[0][end - offset:]
             if modes[name] == "objc":
                 selected[name] = f"#ifdef __OBJC__\n{selected[name]}\n#endif"
+        selected[name] = guard_shared_enum(name, selected[name])
 
     missing = modes.keys() - selected.keys()
     if missing:

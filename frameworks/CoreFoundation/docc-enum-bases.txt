@@ -1,0 +1,3 @@
+# The pinned DocC case pages declare these masks as CFOptionFlags.
+kCFFileDescriptorReadCallBack CFOptionFlags
+kCFStringTokenizerUnitWord CFOptionFlags

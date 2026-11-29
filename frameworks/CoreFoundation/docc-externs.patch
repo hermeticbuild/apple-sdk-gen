@@ -4,7 +4,7 @@ CoreFoundation/Base.subproj/CoreFoundation.h at swift-5.9-RELEASE includes both.
 
 --- a/Headers/CoreFoundation.h
 +++ b/Headers/CoreFoundation.h
-@@ -103,7 +103,13 @@
+@@ -103,7 +103,15 @@
 +#include <CoreFoundation/CFAttributedString.h>
 +#include <CoreFoundation/CFNotificationCenter.h>
 +#include <CoreFoundation/CFMachPort.h>
@@ -17,6 +17,8 @@ CoreFoundation/Base.subproj/CoreFoundation.h at swift-5.9-RELEASE includes both.
 +#if __has_include(<CoreFoundation/DocCExterns.h>)
 +#include <mach/machine.h>
 +#include <CoreFoundation/DocCExterns.h>
++#include <CoreFoundation/DocCEnums.h>
++#include <CoreFoundation/DocCConstants.h>
 +#endif
 +
  #endif /* ! __COREFOUNDATION_COREFOUNDATION__ */
