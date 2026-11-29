@@ -2,6 +2,7 @@ NSAccessibilityCustomAction
 NSAccessibilityCustomRotor
 NSAccessibilityElement
 NSActionCell
+NSAffineTransform
 NSAnimation
 NSAnimationContext
 NSAppearance
