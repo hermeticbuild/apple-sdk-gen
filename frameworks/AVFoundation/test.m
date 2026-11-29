@@ -11,7 +11,11 @@ int main(void) {
             CGSizeMake(2, 1), CGRectMake(0, 0, 8, 8));
         AVMetadataIdentifier identifier = AVMetadataCommonIdentifierTitle;
         AVMetadataKey key = AVMetadataCommonKeyTitle;
+        AVMetadataObjectType objectType = AVMetadataObjectTypeQRCode;
+        AVCaptureReactionType reaction = AVCaptureReactionTypeHeart;
+        NSString *reactionImage = AVCaptureReactionSystemImageNameForType(reaction);
         return input == nil || !AVMediaTypeAudio || !identifier || !key ||
+            !objectType || !reactionImage ||
             rect.size.width != 8 || rect.size.height != 4 ||
             ![session.sessionPreset isEqualToString:AVCaptureSessionPresetMedium];
     }
