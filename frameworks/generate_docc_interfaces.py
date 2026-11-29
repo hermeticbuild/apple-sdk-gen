@@ -92,8 +92,7 @@ def project(source: str, selection: str) -> str:
                     raise ValueError(f"{name} has a superclass")
                 attributes += "__attribute__((objc_root_class))\n"
             elif token.startswith("params="):
-                optional = False
-        own = token.removeprefix("params=")
+                own = token.removeprefix("params=")
             elif token.startswith("parent="):
                 parent = token.removeprefix("parent=")
             else:
