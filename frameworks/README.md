@@ -13,8 +13,8 @@ From the repository root, set `C_INSTALL` to the generated C tree and
 `bin/clang-installapi`.
 
 ```sh
-make prepare-sources SDK=macosx26.5
-make -C frameworks install SDK=macosx26.5 CLANG="$LLVM/bin/clang" C_INSTALL="$C_INSTALL" OUT="$PWD/build/frameworks"
+make prepare SDK=macosx26.5
+make -C frameworks install SDK=macosx26.5 FRAMEWORKS=CoreAudioTypes OUT="$PWD/build/frameworks"
 ```
 
 `make prepare-sources` fetches the exact CF, IOAudioFamily, OpenAL, Security
@@ -23,6 +23,9 @@ and configd revisions from `full_projects` in `locks/macosx26.5.json`.
 for example. SystemConfiguration also stages CoreFoundation and Security.
 AppKit reads its generated `NSImage` declaration from `GENERATED_FRAMEWORKS`.
 The release driver passes that directory after `make generate-sdk`.
+CoreAudioTypes reads its record and field pages from the pinned offline DocC
+snapshot using the prepared Python environment. Set `INPUTS` to use a
+different prepared input directory.
 
 The recipes use Make, shell, Git, and standard tools. They take no
 official SDK path. Each framework's `provenance.md` identifies its inputs,

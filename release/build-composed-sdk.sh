@@ -52,7 +52,7 @@ if [[ -n $selected_recipes ]]; then
   core_services_tbd="$generated_frameworks/CoreServices.framework/CoreServices.tbd"
   [[ -f $core_services_tbd ]] || core_services_tbd=
   make -C frameworks install SDK="$sdk" SOURCE_LOCK="$lock" \
-    SOURCE_ROOT="$full_sources" OUT="$frameworks" DOCC_CACHE="$inputs/docc" \
+    SOURCE_ROOT="$full_sources" OUT="$frameworks" INPUTS="$inputs" \
     CLANG="$clang" C_INSTALL="$c_install" OBJC4_INSTALL="$objc_install" \
     GENERATED_FRAMEWORKS="$generated_frameworks" \
     FOUNDATION_TBD="$generated_frameworks/Foundation.framework/Foundation.tbd" \
