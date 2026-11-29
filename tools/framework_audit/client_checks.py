@@ -36,7 +36,28 @@ class Declaration:
         return {"struct": "complete-type", "union": "complete-type",
                 "record.alias": "complete-alias", "typealias": "type-name",
                 "enum.case": "enum-value", "func": "addressable-name",
-                "var": "addressable-name"}[self.kind]
+                "var": "addressable-name", "class": "class-definition",
+                "method": "objc-message", "type.method": "objc-message"}[self.kind]
+
+
+def declaration(category, identity, names, language):
+    kind = category.partition(".")[2]
+    if not names or any(not re.fullmatch(IDENTIFIER, name, re.ASCII) for name in names):
+        return None
+    objc = language.startswith("objective-")
+    name = names[-1]
+    if kind in {"method", "type.method"} and objc and len(names) == 2 and ":objc(cs)" in identity:
+        sign = "+" if kind == "type.method" else "-"
+        return Declaration(kind, f"{names[0]} {sign}{name}", f"{names[0]} {name}")
+    if len(names) != 1 and not (kind == "enum.case" and len(names) == 2 and not language.endswith("++")):
+        return None
+    if kind in {"struct", "union"}:
+        tag = "S" if kind == "struct" else "U"
+        if identity.endswith(f"@{tag}@{name}"):
+            return Declaration(kind, name, f"{kind} {name}")
+    elif kind in {"enum.case", "func", "var", "typealias"} or (kind == "class" and objc and ":objc(cs)" in identity):
+        return Declaration(kind, name, name)
+    return None
 
 
 def setup_replay(args, roots):
@@ -168,26 +189,11 @@ def reference_declarations(out, bundle, language):
                 seen.add(identity)
                 category = symbol["kind"]["identifier"]
                 observed[category] += 1
-                kind = category.partition(".")[2]
-                names = symbol["pathComponents"]
-                flat = len(names) == 1 or (kind == "enum.case" and len(names) == 2
-                                           and not language.endswith("++"))
-                if not flat or not re.fullmatch(IDENTIFIER, names[-1], re.ASCII):
-                    unsupported[category] += 1
-                    continue
-                name = names[-1]
-                if kind in {"struct", "union"}:
-                    tag = "S" if kind == "struct" else "U"
-                    if not identity.endswith(f"@{tag}@{name}"):
-                        unsupported[category] += 1
-                        continue
-                    spelling = f"{kind} {name}"
-                elif kind in {"enum.case", "func", "var", "typealias"}:
-                    spelling = name
+                decl = declaration(category, identity, symbol["pathComponents"], language)
+                if decl is not None:
+                    declarations.add(decl)
                 else:
                     unsupported[category] += 1
-                    continue
-                declarations.add(Declaration(kind, name, spelling))
     return "pass", sorted(declarations), observed, unsupported
 
 
@@ -234,6 +240,17 @@ def statement(decl, assert_, value=None):
         test = f"sizeof({name} *) > 0"
     elif decl.operation == "addressable-name":
         test = f"sizeof(&({name})) > 0"
+    elif decl.operation == "class-definition":
+        # @encode requires a complete interface. The conversion additionally
+        # establishes that the name denotes an Objective-C object type.
+        return (f"static void sdk_audit_class_{name}(void) {{ id object = ({name} *)0; "
+                f"(void)object; (void)@encode({name}); }}\n")
+    elif decl.operation == "objc-message":
+        cls, selector = name.split()
+        check = f"sdk_audit_{decl.kind.replace('.', '_')}_{len(cls)}{cls}_{selector}"
+        if decl.kind == "type.method":
+            return f"static void {check}(void) {{ (void)[{cls} {selector}]; }}\n"
+        return f"static void {check}({cls} *receiver) {{ (void)[receiver {selector}]; }}\n"
     else:
         if value == -(2**63):
             literal = "(-9223372036854775807LL - 1)"
@@ -295,8 +312,9 @@ def result(framework, profile, route, operation, symbol, client, evidence, **fie
     status = "unmeasured"
     if outcomes["reference"] == "pass":
         status = {"pass": "pass", "compile_error": "confirmed_gap"}.get(outcomes["composed"], status)
+    probe_name = fields["spelling"] if operation == "complete-type" else symbol
     identity = "/".join((framework, profile["target"], profile["language"], profile["mode"],
-                         route["entrypoint"], operation, fields.get("spelling", symbol)))
+                         route["entrypoint"], operation, probe_name))
     return {"id": identity, "operation": operation, "symbol": symbol, "route": route, "status": status,
             "outcomes": outcomes, "client": client, "diagnostics": diagnostics, "failures": failures,
             "replay": {side: replay(side, client) for side in SIDES} if client else {}, **fields}
@@ -335,7 +353,7 @@ def run_checks(args, roots):
     for decl in declarations:
         if decl.kind == "enum.case" and decl not in values:
             continue
-        client = f"clients/{decl.kind}-{decl.name}.{extension}"
+        client = f"clients/{decl.kind}-{decl.name.replace(' ', '-')}.{extension}"
         check = statement(decl, assert_, values.get(decl))
         clients[decl] = client
         statements[client] = check
