@@ -300,6 +300,37 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn("MTLTextureUsageShaderRead API_AVAILABLE(macos(10.11)) = 1,", header)
         self.assertNotIn("MTLTextureUsageUnverified", header)
 
+    @unittest.skipUnless(CLANG, "requires Clang")
+    async def test_user_notification_options_can_be_combined_in_objcxx(self):
+        path = "/documentation/usernotifications/unauthorizationoptions"
+        options = "UNAuthorizationOptions"
+        cases = {"alert": "UNAuthorizationOptionAlert", "sound": "UNAuthorizationOptionSound"}
+        none = "UNAuthorizationOptionNone"
+        docc = DocC({
+            path: {
+                **page(options, "enum", declaration(f"enum {options} : NSUInteger", "macOS")),
+                "topicSections": [{"identifiers": list(cases)}],
+                "references": {key: {"kind": "symbol", "role": "symbol", "url": f"{path}/{key}"}
+                               for key in cases},
+            },
+            **{f"{path}/{key}": page(name, "case", declaration(name, "macOS"))
+               for key, name in cases.items()},
+            f"{path}/none": page(none, "var", declaration(f"static const {options} {none};", "macOS")),
+        })
+        symbols = [await parse_symbol(docc, key, "UserNotifications") for key in docc.pages]
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.5", {"UserNotifications": symbols})
+            header = sdk / "System/Library/Frameworks/UserNotifications.framework/Headers/UserNotifications.h"
+            result = subprocess.run(
+                [CLANG, "-target", "arm64-apple-macos15", "-ffreestanding", "-std=c++17",
+                 "-fsyntax-only", "-Werror", "-include", str(header), "-x", "objective-c++", "-"],
+                input=(
+                    "constexpr UNAuthorizationOptions mask = UNAuthorizationOptionAlert | UNAuthorizationOptionSound;\n"
+                    "static_assert(mask == 6 && UNAuthorizationOptionNone == 0);\n"
+                ), text=True, capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+
     async def test_uses_objc_symbol_kinds_and_children(self):
         root = "/documentation/foundation"
         alias = page("Color", "class", declaration("typedef struct Color * ColorRef;"))
