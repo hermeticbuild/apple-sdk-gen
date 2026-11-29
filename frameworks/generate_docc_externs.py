@@ -13,7 +13,7 @@ STRING_TYPEDEF = re.compile(r"typedef NSString\s*\*\s*(\w+)")
 C_TYPEDEF = re.compile(r"typedef (?:const )?(?:(?:(?:struct|union) )?\w+\s*\*\s*|\w+\s+)([A-Za-z_]\w*)")
 
 
-def project(header: Path, selection: Path, string_aliases=(), c_aliases=()) -> str:
+def project(header: Path, selection: Path, string_aliases=(), c_aliases=(), void_prototypes=()) -> str:
     names = selection.read_text().splitlines()
     if (not names or any(not IDENTIFIER.fullmatch(name) for name in names)
             or names != sorted(set(names))):
@@ -44,6 +44,16 @@ def project(header: Path, selection: Path, string_aliases=(), c_aliases=()) -> s
         raise ValueError(f"{header}: expected one declaration per name in {selection}; "
                          f"found {', '.join(mismatches)}")
 
+    for name in void_prototypes:
+        if name not in declarations:
+            raise ValueError(f"{selection}: no declaration selected for {name}")
+        line = declarations[name][0]
+        declarator = ATTRIBUTES.split(line[:-1], maxsplit=1)[0]
+        empty_parameters = f"{name}()"
+        if not declarator.endswith(empty_parameters):
+            raise ValueError(f"{header}: expected an empty parameter list for {name}")
+        declarations[name][0] = line.replace(empty_parameters, f"{name}(void)", 1)
+
     return "\n".join([
         "/* Generated from the pinned DocC snapshot. */",
         "#pragma once",
@@ -72,9 +82,12 @@ def main() -> None:
                         help="selected NSString pointer typedefs needed by these externs")
     parser.add_argument("--c-typedefs", metavar="TYPE", nargs="+", default=(),
                         help="selected scalar and pointer typedefs in dependency order")
+    parser.add_argument("--void-prototypes", metavar="FUNCTION", nargs="+", default=(),
+                        help="selected functions documented to take no arguments")
     args = parser.parse_args()
     try:
-        args.output.write_text(project(args.header, args.selection, args.string_aliases, args.c_typedefs))
+        args.output.write_text(project(args.header, args.selection, args.string_aliases,
+                                       args.c_typedefs, args.void_prototypes))
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 
