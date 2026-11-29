@@ -762,6 +762,78 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
             )
             self.assertEqual(result.returncode, 0, result.stderr)
 
+    @unittest.skipUnless(CLANG, "requires Clang")
+    async def test_coremedia_callback_fields_have_the_documented_types(self):
+        path = "/documentation/coremedia/cmblockbuffercustomblocksource"
+        fields = ("version", "AllocateBlock", "FreeBlock", "refCon")
+        pages = {
+            path: {
+                **page("CMBlockBufferCustomBlockSource", "struct",
+                       declaration("typedef struct { ... } CMBlockBufferCustomBlockSource;", "macOS")),
+                "topicSections": [{"identifiers": ["AllocateBlock", "FreeBlock", "refCon", "version", "init"]}],
+                "references": {
+                    name: {"kind": "symbol", "role": "symbol", "title": name, "url": f"{path}/{name.lower()}"}
+                    for name in fields
+                },
+            },
+            f"{path}/version": page("version", "property", declaration("uint32_t version;", "macOS")),
+            f"{path}/refcon": page("refCon", "property", declaration("void * refCon;", "macOS")),
+        }
+        pages[path]["references"]["init"] = {
+            "kind": "symbol", "role": "symbol", "title": "init(version:AllocateBlock:FreeBlock:refCon:)",
+            "url": f"{path}/init(version:allocateblock:freeblock:refcon:)",
+        }
+        # Objective-C declaration tokens from the pinned macOS 26.5 DocC pages.
+        for name, callback_type, usr in (
+            ("AllocateBlock", "void *(*)(void *, unsigned long)", "c:*F*v(#S2_#l)"),
+            ("FreeBlock", "void (*)(void *, void *, unsigned long)", "c:*Fv(#*v#S2_#l)"),
+        ):
+            pages[f"{path}/{name.lower()}"] = page(name, "property", {
+                "languages": ["occ"], "platforms": ["macOS"], "tokens": [
+                    {"kind": "typeIdentifier", "text": callback_type, "preciseIdentifier": usr},
+                    {"kind": "text", "text": " "},
+                    {"kind": "identifier", "text": name},
+                    {"kind": "text", "text": ";"},
+                ],
+            })
+        docc = DocC(pages)
+        symbols = [await parse_symbol(docc, key, "CoreMedia") for key in pages]
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.5", {"CoreMedia": symbols})
+            header = sdk / "System/Library/Frameworks/CoreMedia.framework/Headers/CoreMedia.h"
+            result = subprocess.run(
+                [CLANG, "-target", "arm64-apple-macos11", "-ffreestanding", "-std=c11",
+                 "-fsyntax-only", "-Werror", "-include", str(header), "-x", "c", "-"],
+                input=(
+                    "extern CMBlockBufferCustomBlockSource source;\n"
+                    "_Static_assert(__builtin_types_compatible_p(__typeof__(source.AllocateBlock),\n"
+                    '    void *(*)(void *, unsigned long)), "AllocateBlock signature");\n'
+                    "_Static_assert(__builtin_types_compatible_p(__typeof__(source.FreeBlock),\n"
+                    '    void (*)(void *, void *, unsigned long)), "FreeBlock signature");\n'
+                ),
+                text=True, capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(CLANG, "requires Clang")
+    async def test_already_named_struct_field_declarators_pass_through(self):
+        pages = address_pages("init(code:number:)")
+        callback = "void (*code)(int (*)(void));"
+        array_pointer = "int (*number)[4];"
+        pages["/documentation/foundation/address/code"] = page("code", "property", declaration(callback))
+        pages["/documentation/foundation/address/number"] = page("number", "property", declaration(array_pointer))
+        with tempfile.TemporaryDirectory() as directory:
+            header = assemble_header(Path(directory), "macos", await DocC(pages).symbols())
+            contents = header.read_text()
+            self.assertIn(f"    {callback}\n    {array_pointer}\n", contents)
+            result = subprocess.run(
+                [CLANG, "-target", "arm64-apple-macos11", "-ffreestanding", "-std=c11",
+                 "-fsyntax-only", "-Werror", "-include", str(header), "-x", "c", "-"],
+                input="void use(Address address, int (*read)(void)) { address.code(read); (*address.number)[0] = 1; }\n",
+                text=True, capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+
     async def test_incomplete_initializer_leaves_struct_opaque(self):
         docc = DocC(address_pages("init(code:)"))
         with tempfile.TemporaryDirectory() as directory:
