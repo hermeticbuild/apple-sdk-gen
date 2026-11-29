@@ -70,3 +70,10 @@ CF_EXTERN_C_END
 #if __has_include(<CoreVideo/DocCExterns.h>)
 #include <CoreVideo/DocCExterns.h>
 #endif
+#if __has_include(<CoreVideo/DocCBufferExtras.h>)
+#include <CoreVideo/DocCRecords.h>
+#include <CoreVideo/DocCBufferExtras.h>
+#endif
+#if defined(__OBJC__) && __has_include(<CoreVideo/DocCMetalExtras.h>)
+#include <CoreVideo/DocCMetalExtras.h>
+#endif
