@@ -1,0 +1,13 @@
+Include the selected DocC declarations in the staged macOS umbrella.
+
+--- a/Headers/CoreFoundation.h
++++ b/Headers/CoreFoundation.h
+@@ -106,5 +106,6 @@
+ #include <CoreFoundation/CFXMLParser.h>
+ #endif
+-
+-
++
++#include <CoreFoundation/DocCExterns.h>
++
+ #endif /* ! __COREFOUNDATION_COREFOUNDATION__ */

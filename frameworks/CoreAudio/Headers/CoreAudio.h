@@ -25,3 +25,7 @@ extern OSStatus AudioObjectGetPropertyDataSize(
 #ifdef __cplusplus
 }
 #endif
+
+#if __has_include(<CoreAudio/DocCExterns.h>)
+#include <CoreAudio/DocCExterns.h>
+#endif
