@@ -9,7 +9,7 @@ def write_header(directory, name, content):
     (directory / name).write_text("#pragma once\n\n" + content + "\n")
 
 
-def write_enums(source):
+def write_enums(source, profile_source):
     enums = {}
     for name, kind, value in re.findall(
         r"^pub const (kCGL\w+): (CGL\w+) = (\d+);$", source, re.MULTILINE
@@ -21,6 +21,12 @@ def write_enums(source):
         "kCGLRPRendererID": 70,
         "kCGLRPAccelerated": 73,
         "kCGLRPDisplayMask": 84,
+    }
+    # apitrace's CGL retracer maps trace values to these desktop profiles.
+    enums["CGLOpenGLProfile"] = {
+        name: int(value, 16) for name, value in re.findall(
+            r"^#define\s+(kCGLOGLPVersion_\w+)\s+(0x[0-9a-fA-F]+)$", profile_source, re.MULTILINE
+        )
     }
     return "\n\n".join(
         f"typedef enum _{kind} {{\n"
@@ -47,11 +53,7 @@ def main(source_root, headers):
     from specs.cglapi import cglapi
 
     rust = (source_root / "cgl-rs/src/cgl.rs").read_text()
-    write_header(headers, "gltypes.h", """typedef unsigned int GLenum;
-typedef unsigned int GLbitfield;
-typedef unsigned int GLuint;
-typedef int GLint;
-typedef int GLsizei;""")
+    profiles = (source_root / "apitrace/retrace/glretrace_cgl.cpp").read_text()
     write_header(headers, "CGLTypes.h", """#include <OpenGL/gltypes.h>
 
 typedef struct _CGLContextObject *CGLContextObj;
@@ -65,7 +67,7 @@ typedef struct _CGLPBufferObject *CGLPBufferObj;
 #define CGL_DEPRECATED __attribute__((availability(macos,deprecated=10.14)))
 #endif
 
-""" + write_enums(rust))
+""" + write_enums(rust, profiles))
     parts = {"OpenGL.h": [], "CGLCurrent.h": [], "CGLIOSurface.h": []}
     for function in cglapi.functions:
         if function.internal or function.name in {

@@ -166,6 +166,10 @@
       "url": "https://github.com/servo/cgl-rs.git",
       "commit": "d97cc08f93bfbf5b5f6520cfa0f49ac3fa01e07c"
     },
+    "OpenGL-Registry": {
+      "url": "https://github.com/KhronosGroup/OpenGL-Registry.git",
+      "commit": "6af574a14089ccfee87efe230ebcdd8742859813"
+    },
     "CF": {
       "url": "https://github.com/apple-oss-distributions/CF.git",
       "commit": "dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3"
