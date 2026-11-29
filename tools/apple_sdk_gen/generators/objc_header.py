@@ -15,6 +15,7 @@ from ..supplements.coreimage_enum_values import CORE_IMAGE_ENUM_VALUES
 from ..supplements.enum_values import CORE_GRAPHICS_CONSTANT_INITIALIZERS, get_case_value, is_options_enum
 from ..supplements.imageio_enum_values import IMAGE_IO_ENUM_VALUES
 from ..supplements.native_framework_enum_values import (
+    NETWORK_NEWER_ENUM_CASES,
     USER_NOTIFICATIONS_CONSTANT_INITIALIZERS,
     USER_NOTIFICATIONS_OPTIONS_ENUMS,
 )
@@ -872,6 +873,12 @@ def _render_enum_definition(
     # Find child enum cases
     children = _find_children(sym, all_framework_symbols, all_symbols)
     cases = [c for c in children if c.kind == SymbolKind.ENUM_CASE]
+    if sym.framework == "Network" and sym.usr and sym.usr.startswith("c:@EA@"):
+        # DocC can omit topic links for cases identified by this typedef's USR.
+        existing = {case.usr for case in cases}
+        cases.extend(case for case in all_framework_symbols
+                     if case.kind == SymbolKind.ENUM_CASE and case.usr
+                     and case.usr.startswith(sym.usr + "@") and case.usr not in existing)
 
     if placeholder:
         raw_name = f"{_normalize_path(sym.identifier)}/rawvalue"
@@ -906,7 +913,8 @@ def _render_enum_definition(
             verified_values.get(case_name) if verified_values is not None else get_case_value(case_name)
         )
         if known_val is not None:
-            case_availability = availability_macro(case_sym) if verified_values is not None else None
+            annotate_case = verified_values is not None or case_name in NETWORK_NEWER_ENUM_CASES
+            case_availability = availability_macro(case_sym) if annotate_case else None
             case_suffix = f" {case_availability}" if case_availability and case_availability != avail else ""
             case_lines.append(f"    {case_name}{case_suffix} = {known_val},")
         elif placeholder or verified_values is not None:
