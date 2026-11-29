@@ -29,6 +29,12 @@ def project(source):
         "NSAsynchronousFetchResult *", "NSAsynchronousFetchResult * _Nonnull"
     )
     declarations.extend(("#ifdef __BLOCKS__", completion_block, "#endif"))
+    fetch_expression_constants = re.findall(
+        r"^static const NSExpressionType NSFetchRequestExpressionType;$", source, re.MULTILINE,
+    )
+    if len(fetch_expression_constants) != 1:
+        raise ValueError("Expected one fetch request expression constant declaration")
+    declarations.append(fetch_expression_constants[0][:-1] + " = (NSExpressionType)50;")
     for match in re.finditer(
         r"^(?:API_AVAILABLE\([^\n]*\)\n)?@(?:interface|protocol) (\w+)\b[^;\n]*\n.*?^@end$",
         source, re.MULTILINE | re.DOTALL,
