@@ -86,7 +86,8 @@ def setup_replay(args, roots):
         flags.append("-fobjc-arc")
     cpp = ' -isystem "$sdk/usr/include/c++/v1"' if args.language.endswith("++") else ""
     modules = (
-        ' -fmodules -fcxx-modules "-fmodules-cache-path=$PWD/work/$side/modules"'
+        ' -fmodules -fcxx-modules -Xclang -fno-modules-error-recovery'
+        ' "-fmodules-cache-path=$PWD/work/$side/modules"'
         if args.module else " -fno-modules"
     )
     (out / "replay.sh").write_text(f"""#!/bin/bash
