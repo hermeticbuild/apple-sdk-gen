@@ -1,5 +1,6 @@
 #pragma once
 #include <MacTypes.h>
+#include <os/availability.h>
 
 typedef UInt32 AudioFormatID;
 typedef UInt32 AudioFormatFlags;
