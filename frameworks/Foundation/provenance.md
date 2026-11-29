@@ -125,3 +125,10 @@ three classes.
 - [NSSortDescriptor](https://developer.apple.com/documentation/foundation/nssortdescriptor?language=objc)
 - [NSPersonNameComponents](https://developer.apple.com/documentation/foundation/personnamecomponents?language=objc)
 - [NSQualityOfService](https://developer.apple.com/documentation/foundation/qualityofservice?language=objc)
+
+The coding and extension protocols come from the complete Objective-C DocC
+protocol declarations. Audio unit presets, parameters and extension factories
+refer to these protocols.
+[NSCoding](https://developer.apple.com/documentation/foundation/nscoding) ·
+[NSSecureCoding](https://developer.apple.com/documentation/foundation/nssecurecoding) ·
+[NSExtensionRequestHandling](https://developer.apple.com/documentation/foundation/nsextensionrequesthandling)
