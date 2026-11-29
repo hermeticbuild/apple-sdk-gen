@@ -56,6 +56,8 @@ typedef NSInteger NSComparisonResult;
 typedef unsigned short unichar;
 typedef NSComparisonResult (^NSComparator)(id left, id right);
 
+#import <Foundation/DocCEnums.h>
+
 enum {
     NSOrderedAscending = -1,
     NSOrderedSame = 0,
@@ -158,9 +160,6 @@ typedef struct {
 @property (readonly) NSString *localizedDescription;
 @property (readonly) NSDictionary<NSString *, id> *userInfo;
 @end
-
-typedef NSUInteger NSJSONReadingOptions;
-typedef NSUInteger NSJSONWritingOptions;
 
 @interface NSJSONSerialization : NSObject
 + (BOOL)isValidJSONObject:(id)object;
@@ -267,11 +266,6 @@ typedef NSUInteger NSJSONWritingOptions;
 - (BOOL)synchronize;
 @end
 
-typedef enum NSUserNotificationActivationType : NSInteger {
-    NSUserNotificationActivationTypeContentsClicked = 1,
-    NSUserNotificationActivationTypeActionButtonClicked = 2,
-} NSUserNotificationActivationType;
-
 @interface NSUserNotification : NSObject
 @property (copy) NSString *title;
 @property (copy) NSString *informativeText;
@@ -301,27 +295,12 @@ CF_EXPORT NSRunLoopMode const NSDefaultRunLoopMode;
 CF_EXPORT void NSLog(NSString *format, ...);
 CF_EXTERN_C_END
 
-typedef NS_ENUM(NSUInteger, NSSearchPathDirectory) {
-    NSDocumentDirectory = 9,
-    NSDesktopDirectory = 12,
-    NSDownloadsDirectory = 15,
-    NSMoviesDirectory = 17,
-    NSMusicDirectory = 18,
-    NSPicturesDirectory = 19,
-    NSSharedPublicDirectory = 21,
-};
-
-typedef NS_OPTIONS(NSUInteger, NSSearchPathDomainMask) {
-    NSUserDomainMask = 1u << 0,
-};
-
 CF_EXTERN_C_BEGIN
 CF_EXPORT NSArray<NSString *> *NSSearchPathForDirectoriesInDomains(
     NSSearchPathDirectory directory, NSSearchPathDomainMask domains, BOOL expandTilde);
 CF_EXTERN_C_END
 
 #import <Foundation/DocCInterfaces.h>
-#import <Foundation/DocCEnums.h>
 #import <Foundation/DocCExterns.h>
 #import <Foundation/DocCClasses.h>
 #import <Foundation/DocCProtocols.h>

@@ -176,3 +176,12 @@ selectors, signatures with unresolved dependencies, and declarations
 whose type, ownership, or availability differs from the native
 comparison. Each selected method and property accessor resolves in the
 macOS Objective-C runtime.
+
+The additional complete enum families use independently verified values
+from pinned PyObjC tests, GNUstep, and the .NET bindings. The source table
+names the evidence for each family. Published Objective-C DocC pages
+supply later case introductions, and the generated option types retain
+integer mask semantics in Objective-C++.
+
+- [Additional overlay enum values](../foundation_appkit_enum_values.py)
+- [Pinned PyObjC Foundation and AppKit tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-Cocoa/PyObjCTest)
