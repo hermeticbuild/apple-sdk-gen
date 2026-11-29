@@ -222,6 +222,10 @@
       "url": "https://github.com/apple-oss-distributions/OpenAL.git",
       "commit": "f6f9a3c01868d07937a46425fe0ce555e3341bb2"
     },
+    "OpenGL-Registry": {
+      "url": "https://github.com/KhronosGroup/OpenGL-Registry.git",
+      "commit": "6af574a14089ccfee87efe230ebcdd8742859813"
+    },
     "Security": {
       "url": "https://github.com/apple-oss-distributions/Security.git",
       "commit": "97c3a4296c1ea06b0fe1877a7e616aa84450b5b2"

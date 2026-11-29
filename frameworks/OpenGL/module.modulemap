@@ -1,6 +1,8 @@
 framework module OpenGL [system] {
   umbrella header "OpenGL.h"
   module GLTypes { header "gltypes.h" export * }
+  explicit module GL { header "gl.h" export GLTypes export * }
+  explicit module GL3 { header "gl3.h" export GLTypes export * }
   explicit module IOSurface { header "CGLIOSurface.h" export * }
   export *
   module * { export * }
