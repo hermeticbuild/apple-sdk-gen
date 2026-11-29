@@ -7,7 +7,7 @@ import shlex
 import subprocess
 import sys
 
-from .counts import framework_names, read_json
+from .counts import framework_names, read_json, route_metadata
 from .headers import LANGUAGES
 
 
@@ -25,6 +25,7 @@ def run_command(argv):
 
 def client_commands(args, names, routes, checks, sdk_args):
     commands = []
+    _, metadata = route_metadata(routes)
     for name in names:
         if "/" in name:
             continue  # The client checker requires a top-level framework.
@@ -34,12 +35,14 @@ def client_commands(args, names, routes, checks, sdk_args):
         receipt = read_json(path)
         if receipt["framework"] != name:
             raise ValueError(f"framework in {path} does not match {name}")
-        accepted = {(result["kind"], result["route"]) for result in receipt["results"]
-                    if result["outcomes"]["reference"] == "pass"}
         language = args.client_language or ("c" if name == "CoreAudioTypes" else "objective-c")
-        if ("header", f"{name}/{name}.h") in accepted:
+        same_profile = (receipt.get("language", metadata.get("language")) == language
+                        and receipt.get("target", metadata.get("target")) == args.target)
+        candidates = {(result["kind"], result["route"]) for result in receipt["results"]
+                      if not same_profile or result["outcomes"]["reference"] == "pass"}
+        if ("header", f"{name}/{name}.h") in candidates:
             route = ("--header", f"{name}/{name}.h")
-        elif language.startswith("objective-") and ("module", name) in accepted:
+        elif language.startswith("objective-") and ("module", name) in candidates:
             route = ("--module", name)
         else:
             continue

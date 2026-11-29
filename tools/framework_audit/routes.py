@@ -12,15 +12,12 @@ import subprocess
 import sys
 import tempfile
 
-from . import headers
+from . import CLANG_ENV_IGNORED, headers, route_probe
 from .__main__ import bundle_path, input_identity
 from .scope import valid_framework
 
 MODULE_MAP = "Modules/module.modulemap"
-MODULE_CACHE = "@MODULE_CACHE@"
 HEADER_SUFFIXES = {".h", ".hh", ".hpp", ".hxx"}
-CLANG_ENV_IGNORED = {"CCC_OVERRIDE_OPTIONS", "CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH",
-                     "OBJC_INCLUDE_PATH", "OBJCPLUS_INCLUDE_PATH"}
 MODULE_TOKENS = re.compile(
     r'(?P<framework>\bframework\s+)?\bmodule\s+(?P<module>[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*|\*)'
     r'\s*(?:\[[^\]]*\]\s*)*\{'
@@ -35,6 +32,7 @@ class Route:
     route: str
     search: bool = False
     header: str = ""
+    module_owner: str = ""
 
     @property
     def id(self):
@@ -50,6 +48,11 @@ class Route:
         if language in headers.OBJC:
             return f"@import {self.route};\n"
         return f"#pragma clang module import {self.route}\n"
+
+    def provider(self, framework):
+        if self.kind == "header":
+            return bundle_path(Path(), framework) / "Headers" / self.header
+        return bundle_path(Path(), self.module_owner) / MODULE_MAP
 
 
 @lru_cache(maxsize=None)
@@ -99,7 +102,7 @@ def discover(sdk, name):
         for owner, module in modules:
             if owner == name:
                 # A module in a top-level map uses the default SDK search path.
-                module_routes.setdefault(module, depth > 1)
+                module_routes.setdefault(module, (depth > 1, ancestor))
     directory = bundle / "Headers"
     public = []
     for path in directory.rglob("*"):
@@ -107,7 +110,8 @@ def discover(sdk, name):
         if header not in private and (path.suffix.lower() in HEADER_SUFFIXES or header in declared) and path.is_file():
             public.append(header)
     routes = [Route("header", f"{bundle.stem}/{header}", len(parts) > 1, header) for header in sorted(public)]
-    routes.extend(Route("module", module, search) for module, search in sorted(module_routes.items()))
+    routes.extend(Route("module", module, search, module_owner=owner)
+                  for module, (search, owner) in sorted(module_routes.items()))
     return routes
 
 
@@ -115,35 +119,23 @@ def commands(clang, sdk, name, target, language, routes):
     search_path = bundle_path(sdk, name).parent
     return {route.profile: [*headers.compiler(clang, sdk, target, language,
                                               overlay=search_path if route.search else None,
-                                              modules=MODULE_CACHE if route.kind == "module" else None),
-                            "-H" if route.kind == "header" else "-Werror=unknown-pragmas", "-fsyntax-only", "-"]
+                                              modules=route_probe.MODULE_CACHE if route.kind == "module" else None),
+                            *(["-H"] if route.kind == "header" else ["-Rmodule-import", "-Werror=unknown-pragmas"]),
+                            "-fsyntax-only", "-"]
             for route in {route.profile: route for route in routes}.values()}
-
-
-def observe(command, source, route, bundle, cache):
-    result = subprocess.run([arg.replace(MODULE_CACHE, str(cache)) for arg in command],
-                            input=source, capture_output=True, text=True, errors="replace",
-                            env={key: value for key, value in os.environ.items() if key not in CLANG_ENV_IGNORED})
-    if result.returncode:
-        crashed = result.returncode < 0 or "clang frontend command failed" in result.stderr
-        return "unmeasured" if crashed else "fail", headers.diagnostic(result.stderr)
-    if route.kind == "header":
-        path = bundle / "Headers" / route.header
-        direct = [Path(line[2:].rstrip()) for line in result.stderr.splitlines() if line.startswith(". ")]
-        if not path.is_file() or not any(value.resolve() == path.resolve() for value in direct):
-            return "fail", [f"{route.route} did not resolve to the selected bundle ({path})"]
-    return "pass", []
 
 
 def check(route, name, profiles, roots, cache, language):
     source = route.source(language)
+    provider = route.provider(name)
+    env = {key: value for key, value in os.environ.items() if key not in CLANG_ENV_IGNORED}
     outcomes, diagnostics = {}, {}
     for side, sdk in roots.items():
-        status, messages = observe(profiles[side][route.profile], source, route,
-                                   bundle_path(sdk, name), cache / side)
+        status, messages = route_probe.observe(profiles[side][route.profile], source, route.kind, route.route,
+                                               sdk / provider, cache / side, env)
         outcomes[side] = status
         if messages:
-            diagnostics[side] = messages
+            diagnostics[side] = headers.diagnostic(messages)
     status = "unmeasured"
     if outcomes["reference"] == "pass":
         if outcomes["composed"] == "pass":
@@ -151,15 +143,15 @@ def check(route, name, profiles, roots, cache, language):
         elif outcomes["composed"] == "fail":
             status = "confirmed_gap"
     return {"id": route.id, "kind": route.kind, "route": route.route,
-            "profile": route.profile, "status": status, "outcomes": outcomes}, diagnostics
+            "profile": route.profile, "provider": provider.as_posix(), "status": status, "outcomes": outcomes}, diagnostics
 
 
-REPLAY = '''#!/usr/bin/env python3
+REPLAY = '''
+
 import argparse
 import json
 import os
-from pathlib import Path
-import subprocess
+import sys
 import tempfile
 
 directory = Path(__file__).resolve().parent
@@ -172,11 +164,13 @@ item = next((item for item in report["results"] if item["id"] == args.route_id),
 if item is None:
     parser.error(f"unknown route {args.route_id!r}")
 command = report["commands"][args.side][item["profile"]]
+provider = Path(report["sdks"][args.side]["path"]) / item["provider"]
 with tempfile.TemporaryDirectory(prefix="framework-route-replay-") as cache:
-    argv = [arg.replace("@MODULE_CACHE@", cache) for arg in command]
     env = {key: value for key, value in os.environ.items() if key not in report["ignored_environment"]}
-    result = subprocess.run(argv, input=item["source"], text=True, env=env)
-raise SystemExit(result.returncode)
+    status, diagnostic = observe(command, item["source"], item["kind"], item["route"], provider, cache, env)
+if diagnostic:
+    print(diagnostic, file=sys.stderr)
+raise SystemExit({"pass": 0, "fail": 1, "unmeasured": 2}[status])
 '''
 
 
@@ -218,9 +212,11 @@ def main():
                        for side, sdk in roots.items()}
                 for name in names}
     args.output.mkdir(parents=True, exist_ok=False)
+    metadata = {"sdks": inputs, "target": args.target, "language": args.language}
     write_json(args.output / "scope.json", scope)
-    write_json(args.output / "inputs.json", {"sdks": inputs, "target": args.target, "language": args.language,
+    write_json(args.output / "inputs.json", {**metadata,
         "clang": subprocess.check_output([str(clang), "--version"], text=True).splitlines()[0]})
+    replay = "#!/usr/bin/env python3\n" + Path(route_probe.__file__).read_text() + REPLAY
     with tempfile.TemporaryDirectory(prefix="framework-routes-") as work, ThreadPoolExecutor(args.jobs) as pool:
         cache = Path(work)
         # Each side has a fresh module cache. Clang locks PCM creation across concurrent checks.
@@ -235,11 +231,11 @@ def main():
                     diagnostics[route.id] = messages
             directory = args.output / "frameworks" / name
             directory.mkdir(parents=True, exist_ok=True)
-            write_json(directory / "routes.json", {"framework": name, "language": args.language,
+            write_json(directory / "routes.json", {**metadata, "framework": name,
                        "results": results, "commands": profiles[name],
                        "ignored_environment": sorted(CLANG_ENV_IGNORED)})
             write_json(directory / "diagnostics.json", diagnostics)
-            (directory / "replay.py").write_text(REPLAY)
+            (directory / "replay.py").write_text(replay)
             print(f"{index}/{len(names)} {name} ({len(results)} routes)", file=sys.stderr, flush=True)
 
 

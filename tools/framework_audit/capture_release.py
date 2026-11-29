@@ -11,7 +11,7 @@ import tempfile
 
 from .__main__ import FRAMEWORKS, input_identity
 from .collect_framework_use import collect
-from .routes import CLANG_ENV_IGNORED
+from . import CLANG_ENV_IGNORED
 from .scope import JOB_NAME
 
 # Framework-only make invocations from release/test-composed-sdk.sh.

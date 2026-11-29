@@ -44,8 +44,8 @@ class CountReportTests(unittest.TestCase):
                                        "outcomes": {"reference": reference}}
                                       for id_, operation, status, reference in results]})
 
-    def invoke_counts(self, *names, checks=False, routes=False, route_root="routes"):
-        self.write("scope.json", {"jobs": [], "frameworks": [{"name": name} for name in names]})
+    def invoke_counts(self, *names, checks=False, routes=False, route_root="routes", jobs=None):
+        self.write("scope.json", {"jobs": jobs or {}, "frameworks": [{"name": name} for name in names]})
         command = [sys.executable, "-m", "tools.framework_audit.counts",
                    "--inventory", self.root / "inventory", "--scope", self.root / "scope.json",
                    "--output", self.root / "output"]
@@ -55,8 +55,8 @@ class CountReportTests(unittest.TestCase):
             command.extend(["--routes", self.root / route_root])
         return subprocess.run(command, text=True, capture_output=True)
 
-    def run_counts(self, *names, checks=False, routes=False):
-        result = self.invoke_counts(*names, checks=checks, routes=routes)
+    def run_counts(self, *names, **kwargs):
+        result = self.invoke_counts(*names, **kwargs)
         self.assertEqual(result.returncode, 0, result.stderr)
         encoded = (self.root / "output/counts.json").read_text(encoding="utf-8")
         self.assertNotIn(str(self.root), encoded)
@@ -138,7 +138,8 @@ class CountReportTests(unittest.TestCase):
             ("Blocked.h", "header", "unmeasured", "unmeasured", "unmeasured"),
             ("Example.Submodule", "module", "unmeasured", "pass", "unmeasured"),
         ]
-        self.write("routes/Example/routes.json", {"framework": "Example", "results": [
+        self.write("routes/Example/routes.json", {"framework": "Example", "target": "arm64-apple-macos15.0",
+            "sdks": {"reference": {"version": "26.5"}, "composed": {"version": "26.5"}}, "results": [
             {"id": route, "kind": kind, "status": status, "outcomes": {"reference": ref, "composed": comp}}
             for route, kind, status, ref, comp in candidates
         ]})
@@ -171,6 +172,24 @@ class CountReportTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("target architecture mismatch (x86_64-apple-macos15.0 versus inventory arm64", result.stderr)
 
+    def test_rejects_loose_route_receipts_without_sdk_identity(self):
+        self.write("routes/Example/routes.json", {"framework": "Example", "results": []})
+        result = self.invoke_counts("Example", routes=True)
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("route evidence needs a target and comparable reference and composed SDK identities", result.stderr)
+
+    def test_rejects_embedded_route_receipt_from_a_different_run(self):
+        self.write("routes/inputs.json", {"target": "arm64-apple-macos15.0", "sdks": {
+            "reference": {"version": "26.5"}, "composed": {"version": "26.5", "build": "build-A"}}})
+        self.write("routes/frameworks/Example/routes.json", {"framework": "Example", "results": [],
+            "target": "arm64-apple-macos15.0", "sdks": {
+                "reference": {"version": "26.5"}, "composed": {"version": "26.5", "build": "build-B"}}})
+        result = self.invoke_counts("Example", routes=True, route_root="routes/frameworks")
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("composed build does not match route run metadata", result.stderr)
+
     def test_rejects_a_duplicate_client_id_with_different_candidate_evidence(self):
         row = {"id": "layout", "operation": "layout", "status": "unmeasured",
                "outcomes": {"reference": "pass", "composed": "tool_failure"}}
@@ -194,6 +213,20 @@ class CountReportTests(unittest.TestCase):
         self.assertEqual(row["client_checks"]["operations"]["pass"], 2)
         self.assertIn("checks 1 (c, arm64-apple-macos15.0)", markdown)
         self.assertIn("checks 2 (c, arm64-apple-macos16.0)", markdown)
+        self.assertIn("| Example | complete-type | 2/2 (pooled profiles) |", markdown)
+
+    def test_reports_scope_gaps_and_unsupported_declarations(self):
+        self.write("checks/Example/checks.json", {"framework": "Example", "results": [],
+            "coverage": {"unsupported_declarations": {"method": 17, "property": 6}}})
+        (row,), markdown = self.run_counts("Example", checks=True,
+            jobs={"release": {"status": "partial"}, "consumer": {"status": "pending"}})
+
+        output = json.loads((self.root / "output/counts.json").read_text())
+        self.assertEqual(output["scope_jobs"], {"release": "partial", "consumer": "pending"})
+        self.assertEqual(row["client_checks"]["unsupported_declarations_by_receipt"],
+                         [{"profile": {}, "counts": {"method": 17, "property": 6}}])
+        self.assertIn("Partial jobs — `release` · Pending jobs — `consumer`", markdown)
+        self.assertIn("checks 1 · 23 unsupported", markdown)
 
 
 if __name__ == "__main__":
