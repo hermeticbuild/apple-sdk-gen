@@ -19,7 +19,7 @@ def project(header: Path, selection: Path) -> str:
     modes = {}
     for entry in selection.read_text().splitlines():
         name, space, mode = entry.partition(" ")
-        if not name.isidentifier() or (space and mode != "options") or name in modes:
+        if not name.isidentifier() or (space and mode not in ("cf-options", "integer", "options")) or name in modes:
             raise ValueError(f"{selection}: invalid enum selection {entry!r}")
         modes[name] = mode
 
@@ -40,8 +40,14 @@ def project(header: Path, selection: Path) -> str:
         if not lines:
             raise ValueError(f"{header}: {name} has no cases")
         body = "".join(lines)
-        if modes[name] == "options":
-            selected[name] = f'typedef NS_OPTIONS({match["base"]}, {name}) {{\n{body}}}{match["availability"]};'
+        if modes[name] in ("cf-options", "options"):
+            macro = "CF_OPTIONS" if modes[name] == "cf-options" else "NS_OPTIONS"
+            selected[name] = f'typedef {macro}({match["base"]}, {name}) {{\n{body}}}{match["availability"]};'
+        elif modes[name] == "integer":
+            selected[name] = (
+                f'typedef {match["base"]} {name}{match["availability"]};\n'
+                f'enum{match["availability"]} {{\n{body}}};'
+            )
         else:
             start, end = match.span("cases")
             offset = match.start()
