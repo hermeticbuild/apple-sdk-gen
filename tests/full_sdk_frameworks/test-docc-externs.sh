@@ -15,7 +15,7 @@ for names in ../../frameworks/*/docc-externs.txt; do
     printf 'int main(void) { return 0; }\n'
   } > "$work/client"
   case "$fw" in
-    CoreAudio|CoreFoundation|CoreMedia|CoreVideo) language=c ;;
+    AudioToolbox|CoreAudio|CoreFoundation|CoreMedia|CoreMIDI|CoreVideo) language=c ;;
     *) language=objective-c ;;
   esac
   "$clang" --no-default-config -target arm64-apple-macos15.0 -isysroot "$sdk" \
