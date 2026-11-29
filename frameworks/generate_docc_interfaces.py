@@ -1,7 +1,8 @@
 """Project reviewed Objective-C interface definitions from a DocC umbrella.
 
-Each manifest row lists a class, optional source-backed <Protocol> tokens,
-and the +selectors, -selectors, or .properties to omit from its definition.
+Each manifest row lists an interface, optional source-backed <Protocol>
+conformances, and +selectors, -selectors, or .properties to omit. A protocol
+row uses the @Protocol spelling and may mark all its members @optional.
 """
 
 from pathlib import Path
@@ -11,7 +12,7 @@ import sys
 
 INTERFACE = re.compile(
     r"^((?:(?:API_AVAILABLE|API_DEPRECATED|API_UNAVAILABLE)[^\n]+\n)?)"
-    r"(@interface ([A-Za-z_]\w*)\s*:[^\n]+)\n(.*?)^@end$", re.M | re.S,
+    r"(@(interface|protocol) ([A-Za-z_]\w*)(?:[^;\n]*))\n(.*?)^@end$", re.M | re.S,
 )
 PROTOCOL_TOKEN = re.compile(r"<([A-Za-z_]\w*)>")
 HEADING_PROTOCOLS = re.compile(r"\s+<([^<>]+)>$")
@@ -46,17 +47,21 @@ def project(source: str, selection: str) -> str:
     selections = {row[0]: row[1:] for row in rows}
     forwards = re.findall(r"^@(?:class|protocol) \w+;$", source, re.M)
     projected = []
-    for attributes, declaration, name, body in INTERFACE.findall(source):
-        if name not in selections:
+    for attributes, declaration, kind, name, body in INTERFACE.findall(source):
+        key = "@" + name if kind == "protocol" else name
+        if key not in selections:
             continue
         excluded = set()
         protocols = []
-        for token in selections.pop(name):
+        optional = False
+        for token in selections.pop(key):
             if match := PROTOCOL_TOKEN.fullmatch(token):
                 protocols.append(match[1])
+            elif token == "@optional" and kind == "protocol":
+                optional = True
             else:
                 excluded.add(token)
-        members = []
+        members = ["@optional"] if optional else []
         seen = set()
         for line in body.splitlines():
             member = member_key(line)
