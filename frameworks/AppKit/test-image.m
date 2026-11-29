@@ -1,7 +1,11 @@
 #import <AppKit/NSImage.h>
 
 _Static_assert(NSImageCacheDefault == 0 && NSImageCacheNever == 3, "AppKit cache values");
+#if TARGET_ABI_USES_IOS_VALUES
+_Static_assert(NSImageResizingModeTile == 0 && NSImageResizingModeStretch == 1, "resizing values");
+#else
 _Static_assert(NSImageResizingModeStretch == 0 && NSImageResizingModeTile == 1, "resizing values");
+#endif
 _Static_assert(NSTIFFCompressionNone == 1 && NSTIFFCompressionLZW == 5, "TIFF values");
 _Static_assert(sizeof(NSEdgeInsets) == 4 * sizeof(CGFloat), "edge insets ABI");
 
