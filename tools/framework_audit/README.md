@@ -60,6 +60,30 @@ bundle in isolation. The Objective-C module check uses the standard
 SDK search path with `@import CoreServices.FSEvents`. An explicit nested
 link probe passes that bundle's stub directly to the linker.
 
+## Check individual import routes
+
+Run an independent compiler invocation per public header and named
+module in the reference SDK. The checker follows named submodules in
+public module maps and leaves explicitly private headers out of the
+header checks. It considers a route confirmed missing or broken when
+the reference compile passes and the composed compile fails.
+
+```sh
+python3 -m tools.framework_audit.routes \
+  --scope scope.json --reference-sdk "$(xcrun --show-sdk-path)" \
+  --composed-sdk "$PWD/build/sdk/MacOSX.sdk" --llvm "$PWD/build/inputs/llvm" \
+  --target arm64-apple-macos15.0 --language objective-c --jobs 6 \
+  --output "$PWD/build/framework-routes"
+```
+
+Each framework has a `routes.json`, `diagnostics.json`, and a replay
+script. For example, replay the reference `Network.FoundationExtension`
+import with `python3 build/framework-routes/frameworks/Network/replay.py
+reference module:Network.FoundationExtension`. The checker and replay
+use fresh module caches. Nested header checks supply the framework's
+parent search directory explicitly. Nested module routes keep the
+search behavior of the module map that defines them.
+
 ## Reading the results
 
 - Declaration inventory follows the framework umbrella and attempts its
