@@ -887,11 +887,12 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
         symbols = [await parse_symbol(docc, path, "CoreText") for path in pages]
         with tempfile.TemporaryDirectory() as directory:
             sdk = assemble_sdk(Path(directory), "macos", "26.5", {"CoreText": symbols})
-            header = sdk / "System/Library/Frameworks/CoreText.framework/Headers/CoreText.h"
+            frameworks = sdk / "System/Library/Frameworks"
             result = subprocess.run(
                 [CLANG, "-target", "arm64-apple-macos15", "-ffreestanding", "-std=c11",
-                 "-fsyntax-only", "-Werror", "-include", str(header), "-x", "c", "-"],
+                 "-fsyntax-only", "-Werror", "-F", str(frameworks), "-x", "c", "-"],
                 input=(
+                    '#include <CoreText/SFNTLayoutTypes.h>\n'
                     'KerxFormatSpecificHeader pairCount = {{.nPairs = 1}};\n'
                     '_Static_assert(sizeof(KerxControlPointHeader) == 6, "member size");\n'
                     '_Static_assert(sizeof(KerxFormatSpecificHeader) == 6, "union size");\n'

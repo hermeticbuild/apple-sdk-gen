@@ -226,10 +226,11 @@ def _assemble_framework(
     # (e.g. #import <UIKit/UIView.h> → re-exports umbrella)
     # Linux-generated SDKs must also extract on case-insensitive filesystems.
     seen_names = {normalize("NFC", framework_name).casefold()}
-    for sym in symbols:
-        name = sym.objc_name or sym.title
-        if sym.parent_identifier:
-            continue
+    forwarding_names = [sym.objc_name or sym.title for sym in symbols if not sym.parent_identifier]
+    if framework_name == "CoreText":
+        # https://developer.apple.com/library/archive/documentation/StringsTextFonts/Conceptual/TextAndWebiPhoneOS/CustomTextProcessing/CustomTextProcessing.html
+        forwarding_names.append("SFNTLayoutTypes")
+    for name in forwarding_names:
         # Skip names that aren't valid header filenames
         if not name or not name.isidentifier() or len(name) > 200:
             continue
