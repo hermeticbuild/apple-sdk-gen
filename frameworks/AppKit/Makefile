@@ -32,11 +32,12 @@ APPKIT_DOCC_STRING_TYPES = \
 AppKit: require-stage Foundation QuartzCore
 AppKit: $(filter ApplicationServices CoreGraphics,$(FRAMEWORKS))
 	@test -f "$(OBJC4_INSTALL)/usr/include/objc/NSObject.h" || { echo "Set OBJC4_INSTALL to the pinned objc4 installation." >&2; exit 1; }
-	$(call stage-framework-headers,AppKit,NSColor NSResponder NSApplication NSEvent NSGraphicsContext NSScreen NSView NSCell NSControl NSSlider NSTextField NSAlert NSImage NSImageRep NSBitmapImageRep NSWindow DocCEnums DocCExterns)
+	$(call stage-framework-headers,AppKit,NSColor NSResponder NSApplication NSEvent NSGraphicsContext NSScreen NSView NSCell NSControl NSSlider NSTextField NSAlert NSImage NSImageRep NSBitmapImageRep NSWindow DocCEnums DocCExterns DocCInterfaces)
 	PYTHONPATH="$(abspath ..)" "$(PYTHON)" generate_docc_enums.py \
 		"$(APPKIT_DOCC_HEADER)" AppKit/docc-enums.txt "$(APPKIT_STAGE)/Headers/DocCEnums.h"
 	$(call install-docc-externs,AppKit,$(APPKIT_DOCC_STRING_TYPES))
 	patch -f -s -F 0 -V none "$(APPKIT_STAGE)/Headers/DocCExterns.h" AppKit/docc-externs.patch
+	$(call install-docc-classes,AppKit,DocCInterfaces)
 	@set -eu; \
 		declarations=$$(sed -n '/^@interface NSImage[[:space:]]*:/,/^@end$$/p' "$(APPKIT_DOCC_HEADER)"); \
 		test -n "$$declarations" || { echo "Missing NSImage declaration in $(APPKIT_DOCC_HEADER)." >&2; exit 1; }; \
@@ -48,6 +49,7 @@ AppKit: $(filter ApplicationServices CoreGraphics,$(FRAMEWORKS))
 		$(if $(filter ApplicationServices,$(FRAMEWORKS)),-reexport_library "$(APPLICATION_SERVICES_STAGE)/ApplicationServices.tbd") \
 		-extra-public-header "$(APPKIT_STAGE)/Headers/AppKit.h" \
 		-extra-public-header "$(APPKIT_STAGE)/Headers/DocCExterns.h" \
+		-extra-public-header "$(APPKIT_STAGE)/Headers/DocCInterfaces.h" \
 		-extra-public-header "$(APPKIT_STAGE)/Headers/NSImage.h",$(APPKIT_STAGE)/AppKit.tbd,objective-c)
 	mkdir -p "$(APPKIT_STAGE)/Versions/C"
 	ln -s ../../AppKit.tbd "$(APPKIT_STAGE)/Versions/C/AppKit.tbd"
