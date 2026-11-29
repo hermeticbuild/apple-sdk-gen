@@ -9,6 +9,7 @@ from ..config import FRAMEWORK_NAME_MAPPINGS
 from ..models.availability import availability_macro, deprecated_macro
 from ..models.symbol import Declaration, Symbol
 from ..models.types import SymbolKind, TokenKind
+from ..supplements.coreimage_enum_values import CORE_IMAGE_ENUM_VALUES
 from ..supplements.enum_values import CORE_GRAPHICS_CONSTANT_INITIALIZERS, get_case_value, is_options_enum
 from ..supplements.inline_functions import INLINE_FUNCTIONS
 from ..supplements.metal import METAL_CONSTANT_INITIALIZERS, METAL_RECORDS
@@ -18,7 +19,11 @@ from ..supplements.modelio_enum_values import MODEL_IO_ENUM_VALUES
 logger = logging.getLogger(__name__)
 
 # These sources supply values independently of DocC's case ordering.
-_VERIFIED_ENUM_VALUES = {"Metal": METAL_ENUM_VALUES, "ModelIO": MODEL_IO_ENUM_VALUES}
+_VERIFIED_ENUM_VALUES = {
+    "CoreImage": CORE_IMAGE_ENUM_VALUES,
+    "Metal": METAL_ENUM_VALUES,
+    "ModelIO": MODEL_IO_ENUM_VALUES,
+}
 
 _OS_OBJECT_POINTER = re.compile(r"NSObject\s*<OS_((?:nw|dispatch|sec)_\w+)>\s*\*")
 _OBJC_SUPERCLASS = re.compile(r"@interface\s+\w+(?:\s*<[^>]+>)?\s*:\s*(\w+)")
@@ -457,6 +462,8 @@ def generate_umbrella_header(
     for sym in _ordered_c_types(groups, symbols, all_symbols):
         if sym.kind == SymbolKind.ENUM:
             decl = _render_enum_definition(sym, symbols, all_symbols)
+            if decl and sym.framework == "CoreImage":
+                decl = f"#ifdef __OBJC__\n{decl}\n#endif"
         elif sym.kind in (SymbolKind.STRUCT, SymbolKind.UNION):
             decl = render_struct_definition(sym, symbols, all_symbols)
         else:
