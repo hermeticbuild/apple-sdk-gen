@@ -24,3 +24,13 @@ extern MIDIDeviceRef MIDIGetDevice(ItemCount index);
 #include <CoreFoundation/CoreFoundation.h>
 #include <CoreMIDI/DocCExterns.h>
 #endif
+
+#if __has_include(<CoreMIDI/DocCRecords.h>) && __has_include(<CoreFoundation/CoreFoundation.h>)
+struct MIDISysexSendRequest;
+struct MIDISysexSendRequestUMP;
+typedef void (*MIDICompletionProc)(struct MIDISysexSendRequest *);
+typedef void (*MIDICompletionProcUMP)(struct MIDISysexSendRequestUMP *);
+
+#include <CoreMIDI/DocCRecords.h>
+#include <CoreMIDI/DocCRecordFunctions.h>
+#endif
