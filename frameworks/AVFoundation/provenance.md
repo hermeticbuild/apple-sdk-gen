@@ -17,9 +17,22 @@ versioned public install name. The installed image resolves those entries
 through its AVFCore and AVFCapture reexports. The test creates a capture
 session and writer input on arm64 without accessing a camera.
 
-The [extern selection](docc-externs.txt) projects 200 declarations from
+The [extern selection](docc-externs.txt) projects 751 declarations from
 AVFoundation's generated umbrella in the [pinned Apple DocC snapshot](../../locks/macosx26.5.json).
-The umbrella exposes them inside its Objective-C section with C linkage.
-InstallAPI reads the generated declaration header as a public input to the
-existing versioned stub. Address-taking clients import all 200 names from
-that stub and load against the installed macOS image.
+The selection includes 282 metadata identifiers and 269 metadata keys. Their
+public Objective-C pages supply the two `NSString *` typedefs. The recipe
+projects those typedefs and the extern declarations with their availability
+annotations from the same generated umbrella.
+
+- [AVMetadataIdentifier](https://developer.apple.com/documentation/avfoundation/avmetadataidentifier?language=objc)
+- [AVMetadataKey](https://developer.apple.com/documentation/avfoundation/avmetadatakey?language=objc)
+
+The umbrella exposes these declarations in its Objective-C section with C
+linkage. InstallAPI adds the 551 metadata constants to the versioned stub,
+which retains its 212 existing C exports and 16 Objective-C class entries.
+
+Arm64 Objective-C and Objective-C++ header and module clients linked all 751
+names and resolved their addresses on macOS 26.5.2. At deployment target
+macOS 11.0, 4 of the new metadata constants import weakly and 547 import
+strongly. At targets macOS 15.0 and 26.5, all 551 import strongly. The Apple
+macOS 26.5 SDK produces the same import strengths for the new constants.

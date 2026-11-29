@@ -2,7 +2,7 @@ AV_FOUNDATION_STAGE = $(STAGE)/AVFoundation.framework
 
 AVFoundation: require-stage CoreMedia CoreGraphics Foundation
 	$(call stage-framework-headers,AVFoundation,AVAsset AVAssetTrack AVAssetReader AVAssetReaderOutput AVAssetWriter AVAssetWriterInput AVCaptureDevice AVCaptureInput AVCaptureOutput AVCaptureSession AVCaptureVideoDataOutput AVMediaFormat AVVideoSettings DocCExterns)
-	$(call install-docc-externs,AVFoundation)
+	$(call install-docc-externs,AVFoundation,AVMetadataIdentifier AVMetadataKey)
 	$(call installapi,$(objc-installapi) \
 		-install_name /System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation \
 		-extra-public-header "$(AV_FOUNDATION_STAGE)/Headers/AVFoundation.h" \
