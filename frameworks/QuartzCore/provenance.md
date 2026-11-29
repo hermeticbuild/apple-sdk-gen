@@ -12,6 +12,13 @@ QuartzCore image's `Versions/A/QuartzCore` install name.
 
 The runtime probe creates a layer and calls both content accessors.
 
-The Objective-C umbrella includes the string constants selected in
-`docc-externs.txt` from the pinned macOS DocC snapshot. InstallAPI
-emits those exports into the same stub. [QuartzCore](https://developer.apple.com/documentation/quartzcore?language=objc)
+The Objective-C umbrella includes 111 string constants selected in
+[docc-externs.txt](docc-externs.txt) from the pinned macOS DocC snapshot.
+The recipe projects 23 documented `NSString *` typedefs before their constants
+and preserves declaration availability. InstallAPI emits those exports into
+the same stub. The recipe can also stage `CALayer` on its own when filtered
+generation omits the QuartzCore bundle.
+
+- [QuartzCore DocC catalog](https://developer.apple.com/documentation/quartzcore?language=objc)
+- [CALayerContentsGravity](https://developer.apple.com/documentation/quartzcore/calayercontentsgravity?language=objc)
+- [CADynamicRange](https://developer.apple.com/documentation/quartzcore/cadynamicrange?language=objc)
