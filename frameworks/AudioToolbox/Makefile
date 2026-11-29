@@ -14,7 +14,8 @@ AUDIO_TOOLBOX_C_TYPES = AudioCodec AudioCodecPropertyID AudioConverterPropertyID
 	NoteInstanceID SystemSoundID
 
 AudioToolbox: require-stage
-	$(call stage-framework-headers,AudioToolbox,$(if $(call generated-bundle,AudioToolbox),DocCExterns))
+	$(call stage-framework-headers,AudioToolbox,$(if $(call generated-bundle,AudioToolbox),DocCEnums DocCExterns))
+	$(if $(call generated-bundle,AudioToolbox),$(call install-audio-docc-enums,AudioToolbox))
 	$(call write-tbd,AudioToolbox,AudioToolbox/exports.list)
 	$(if $(call generated-bundle,AudioToolbox),$(call install-docc-externs,AudioToolbox,--c-typedefs $(AUDIO_TOOLBOX_C_TYPES) \
 		--void-block-prototypes AudioServicesPlayAlertSoundWithCompletion AudioServicesPlaySystemSoundWithCompletion))

@@ -24,3 +24,13 @@ parameter lists `(void)` for C11. Its declarations omit Xcode's nullability
 annotations. The existing merged stub supplies all these exports.
 [Music sequence creation](https://developer.apple.com/documentation/audiotoolbox/newmusicsequence(_:))
 · [Sound completion callback](https://developer.apple.com/documentation/audiotoolbox/audioservicesplaysystemsoundwithcompletion(_:_:))
+
+The enum selection exposes 350 numeric values across 53 complete families
+from the pinned Apple DocC snapshot. The numeric witnesses are the
+independently authored PyObjC API tests and the .NET Apple bindings.
+The projection preserves combinable option types in C++ and guards
+`AUParameterAutomationEventType` for Objective-C consumers. AudioUnit
+exposes the shared C declarations through its AudioToolbox include.
+
+- [Pinned PyObjC AudioToolbox tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-AudioToolbox/PyObjCTest)
+- [Pinned .NET AudioUnit enum values](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/AudioUnit/AUEnums.cs)

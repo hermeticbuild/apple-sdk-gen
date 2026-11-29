@@ -1,0 +1,19 @@
+AUParameterAutomationEventType objc
+AUScheduledAudioSliceFlags options
+AUSpatialMixerRenderingFlags options
+AUVoiceIOOtherAudioDuckingLevel
+AudioBalanceFadeType
+AudioComponentFlags options
+AudioComponentInstantiationOptions options
+AudioComponentValidationResult
+AudioFileFlags options
+AudioFileStreamPropertyFlags options
+AudioPanningMode
+AudioQueueProcessingTapFlags options
+AudioSettingsFlags options
+AudioUnitEventType
+AudioUnitParameterOptions options
+AudioUnitParameterUnit
+AudioUnitRemoteControlEvent
+MusicSequenceFileFlags options
+MusicSequenceType
