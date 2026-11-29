@@ -16,7 +16,7 @@ probe creates a BGRA buffer, checks its dimensions, row size and CPU
 address, then unlocks and releases it. It also reads the BGRA format
 description through its public header and checks for the bits-per-block key.
 
-The [extern selection](docc-externs.txt) projects 20 functions and 158
+The [extern selection](docc-externs.txt) projects 22 functions and 158
 `CFStringRef` constants from CoreVideo's generated umbrella in the
 [pinned Apple DocC snapshot](../../locks/macosx26.5.json). The declarations
 use the existing CoreVideo and CoreFoundation types. The generated header
