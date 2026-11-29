@@ -1,5 +1,6 @@
 APPKIT_STAGE = $(STAGE)/AppKit.framework
 APPKIT_DOCC_HEADER = $(GENERATED_FRAMEWORKS)/AppKit.framework/Headers/AppKit.h
+APPKIT_DOCC_HEADER_ROUTES := $(shell cat AppKit/docc-header-routes.txt)
 APPKIT_DOCC_STRING_TYPES = \
 	NSAboutPanelOptionKey NSAccessibilityActionName NSAccessibilityAnnotationAttributeKey \
 	NSAccessibilityAttributeName NSAccessibilityFontAttributeKey NSAccessibilityNotificationName \
@@ -32,7 +33,7 @@ APPKIT_DOCC_STRING_TYPES = \
 AppKit: require-stage Foundation QuartzCore
 AppKit: $(filter ApplicationServices CoreGraphics,$(FRAMEWORKS))
 	@test -f "$(OBJC4_INSTALL)/usr/include/objc/NSObject.h" || { echo "Set OBJC4_INSTALL to the pinned objc4 installation." >&2; exit 1; }
-	$(call stage-framework-headers,AppKit,NSColor NSResponder NSApplication NSEvent NSGraphicsContext NSScreen NSView NSCell NSControl NSSlider NSTextField NSAlert NSImage NSImageRep NSBitmapImageRep NSWindow DocCImage DocCEnums DocCExterns DocCInterfaces DocCProtocols DocCMembers)
+	$(call stage-framework-headers,AppKit,NSColor NSResponder NSApplication NSEvent NSGraphicsContext NSScreen NSView NSCell NSControl NSSlider NSTextField NSAlert NSImage NSImageRep NSBitmapImageRep NSWindow DocCImage DocCEnums DocCExterns DocCInterfaces DocCProtocols DocCMembers $(APPKIT_DOCC_HEADER_ROUTES))
 	PYTHONPATH="$(abspath ..)" "$(PYTHON)" generate_docc_enums.py \
 		"$(APPKIT_DOCC_HEADER)" AppKit/docc-enums.txt "$(APPKIT_STAGE)/Headers/DocCEnums.h"
 	$(call install-docc-externs,AppKit,$(APPKIT_DOCC_STRING_TYPES))

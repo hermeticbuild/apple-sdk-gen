@@ -1,3 +1,4 @@
+#import <AppKit/NSShadow.h>
 #import <AppKit/NSImage.h>
 
 _Static_assert(NSImageCacheDefault == 0 && NSImageCacheNever == 3, "AppKit cache values");

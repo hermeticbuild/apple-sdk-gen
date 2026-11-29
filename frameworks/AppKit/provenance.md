@@ -191,3 +191,10 @@ introductions.
 
 - [Additional overlay enum values](../foundation_appkit_enum_values.py)
 - [Pinned PyObjC Foundation and AppKit tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-Cocoa/PyObjCTest)
+
+The [public header routes](docc-header-routes.txt) use paths present in the
+pinned GNUstep AppKit headers. Each selected route exposes an existing
+AppKit class member or complete protocol. Typed direct-include probes
+compare the generated and native routes.
+
+- [Pinned GNUstep AppKit header paths](https://github.com/gnustep/libs-gui/tree/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit)
