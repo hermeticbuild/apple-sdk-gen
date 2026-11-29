@@ -888,6 +888,10 @@ def render_struct_definition(
     lines = [f"typedef struct {struct_name} {{"]
     lines.extend(f"    {fields[name]}" for name in orders[0])
     lines.append(f"}} {struct_name}{suffix};")
+    if sym.framework == "CoreMedia" and sym.usr == "c:@SA@CMBlockBufferCustomBlockSource":
+        # DocC omits packing. The macios binding specifies four-byte packing.
+        # https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/CoreMedia/CMCustomBlockAllocator.cs#L42-L49
+        lines = ["#pragma pack(push, 4)", *lines, "#pragma pack(pop)"]
     return "\n".join(lines)
 
 
