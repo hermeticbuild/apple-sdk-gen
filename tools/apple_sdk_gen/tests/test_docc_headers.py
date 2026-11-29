@@ -860,6 +860,29 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("typedef struct Mobile *Handle;", macos)
         self.assertNotIn("typedef struct Generic *Handle;", macos)
 
+    async def test_reviewed_c_extern_uses_native_availability_and_a_void_prototype(self):
+        root = "/documentation/CoreGraphics"
+        path = f"{root.lower()}/cgcursorisvisible()"
+        fixture = page("CGCursorIsVisible", "func", declaration("extern boolean_t CGCursorIsVisible();", "macOS"))
+        fixture["metadata"].update(externalID="c:@F@CGCursorIsVisible", platforms=[{"name": "iOS"}])
+        fixture["variantOverrides"] = [{
+            "traits": [{"interfaceLanguage": "occ"}],
+            "patch": [{"op": "replace", "path": "/metadata/platforms", "value": [{"name": "macOS"}]}],
+        }]
+        docc = DocC({root: page("CoreGraphics", "module"), path: fixture})
+        framework = FrameworkInfo("CoreGraphics", f"doc://test{root}", ["swift", "occ"], "")
+
+        paths = await crawl_framework_symbols(docc, framework)
+        self.assertIn(path, paths)
+        symbol = await parse_symbol(docc, path, "CoreGraphics")
+        self.assertTrue(is_available(symbol, PlatformName.MACOS, "26.0"))
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.0", {"CoreGraphics": [symbol]})
+            bundle = sdk / "System/Library/Frameworks/CoreGraphics.framework"
+            self.assertIn("extern boolean_t CGCursorIsVisible(void);",
+                          (bundle / "Headers/CoreGraphics.h").read_text())
+            self.assertIn("_CGCursorIsVisible", (bundle / "CoreGraphics.tbd").read_text())
+
     async def test_preserves_the_primary_symbol_identity_outside_native_enum_selection(self):
         path = "/documentation/foundation/fixture"
         fixture = page("Fixture", "func", declaration("extern void Fixture(void);"))

@@ -14,6 +14,7 @@ from ..models.symbol import (
     Symbol,
 )
 from ..models.types import SymbolKind
+from ..supplements.native_externs import NATIVE_EXTERN_PATHS
 from ..supplements.test_backed_enum_values import AVFAUDIO_SESSION_ENUMS, TEST_BACKED_ENUM_VALUES
 
 logger = logging.getLogger(__name__)
@@ -132,7 +133,10 @@ async def parse_symbol(
                 "kCTFontTableOptionExcludeSynthetic", "kCTParagraphStyleSpecifierLineSpacing",
             ))
         )
-        if route_type or (objc_usr.startswith("c:@E@") and native_enum):
+        native_extern = NATIVE_EXTERN_PATHS.get(framework_name, {}).get(doc_path.casefold())
+        if native_extern and native_extern != objc_usr:
+            raise ValueError(f"{doc_path}: expected {native_extern}, found {objc_usr!r}")
+        if native_extern or route_type or (objc_usr.startswith("c:@E@") and native_enum):
             declaration_metadata = objc_metadata
             usr = objc_usr or usr
     availability = []
