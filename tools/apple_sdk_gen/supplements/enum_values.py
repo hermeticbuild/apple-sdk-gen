@@ -10,10 +10,12 @@ for regular enums and power-of-two (1, 2, 4, 8, ...) for NS_OPTIONS bitmasks.
 
 from __future__ import annotations
 
+from .cfnetwork import CFNETWORK_ENUM_VALUES
 from .foundation_appkit_enum_values import FOUNDATION_APPKIT_ENUM_VALUES
 
 # case_name -> numeric value (as a string for direct emission)
 KNOWN_ENUM_VALUES: dict[str, str] = {
+    **CFNETWORK_ENUM_VALUES,
     # Core Data native values from the MIT-licensed .NET Apple bindings.
     # https://github.com/dotnet/macios/blob/36c7da52d3f0a7d66adca044040db5eb6231f5bd/src/CoreData/Enums.cs
     # https://github.com/dotnet/macios/blob/36c7da52d3f0a7d66adca044040db5eb6231f5bd/src/coredata.cs
