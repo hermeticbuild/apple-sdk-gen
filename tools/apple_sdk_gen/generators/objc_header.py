@@ -167,7 +167,7 @@ typedef bool BOOL;
 typedef struct objc_class *Class;
 typedef struct objc_object *id;
 typedef struct objc_selector *SEL;
-typedef id (*IMP)(id, SEL, ...);
+typedef void (*IMP)(void);
 #  ifndef nil
 #    define nil ((id)0)
 #  endif
