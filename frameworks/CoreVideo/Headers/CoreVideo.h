@@ -51,3 +51,5 @@ CF_EXPORT void *CVPixelBufferGetBaseAddressOfPlane(CVPixelBufferRef buffer, size
 CF_EXPORT OSType CVPixelBufferGetPixelFormatType(CVPixelBufferRef buffer);
 CF_EXPORT Boolean CVPixelBufferIsPlanar(CVPixelBufferRef buffer);
 CF_EXTERN_C_END
+
+#include <CoreVideo/DocCExterns.h>
