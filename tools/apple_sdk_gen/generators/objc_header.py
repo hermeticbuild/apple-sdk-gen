@@ -11,6 +11,7 @@ from ..models.symbol import Declaration, Symbol
 from ..models.types import SymbolKind, TokenKind
 from ..supplements.enum_values import CORE_GRAPHICS_CONSTANT_INITIALIZERS, get_case_value, is_options_enum
 from ..supplements.inline_functions import INLINE_FUNCTIONS
+from ..supplements.metal import METAL_CONSTANT_INITIALIZERS, METAL_RECORDS
 
 logger = logging.getLogger(__name__)
 
@@ -381,7 +382,8 @@ def generate_umbrella_header(
     # Collect dependencies for cross-framework references.
     imports, external_classes = _collect_dependencies(symbols, framework_name)
     for header in sorted(imports):
-        if header == "objc/NSObject.h" or header in _FOUNDATION_COLLECTION_HEADERS.values():
+        if (header == "objc/NSObject.h" or header in _FOUNDATION_COLLECTION_HEADERS.values()
+                or (framework_name == "CoreImage" and header in {"Metal/Metal.h", "OpenGL/CGLTypes.h"})):
             lines.extend(("#ifdef __OBJC__", f"#import <{header}>", "#endif"))
         elif header == "xpc/_xpc_object.h":
             # An SDK with libxpc development headers can supply the same type.
@@ -450,7 +452,7 @@ def generate_umbrella_header(
     for sym in _ordered_c_types(groups, symbols, all_symbols):
         if sym.kind == SymbolKind.ENUM:
             decl = _render_enum_definition(sym, symbols, all_symbols)
-        elif sym.kind == SymbolKind.STRUCT:
+        elif sym.kind in (SymbolKind.STRUCT, SymbolKind.UNION):
             decl = render_struct_definition(sym, symbols, all_symbols)
         else:
             decl = _render_symbol_declaration(sym, objc_string_types)
@@ -534,7 +536,7 @@ def _ordered_c_types(
     symbols: list[Symbol],
     all_symbols: dict[str, Symbol] | None,
 ) -> list[Symbol]:
-    types = groups["typedef"] + groups["enum"] + groups["struct"]
+    types = groups["typedef"] + groups["enum"] + groups["struct"] + groups["union"]
     by_name = {sym.objc_name: sym for sym in types}
     seen: set[int] = set()
     ordered: list[Symbol] = []
@@ -544,7 +546,7 @@ def _ordered_c_types(
             return
         seen.add(id(sym))
         declarations = [sym.objc_declaration]
-        if sym.kind == SymbolKind.STRUCT:
+        if sym.kind in (SymbolKind.STRUCT, SymbolKind.UNION):
             declarations.extend(
                 child.objc_declaration for child in _find_children(sym, symbols, all_symbols)
                 if child.kind in (SymbolKind.PROPERTY, SymbolKind.VAR)
@@ -580,6 +582,11 @@ def _collect_dependencies(
             # DocC indexes NSObject under ObjectiveC, but objc4 installs it here.
             if token.precise_identifier in {"c:objc(cs)NSObject", "c:objc(pl)NSObject"}:
                 imports.add("objc/NSObject.h")
+                continue
+            if framework_name == "CoreImage" and token.precise_identifier in {
+                "c:@T@CGLContextObj", "c:@T@CGLPixelFormatObj",
+            }:
+                imports.add("OpenGL/CGLTypes.h")
                 continue
             identifier = token.identifier or ""
             _, _, path = identifier.partition("/documentation/")
@@ -661,6 +668,9 @@ def _group_symbols(symbols: list[Symbol]) -> dict[str, list[Symbol]]:
             groups["var"].append(sym)
         elif sym.kind == SymbolKind.STRUCT:
             groups["struct"].append(sym)
+        elif (sym.kind == SymbolKind.UNION and sym.framework == "CoreText"
+              and sym.objc_name in _CORETEXT_SFNT_UNION_FIELDS):
+            groups["union"].append(sym)
     return groups
 
 
@@ -700,7 +710,8 @@ def _render_symbol_declaration(sym: Symbol, objc_string_types: set[str]) -> str 
 
     initializer = ""
     if sym.kind == SymbolKind.VAR and decl_text.startswith("static const ") and "=" not in decl_text:
-        value = CORE_GRAPHICS_CONSTANT_INITIALIZERS.get(sym.objc_name)
+        values = METAL_CONSTANT_INITIALIZERS if sym.framework == "Metal" else CORE_GRAPHICS_CONSTANT_INITIALIZERS
+        value = values.get(sym.objc_name)
         if value is not None:
             initializer = f" = {value}"
     declaration = f"{decl_text.removesuffix(';')}{suffix}{initializer};" if not decl_text.endswith("}") else f"{decl_text}{suffix}"
@@ -737,6 +748,11 @@ def _render_interface_block(
         child_avail = availability_macro(child)
         child_suffix = f" {child_avail}" if child_avail else ""
         declaration = child_decl.removesuffix(";")
+        # Some DocC properties place the name after an abstract block type.
+        declaration = re.sub(
+            r"^(@property\b.*?)\(\s*\^\s*\)\s*(\(.*\))\s+([A-Za-z_]\w*)$",
+            r"\1(^\3)\2", declaration,
+        )
         if declaration == "@property (getter=isTemplate) BOOL template":
             # Keep the public accessors in Objective-C++, where template is reserved.
             lines.extend((
@@ -867,12 +883,40 @@ def _render_enum_definition(
     return "\n".join(lines)
 
 
+_CORETEXT_SFNT_UNION_FIELDS = {
+    # Use the manual's numeric format order. The first member controls positional initialization.
+    "BslnFormatUnion": ("fmt0Part", "fmt1Part", "fmt2Part", "fmt3Part"),
+    "KernFormatSpecificHeader": ("orderedList", "stateTable", "simpleArray", "indexArray"),
+    "KerxFormatSpecificHeader": ("orderedList", "stateTable", "simpleArray", "controlPoint", "indexArray"),
+    "SFNTLookupFormatSpecificHeader": ("theArray", "segment", "single", "trimmedArray", "vector"),
+    "MortSpecificSubtable": ("rearrangement", "contextual", "ligature", "swash", "insertion"),
+    "MorxSpecificSubtable": ("rearrangement", "contextual", "ligature", "swash", "insertion"),
+}
+
+_CORETEXT_SFNT_RECORD_FAMILIES = (
+    "ALMX", "AnchorPoint", "Ankr", "Bsln", "FontVariation", "Just", "Kern", "Kerx", "Lcar",
+    "Ltag", "Mort", "Morx", "Opbd", "Prop", "ROTA", "SFNT", "ST", "Trak", "sfnt",
+)
+
+
+def _with_record_packing(sym: Symbol, declaration: str) -> str:
+    if sym.framework == "CoreText" and sym.objc_name.startswith(_CORETEXT_SFNT_RECORD_FAMILIES):
+        # These file-format records permit words at two-byte boundaries.
+        # https://developer.apple.com/fonts/TrueType-Reference-Manual/RM06/Chap6Tables.html
+        return f"#pragma pack(push, 2)\n{declaration}\n#pragma pack(pop)"
+    if sym.framework == "CoreMedia" and sym.usr == "c:@SA@CMBlockBufferCustomBlockSource":
+        # DocC omits packing. The macios binding specifies four-byte packing.
+        # https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/CoreMedia/CMCustomBlockAllocator.cs#L42-L49
+        return f"#pragma pack(push, 4)\n{declaration}\n#pragma pack(pop)"
+    return declaration
+
+
 def render_struct_definition(
     sym: Symbol,
     all_framework_symbols: list[Symbol],
     all_symbols: dict[str, Symbol] | None = None,
 ) -> str | None:
-    """Render a struct with field definitions from child symbols."""
+    """Render a C record with field definitions from child symbols."""
     if not sym.is_objc:
         return None
 
@@ -890,7 +934,10 @@ def render_struct_definition(
     if "{" in decl_text:
         if not decl_text.endswith(";"):
             decl_text += ";"
-        return f"{decl_text}{suffix}"
+        return _with_record_packing(sym, f"{decl_text}{suffix}")
+
+    if sym.framework == "Metal" and sym.usr in METAL_RECORDS:
+        return f"{METAL_RECORDS[sym.usr]}{suffix};"
 
     # Try to build the struct body from child symbols
     children = _find_children(sym, all_framework_symbols, all_symbols)
@@ -901,6 +948,15 @@ def render_struct_definition(
         field_line = _normalize_struct_field(child)
         if field_line:
             fields[child.title] = field_line
+
+    if sym.kind == SymbolKind.UNION:
+        order = _CORETEXT_SFNT_UNION_FIELDS.get(sym.objc_name, ())
+        # Every variant must have a declaration and its own one-member initializer.
+        initializers = {member for member in sym.memberwise_initializers if len(member) == 1}
+        if not order or set(order) != fields.keys() or initializers != {(name,) for name in order}:
+            return None
+        body = "\n".join(f"    {fields[name]}" for name in order)
+        return _with_record_packing(sym, f"typedef union {sym.objc_name} {{\n{body}\n}} {sym.objc_name}{suffix};")
 
     orders = [order for order in sym.memberwise_initializers
               if len(order) == len(fields) and set(order) == fields.keys()]
@@ -920,11 +976,7 @@ def render_struct_definition(
     lines = [f"typedef struct {struct_name} {{"]
     lines.extend(f"    {fields[name]}" for name in orders[0])
     lines.append(f"}} {struct_name}{suffix};")
-    if sym.framework == "CoreMedia" and sym.usr == "c:@SA@CMBlockBufferCustomBlockSource":
-        # DocC omits packing. The macios binding specifies four-byte packing.
-        # https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/CoreMedia/CMCustomBlockAllocator.cs#L42-L49
-        lines = ["#pragma pack(push, 4)", *lines, "#pragma pack(pop)"]
-    return "\n".join(lines)
+    return _with_record_packing(sym, "\n".join(lines))
 
 
 def _normalize_struct_field(child: Symbol) -> str | None:

@@ -9,6 +9,8 @@ from tools.apple_sdk_gen.assembler.sdk_layout import assemble_sdk
 from tools.apple_sdk_gen.crawler.framework import crawl_framework_symbols
 from tools.apple_sdk_gen.crawler.symbol import parse_symbol
 from tools.apple_sdk_gen.crawler.technologies import FrameworkInfo
+from tools.apple_sdk_gen.models.availability import is_available
+from tools.apple_sdk_gen.models.types import PlatformName
 
 
 CLANG = os.environ.get("CLANG") or shutil.which("clang")
@@ -795,6 +797,74 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("typedef struct Mobile *Handle;", macos)
         self.assertNotIn("typedef struct Generic *Handle;", macos)
 
+    async def test_avfaudio_route_typedef_uses_its_native_objective_c_platforms(self):
+        alias = page("AVAudioSession.Location", "struct",
+                     declaration("typedef NSString * AVAudioSessionLocation;", "iOS", "macOS"))
+        alias["metadata"]["platforms"] = [{"name": "iOS"}]
+        alias["variantOverrides"] = [{
+            "traits": [{"interfaceLanguage": "occ"}],
+            "patch": [
+                {"op": "replace", "path": "/metadata/title", "value": "AVAudioSessionLocation"},
+                {"op": "replace", "path": "/metadata/symbolKind", "value": "typealias"},
+                {"op": "replace", "path": "/metadata/platforms",
+                 "value": [{"name": "iOS"}, {"name": "macOS"}]},
+            ],
+        }]
+        desktop = page("AVAudioSessionLocationLower", "var",
+                       declaration("extern AVAudioSessionLocation const AVAudioSessionLocationLower;", "iOS", "macOS"))
+        desktop["metadata"]["platforms"] = [{"name": "iOS"}, {"name": "macOS"}]
+        mobile = page("AVAudioSessionLocationMobile", "var",
+                      declaration("extern AVAudioSessionLocation const AVAudioSessionLocationMobile;", "iOS", "macOS"))
+        mobile["metadata"]["platforms"] = [{"name": "iOS"}]
+        docc = DocC({"alias": alias, "desktop": desktop, "mobile": mobile})
+        symbols = [await parse_symbol(docc, name, "AVFAudio") for name in docc.pages]
+        macos = [symbol for symbol in symbols if is_available(symbol, PlatformName.MACOS, "26.0")]
+
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.0", {"AVFAudio": macos})
+            bundle = sdk / "System/Library/Frameworks/AVFAudio.framework"
+            headers = bundle / "Headers"
+            umbrella = (headers / "AVFAudio.h").read_text()
+            route = (headers / "AVAudioSessionRoute.h").read_text()
+            modulemap = (bundle / "Modules/module.modulemap").read_text()
+        for header in (umbrella, route):
+            self.assertIn("typedef NSString * AVAudioSessionLocation;", header)
+            self.assertIn("extern AVAudioSessionLocation const AVAudioSessionLocationLower;", header)
+            self.assertNotIn("AVAudioSessionLocationMobile", header)
+        self.assertNotIn("#import <AVFAudio/AVFAudio.h>", route)
+        self.assertIn('textual header "AVAudioSessionRoute.h"', modulemap)
+
+    @unittest.skipUnless(CLANG, "requires Clang")
+    async def test_renders_names_inside_block_property_declarators(self):
+        owner = "/documentation/foundation/operation"
+        docc = DocC({
+            owner: {
+                **page("Operation", "class", declaration("@interface Operation")),
+                "topicSections": [{"identifiers": ["completion", "alreadyNamed"]}],
+                "references": {
+                    member: {"kind": "symbol", "role": "symbol", "url": f"{owner}/{member}"}
+                    for member in ("completion", "alreadyNamed")
+                },
+            },
+            f"{owner}/completion": page("completion", "property", declaration(
+                "@property (copy, nullable) void (^)(int, void (^_Nonnull)(int)) completion;")),
+            f"{owner}/alreadyNamed": page("alreadyNamed", "property", declaration(
+                "@property (copy, nullable) void (^alreadyNamed)(int);")),
+        })
+        with tempfile.TemporaryDirectory() as directory:
+            header = assemble_header(Path(directory), "macos", await docc.symbols())
+            result = subprocess.run(
+                [CLANG, "-target", "arm64-apple-macos11", "-ffreestanding", "-fblocks",
+                 "-fsyntax-only", "-Werror", "-include", str(header), "-x", "objective-c", "-"],
+                input="""
+                    void use(Operation *operation) {
+                        operation.completion = ^(int code, void (^observer)(int)) { observer(code); };
+                        operation.alreadyNamed = ^(int code) { (void)code; };
+                    }
+                """, text=True, capture_output=True,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     @unittest.skipUnless(CLANG, "requires Clang")
     async def test_struct_offsets_follow_memberwise_initializer(self):
         docc = DocC(address_pages("init(code:number:)"))
@@ -853,6 +923,79 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
                     '_Static_assert(__builtin_offsetof(CAFrameRateRange, preferred) == 8, "preferred");\n'
                 ),
                 text=True, capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(CLANG, "requires Clang")
+    async def test_coretext_sfnt_union_and_container_layout(self):
+        root = "/documentation/coretext"
+        pages = {}
+
+        def add_record(kind, name, fields, initializers):
+            path = f"{root}/{name.lower()}"
+            references = {}
+            for field, type_name, array in reversed(fields):
+                field_path = f"{path}/{field.lower()}"
+                references[field] = (field, field_path)
+                pages[field_path] = page(field, "property", {
+                    "languages": ["occ"], "platforms": ["macOS"], "tokens": [
+                        {"kind": "typeIdentifier", "text": type_name},
+                        {"kind": "text", "text": f" {field}{array};"},
+                    ],
+                })
+            for index, initializer in enumerate(initializers):
+                label = f"init({':'.join(initializer)}:)"
+                references[f"init-{index}"] = (label, f"{path}/{label.lower()}")
+            pages[path] = {
+                **page(name, "struct", declaration(f"{kind} {name};", "macOS")),
+                "topicSections": [{"identifiers": list(references)}],
+                "references": {
+                    key: {"kind": "symbol", "role": "symbol", "title": title, "url": url}
+                    for key, (title, url) in references.items()
+                },
+            }
+            if kind == "union":
+                pages[path]["metadata"]["externalID"] = f"c:@U@{name}"
+                pages[path]["variantOverrides"] = [{
+                    "traits": [{"interfaceLanguage": "occ"}],
+                    "patch": [{"op": "replace", "path": "/metadata/symbolKind", "value": "union"}],
+                }]
+
+        members = (
+            ("orderedList", "KerxOrderedListHeader", (("nPairs", "uint32_t", ""),)),
+            ("stateTable", "KerxStateHeader", (("nClasses", "uint32_t", ""),)),
+            ("simpleArray", "KerxSimpleArrayHeader", (("rowWidth", "uint32_t", ""),)),
+            ("controlPoint", "KerxControlPointHeader", (
+                ("flags", "uint32_t", ""), ("controlPoints", "uint16_t", "[1]"),
+            )),
+            ("indexArray", "KerxIndexArrayHeader", (("flags", "uint32_t", ""),)),
+        )
+        fields = [(field, name, "") for field, name, _ in members]
+        add_record("union", "KerxFormatSpecificHeader", fields, [(field,) for field, _, _ in fields])
+        add_record("struct", "KerxSubtableHeader", [("length", "uint32_t", ""),
+                   ("fsHeader", "KerxFormatSpecificHeader", "")], [("length", "fsHeader")])
+        for _, name, fields in members:
+            add_record("struct", name, fields, [tuple(field for field, _, _ in fields)])
+
+        docc = DocC(pages)
+        symbols = [await parse_symbol(docc, path, "CoreText") for path in pages]
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.5", {"CoreText": symbols})
+            frameworks = sdk / "System/Library/Frameworks"
+            result = subprocess.run(
+                [CLANG, "-target", "arm64-apple-macos15", "-ffreestanding", "-std=c11",
+                 "-fsyntax-only", "-Werror", "-F", str(frameworks), "-x", "c", "-"],
+                input=(
+                    '#include <CoreText/SFNTLayoutTypes.h>\n'
+                    'KerxFormatSpecificHeader pairCount = {{.nPairs = 1}};\n'
+                    '_Static_assert(sizeof(KerxControlPointHeader) == 6, "member size");\n'
+                    '_Static_assert(sizeof(KerxFormatSpecificHeader) == 6, "union size");\n'
+                    '_Static_assert(__builtin_offsetof(KerxFormatSpecificHeader, indexArray) == 0, "overlay");\n'
+                    '_Static_assert(sizeof(KerxSubtableHeader) == 10, "container size");\n'
+                    '_Static_assert(_Alignof(KerxSubtableHeader) == 2, "container alignment");\n'
+                    'struct NaturalLayout { char first; uint32_t next; };\n'
+                    '_Static_assert(_Alignof(struct NaturalLayout) == 4, "pack restored");\n'
+                ), text=True, capture_output=True,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
 
@@ -943,3 +1086,69 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
             header = assemble_header(Path(directory), "macos", await docc.symbols()).read_text()
         self.assertIn("typedef struct Address Address;", header)
         self.assertNotIn("struct Address {", header)
+
+    @unittest.skipUnless(CLANG, "requires Clang")
+    async def test_metal_records_and_stride_constants_have_public_abi(self):
+        pages = {}
+        for name, tag in (
+            ("MTLPackedFloat3", "_MTLPackedFloat3"),
+            ("MTLPackedFloat4x3", "_MTLPackedFloat4x3"),
+            ("MTLResourceID", "MTLResourceID"),
+        ):
+            symbol_page = page(name, "struct", declaration(f"typedef struct {tag} {{ ... }} {name};", "macOS"))
+            symbol_page["metadata"]["externalID"] = f"c:@S@{tag}"
+            pages[f"/documentation/metal/{name.lower()}"] = symbol_page
+        for name in ("MTLAttributeStrideStatic", "MTLBufferLayoutStrideDynamic"):
+            pages[f"/documentation/metal/{name.lower()}"] = page(
+                name, "var", declaration(f"static const NSUInteger {name};", "macOS"),
+            )
+
+        docc = DocC(pages)
+        symbols = [await parse_symbol(docc, path, "Metal") for path in pages]
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.5", {"Metal": symbols})
+            header = sdk / "System/Library/Frameworks/Metal.framework/Headers/Metal.h"
+            result = subprocess.run(
+                [CLANG, "-target", "arm64-apple-macos15", "-ffreestanding", "-std=c++20",
+                 "-fsyntax-only", "-Werror", "-include", str(header), "-x", "c++", "-"],
+                input=(
+                    "static_assert(sizeof(MTLPackedFloat3) == 12 && alignof(MTLPackedFloat3) == 4);\n"
+                    "static_assert(__builtin_offsetof(MTLPackedFloat3, y) == 4);\n"
+                    "static_assert(__builtin_offsetof(MTLPackedFloat3, elements) == 0);\n"
+                    "static_assert(sizeof(MTLPackedFloat4x3) == 48 && alignof(MTLPackedFloat4x3) == 4);\n"
+                    "static_assert(__builtin_offsetof(MTLPackedFloat4x3, columns[3]) == 36);\n"
+                    "static_assert(sizeof(MTLResourceID) == 8 && alignof(MTLResourceID) == 8);\n"
+                    "static_assert(MTLAttributeStrideStatic == UINTPTR_MAX);\n"
+                    "static_assert(MTLBufferLayoutStrideDynamic == UINTPTR_MAX);\n"
+                ), text=True, capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    async def test_coreimage_imports_opengl_types_and_guards_metal(self):
+        path = "/documentation/coreimage/cicontext"
+        cgl = page("contextWithCGLContext:pixelFormat:options:", "method", {
+            "languages": ["occ"], "platforms": ["macOS"], "tokens": [
+                {"kind": "text", "text": "+ (id) contextWithCGLContext:("},
+                {"kind": "typeIdentifier", "text": "CGLContextObj", "preciseIdentifier": "c:@T@CGLContextObj"},
+                {"kind": "text", "text": ") context pixelFormat:("},
+                {"kind": "typeIdentifier", "text": "CGLPixelFormatObj", "preciseIdentifier": "c:@T@CGLPixelFormatObj"},
+                {"kind": "text", "text": ") format options:(id) options;"},
+            ],
+        })
+        metal = page("contextWithMTLDevice:", "method", {
+            "languages": ["occ"], "platforms": ["macOS"], "tokens": [
+                {"kind": "text", "text": "+ (id) contextWithMTLDevice:(id<"},
+                {"kind": "typeIdentifier", "text": "MTLDevice", "preciseIdentifier": "c:objc(pl)MTLDevice",
+                 "identifier": "doc://com.apple.documentation/documentation/Metal/MTLDevice"},
+                {"kind": "text", "text": ">) device;"},
+            ],
+        })
+        pages = {f"{path}/contextwithcglcontext:pixelformat:options:": cgl, f"{path}/contextwithmtldevice:": metal}
+        docc = DocC(pages)
+        symbols = [await parse_symbol(docc, key, "CoreImage") for key in pages]
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.5", {"CoreImage": symbols})
+            header = sdk / "System/Library/Frameworks/CoreImage.framework/Headers/CoreImage.h"
+            contents = header.read_text()
+            for dependency in ("OpenGL/CGLTypes.h", "Metal/Metal.h"):
+                self.assertIn(f"#ifdef __OBJC__\n#import <{dependency}>\n#endif", contents)

@@ -13,7 +13,10 @@ FOUNDATION_DOCC_STRING_TYPES = \
 
 Foundation: require-stage CoreFoundation-versioned-tbd
 	@test -f "$(FOUNDATION_TBD)" || { echo "Set FOUNDATION_TBD to the freshly generated Foundation stub." >&2; exit 1; }
-	$(call stage-framework-headers,Foundation,NSObjCRuntime NSRange NSObject NSString NSPathUtilities NSArray NSSet NSDictionary NSEnumerator NSData NSError NSURL NSFileHandle NSJSONSerialization NSValue NSNumber NSDate NSCalendar NSRunLoop NSThread NSAutoreleasePool NSLock NSBundle NSUserDefaults NSUserNotification DocCExterns)
+	$(call stage-framework-headers,Foundation,NSObjCRuntime NSRange NSObject NSString NSPathUtilities NSArray NSSet NSDictionary NSEnumerator NSData NSError NSURL NSFileHandle NSJSONSerialization NSValue NSNumber NSDate NSCalendar NSRunLoop NSThread NSAutoreleasePool NSLock NSBundle NSUserDefaults NSUserNotification NSOperation NSSortDescriptor NSPersonNameComponents DocCInterfaces DocCExterns)
+	PYTHONPATH="$(abspath ..)" "$(PYTHON)" Foundation/project-docc-interfaces.py \
+		"$(GENERATED_FRAMEWORKS)/Foundation.framework/Headers/Foundation.h" \
+		"$(FOUNDATION_STAGE)/Headers/DocCInterfaces.h"
 	$(call install-docc-externs,Foundation,$(FOUNDATION_DOCC_STRING_TYPES))
 	install -m 644 "$(FOUNDATION_TBD)" "$(FOUNDATION_STAGE)/Foundation.tbd"
 	patch -s -f -F 0 -V none -p1 -d "$(FOUNDATION_STAGE)" < Foundation/reexport-corefoundation.patch

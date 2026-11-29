@@ -113,3 +113,15 @@ outside the selection.
 · [NSExceptionName](https://developer.apple.com/documentation/foundation/nsexceptionname?language=objc)
 · [NSCalendarIdentifier](https://developer.apple.com/documentation/foundation/nscalendar/identifier?language=objc)
 · [NSURLResourceKey](https://developer.apple.com/documentation/foundation/urlresourcekey?language=objc)
+
+CloudKit subclasses `NSOperation` and `NSSortDescriptor` and exposes
+`NSPersonNameComponents` in a public property. The Foundation recipe stages
+those interfaces from pinned DocC alongside the operation-priority and
+quality-of-service enums. It checks each enum value against the generator's
+known values. The existing generated Foundation stub already exports the
+three classes.
+
+- [NSOperation](https://developer.apple.com/documentation/foundation/operation?language=objc)
+- [NSSortDescriptor](https://developer.apple.com/documentation/foundation/nssortdescriptor?language=objc)
+- [NSPersonNameComponents](https://developer.apple.com/documentation/foundation/personnamecomponents?language=objc)
+- [NSQualityOfService](https://developer.apple.com/documentation/foundation/qualityofservice?language=objc)

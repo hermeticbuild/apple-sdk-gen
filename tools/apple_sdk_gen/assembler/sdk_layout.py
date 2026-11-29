@@ -16,6 +16,7 @@ from ..config import (
     PlatformConfig,
     tbd_targets_for_platform,
 )
+from ..generators.avfaudio import generate_session_route_header
 from ..generators.modulemap import generate_modulemap
 from ..generators.objc_header import generate_umbrella_header
 from ..generators.sdk_metadata import generate_info_plist, generate_sdk_settings, generate_sdk_settings_plist, generate_system_version_plist, generate_xcode_version_plist
@@ -226,10 +227,11 @@ def _assemble_framework(
     # (e.g. #import <UIKit/UIView.h> → re-exports umbrella)
     # Linux-generated SDKs must also extract on case-insensitive filesystems.
     seen_names = {normalize("NFC", framework_name).casefold()}
-    for sym in symbols:
-        name = sym.objc_name or sym.title
-        if sym.parent_identifier:
-            continue
+    forwarding_names = [sym.objc_name or sym.title for sym in symbols if not sym.parent_identifier]
+    if framework_name == "CoreText":
+        # https://developer.apple.com/library/archive/documentation/StringsTextFonts/Conceptual/TextAndWebiPhoneOS/CustomTextProcessing/CustomTextProcessing.html
+        forwarding_names.append("SFNTLayoutTypes")
+    for name in forwarding_names:
         # Skip names that aren't valid header filenames
         if not name or not name.isidentifier() or len(name) > 200:
             continue
@@ -247,7 +249,13 @@ def _assemble_framework(
     modules_dir = fw_dir / "Modules"
     modules_dir.mkdir(parents=True, exist_ok=True)
 
-    modulemap = generate_modulemap(framework_name)
+    textual_headers = ()
+    if framework_name == "AVFAudio" and platform_config.name is PlatformName.MACOS:
+        route_header = generate_session_route_header(symbols)
+        if route_header is not None:
+            (headers_dir / "AVAudioSessionRoute.h").write_text(route_header)
+            textual_headers = ("AVAudioSessionRoute.h",)
+    modulemap = generate_modulemap(framework_name, textual_headers)
     (modules_dir / "module.modulemap").write_text(modulemap)
 
     # TBD stub — use mapped name for install path, doc name for re-export lookup

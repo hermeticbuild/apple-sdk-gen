@@ -1,0 +1,7 @@
+framework module OpenGL [system] {
+  umbrella header "OpenGL.h"
+  module GLTypes { header "gltypes.h" export * }
+  explicit module IOSurface { header "CGLIOSurface.h" export * }
+  export *
+  module * { export * }
+}

@@ -1,2 +1,8 @@
+IOFBCopyI2CInterfaceForBus
+IOFBGetI2CInterfaceCount
+IOI2CCopyInterfaceForID
+IOI2CInterfaceClose
+IOI2CInterfaceOpen
+IOI2CSendRequest
 IOPMAssertionCreateWithName
 IOPMAssertionRelease
