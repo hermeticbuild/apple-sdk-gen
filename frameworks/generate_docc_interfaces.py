@@ -7,6 +7,7 @@ A protocol row uses @Protocol and may mark its members @optional.
 """
 
 import argparse
+from graphlib import TopologicalSorter
 from pathlib import Path
 import re
 
@@ -122,10 +123,11 @@ def project(source: str, selection: str) -> str:
                          "\n".join(forwards), *projected]) + "\n"
 
 
-def project_protocols(source: str, selection: str) -> str:
+def project_protocols(source: str, selection: str, *, complete: bool = False) -> str:
     """Read ?optional and !required members from a reviewed protocol selection."""
     selections = selected_rows(selection)
-    projected = []
+    projected = {}
+    dependencies = {}
     for declaration, name, body in PROTOCOL.findall(source):
         if name not in selections:
             continue
@@ -141,6 +143,8 @@ def project_protocols(source: str, selection: str) -> str:
             if re.match(r"@property\s+\([^)]*\bclass\b", line):
                 key = "^" + key[1:]
             if key not in selected:
+                if complete:
+                    raise ValueError(f"unreviewed source member of {name}: {key}")
                 continue
             selected_requirement = selected.pop(key)
             if selected_requirement != requirement:
@@ -149,11 +153,23 @@ def project_protocols(source: str, selection: str) -> str:
             members.append(line)
         if selected:
             raise ValueError(f"missing source members of {name}: {', '.join(sorted(selected))}")
-        projected.append("\n".join([declaration, *members, "@end"]))
+        projected[name] = "\n".join([declaration, *members, "@end"])
+        parents = HEADING_PROTOCOLS.search(declaration)
+        dependencies[name] = [parent.strip() for parent in parents[1].split(",")] if parents else ()
     if selections:
         raise ValueError(f"missing source protocols: {', '.join(selections)}")
+    headings = []
+    if complete:
+        order = TopologicalSorter({
+            name: [parent for parent in parents if parent in projected]
+            for name, parents in dependencies.items()
+        }).static_order()
+        projected = {name: projected[name] for name in order}
+        tokens = set(re.findall(r"\b[A-Za-z_]\w*\b", "\n".join(projected.values())))
+        forwards = re.finditer(r"^@(?:class|protocol) ([A-Za-z_]\w*);$", source, re.M)
+        headings = [match[0] for match in forwards if match[1] in tokens]
     return "\n\n".join(["/* Generated from the pinned DocC snapshot. */\n#pragma once",
-                        *projected]) + "\n"
+                        *headings, *projected.values()]) + "\n"
 
 
 def project_members(source: str, selection: str) -> str:
@@ -197,5 +213,9 @@ if __name__ == "__main__":
     kind.add_argument("--protocols", dest="projector", action="store_const", const=project_protocols)
     kind.add_argument("--members", dest="projector", action="store_const", const=project_members)
     parser.set_defaults(projector=project)
+    parser.add_argument("--complete", action="store_true", help="require all protocol members and include their forward declarations")
     args = parser.parse_args()
-    args.output.write_text(args.projector(args.header.read_text(), args.manifest.read_text()))
+    if args.complete and args.projector is not project_protocols:
+        parser.error("--complete requires --protocols")
+    options = {"complete": True} if args.complete else {}
+    args.output.write_text(args.projector(args.header.read_text(), args.manifest.read_text(), **options))

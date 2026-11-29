@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from ..models.symbol import Symbol
 from ..supplements.inline_functions import CORE_GRAPHICS_INLINE_FUNCTIONS
-from ..utils.usr_parser import FrameworkTBDSymbols
+from ..utils.usr_parser import FrameworkTBDSymbols, TBDSymbol, TBDSymbolKind
 
 
 def collect_tbd_symbols(symbols: list[Symbol]) -> FrameworkTBDSymbols:
@@ -41,6 +41,11 @@ def generate_tbd(
         }
         symbols = [sym for sym in symbols if sym.usr not in non_exports]
     tbd_syms = collect_tbd_symbols(symbols)
+    if framework_name == "Foundation" and all(target.endswith("-macos") for target in targets):
+        # Clang references these Foundation classes for constant NSNumber literals.
+        # https://github.com/llvm/llvm-project/blob/llvmorg-23.1.0/clang/lib/CodeGen/CGObjCMac.cpp#L2197-L2238
+        for name in ("NSConstantIntegerNumber", "NSConstantFloatNumber", "NSConstantDoubleNumber"):
+            tbd_syms.add(TBDSymbol(name, TBDSymbolKind.OBJC_CLASS))
 
     targets_str = _format_flow_list(targets)
 

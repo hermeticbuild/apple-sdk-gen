@@ -51,6 +51,7 @@ static inline BOOL NSLocationInRange(NSUInteger location, NSRange range) {
 #import <objc/NSObject.h>
 
 @class NSString;
+@class NSArray<__covariant ObjectType>;
 @class NSData;
 @class NSException;
 @class NSHashTable;
@@ -58,22 +59,22 @@ static inline BOOL NSLocationInRange(NSUInteger location, NSRange range) {
 @class NSMapTable;
 @class NSNotification;
 @class NSUserNotificationCenter;
-@protocol NSCopying;
 typedef NSString *NSErrorDomain;
 typedef NSString *NSErrorUserInfoKey;
 typedef NSString *NSNotificationName;
 typedef NSString *NSRunLoopMode;
 typedef NSUInteger NSStringEncoding;
-typedef NSInteger NSComparisonResult;
+typedef NS_ENUM(NSInteger, NSComparisonResult) {
+    NSOrderedAscending = -1,
+    NSOrderedSame = 0,
+    NSOrderedDescending = 1,
+};
 typedef unsigned short unichar;
 typedef NSComparisonResult (^NSComparator)(id left, id right);
 
 #import <Foundation/DocCEnums.h>
 
 enum {
-    NSOrderedAscending = -1,
-    NSOrderedSame = 0,
-    NSOrderedDescending = 1,
     NSASCIIStringEncoding = 1,
     NSUTF8StringEncoding = 4,
 };
@@ -91,7 +92,9 @@ typedef struct {
                                    count:(NSUInteger)count;
 @end
 
-@interface NSString : NSObject
+#import <Foundation/DocCInterfaces.h>
+
+@interface NSString : NSObject <NSCopying>
 - (instancetype)initWithUTF8String:(const char *)bytes;
 - (instancetype)initWithData:(NSData *)data encoding:(NSStringEncoding)encoding;
 + (instancetype)stringWithUTF8String:(const char *)bytes;
@@ -312,7 +315,6 @@ CF_EXPORT NSArray<NSString *> *NSSearchPathForDirectoriesInDomains(
     NSSearchPathDirectory directory, NSSearchPathDomainMask domains, BOOL expandTilde);
 CF_EXTERN_C_END
 
-#import <Foundation/DocCInterfaces.h>
 #import <Foundation/DocCExterns.h>
 #import <Foundation/DocCClasses.h>
 #import <Foundation/DocCProtocols.h>

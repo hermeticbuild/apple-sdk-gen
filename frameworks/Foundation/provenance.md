@@ -10,6 +10,10 @@ and the Objective-C collection methods. The runtime probe checks range
 layout and by-value returns as well as behavior for the supported classes.
 Other Foundation features require additional declarations and probes.
 
+Apple’s pinned DocC page for [NSString](https://developer.apple.com/documentation/foundation/nsstring)
+lists `NSCopying` under “Conforms To”. The pinned [open-source NSString declaration](https://github.com/swiftlang/swift-corelibs-foundation/blob/c078b15534d3463a0368b03ae3eee8504dbd8311/Sources/Foundation/NSString.swift#L218)
+also declares this conformance. Objective-C dictionary literals require keys conforming to `NSCopying`.
+
 The Foundation enum, option, and nullability macros delegate to the
 corresponding definitions in the staged Apple OSS CoreFoundation headers.
 The composed SDK probe uses an `NS_ENUM` type and a declaration inside a
@@ -29,6 +33,15 @@ install name and reexports CoreFoundation. The generator supplies the
 versioned install name. The staged patch adds the CoreFoundation
 reexport to resolve Clang's Objective-C constant string symbol. Xcode
 26.5 was used as a comparison.
+
+Clang's constant-number literals refer to the Objective-C classes
+`NSConstantDoubleNumber`, `NSConstantFloatNumber`, and
+`NSConstantIntegerNumber`. The macOS Foundation stub supplies these
+classes in addition to the DocC exports. Apple's macOS 26.5.2 Foundation
+image exports all three class and metaclass pairs. The Apple Clang
+literal probe links boxed numbers, Booleans, strings, arrays, and
+dictionaries with `-framework Foundation` as the only framework flag.
+[Clang class references](https://github.com/llvm/llvm-project/blob/llvmorg-23.1.0/clang/lib/CodeGen/CGObjCMac.cpp#L2197-L2238)
 
 ```sh
 dyld_info -dependents /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation

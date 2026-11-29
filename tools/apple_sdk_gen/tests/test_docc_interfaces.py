@@ -78,6 +78,23 @@ API_AVAILABLE(macos(10.12))
         with self.assertRaisesRegex(ValueError, "missing source members of Delegate: -unknown"):
             project_protocols(source, "Delegate ?-unknown\n")
 
+    def test_complete_protocols_require_reviewed_members_and_order_parents(self):
+        source = """@class Event;
+@class Unused;
+@protocol Child <Parent>
+- (void)notice:(Event *)event;
+@end
+@protocol Parent <NSObject>
+- (void)start;
+@end
+"""
+        output = project_protocols(source, "Child ?-notice:\nParent !-start\n", complete=True)
+        self.assertIn("@class Event;", output)
+        self.assertNotIn("@class Unused;", output)
+        self.assertLess(output.index("@protocol Parent <NSObject>"), output.index("@protocol Child <Parent>"))
+        with self.assertRaisesRegex(ValueError, "unreviewed source member of Parent: -start"):
+            project_protocols(source, "Parent\n", complete=True)
+
     def test_projects_members_of_existing_parameterized_classes(self):
         source = """@protocol List <NSObject>
 - (void)other;

@@ -250,7 +250,7 @@ typedef unsigned int NSUInteger;
 #define NS_ENUM(_type, _name) enum _name : _type _name; enum _name : _type
 #endif
 #ifndef NS_OPTIONS
-#define NS_OPTIONS(_type, _name) enum _name : _type _name; enum _name : _type
+#define NS_OPTIONS(_type, _name) CF_OPTIONS(_type, _name)
 #endif
 #ifndef NS_CLOSED_ENUM
 #define NS_CLOSED_ENUM(_type, _name) enum _name : _type _name; enum _name : _type
@@ -259,7 +259,13 @@ typedef unsigned int NSUInteger;
 #define CF_ENUM(_type, _name) enum _name : _type _name; enum _name : _type
 #endif
 #ifndef CF_OPTIONS
+#if defined(__cplusplus) && __cplusplus >= 201103L && (__has_extension(cxx_strong_enums) || __has_feature(objc_fixed_enum))
+#define CF_OPTIONS(_type, _name) _type _name; enum : _type
+#elif !defined(__cplusplus) && __has_feature(objc_fixed_enum)
 #define CF_OPTIONS(_type, _name) enum _name : _type _name; enum _name : _type
+#else
+#define CF_OPTIONS(_type, _name) _type _name; enum
+#endif
 #endif
 #ifndef CF_CLOSED_ENUM
 #define CF_CLOSED_ENUM(_type, _name) enum _name : _type _name; enum _name : _type
@@ -822,6 +828,34 @@ def _render_symbol_declaration(sym: Symbol, objc_string_types: set[str]) -> str 
     return declaration
 
 
+_NOTIFICATION_DELEGATE_USR = "c:objc(pl)UNUserNotificationCenterDelegate"
+_NOTIFICATION_RESPONSE_USR = (
+    _NOTIFICATION_DELEGATE_USR
+    + "(im)userNotificationCenter:didReceiveNotificationResponse:withCompletionHandler:"
+)
+# These complete requirement sets were checked against the native protocols.
+_REVIEWED_PROTOCOL_REQUIREMENTS = {
+    "c:objc(pl)AVAudioPlayerDelegate",
+    "c:objc(pl)AVAudioRecorderDelegate",
+    "c:objc(pl)AVSpeechSynthesizerDelegate",
+    "c:objc(pl)CIFilter",
+    "c:objc(pl)CLLocationManagerDelegate",
+    "c:objc(pl)MDLLightProbeIrradianceDataSource",
+    "c:objc(pl)MDLTransformComponent",
+    _NOTIFICATION_DELEGATE_USR,
+}
+
+
+def _is_optional_protocol_member(protocol: Symbol, member: Symbol) -> bool:
+    """The Swift overlay retains optionality for imported Objective-C members."""
+    if not protocol.usr or not member.usr or not member.swift_declaration:
+        return False
+    if not member.usr.startswith((f"{protocol.usr}(im)", f"{protocol.usr}(cm)", f"{protocol.usr}(py)")):
+        return False
+    tokens = member.swift_declaration.tokens
+    return bool(tokens and tokens[0].kind == TokenKind.KEYWORD and tokens[0].text == "optional")
+
+
 def _render_interface_block(
     sym: Symbol,
     all_framework_symbols: list[Symbol],
@@ -836,6 +870,8 @@ def _render_interface_block(
     avail = availability_macro(sym)
     lines = [avail, heading] if avail else [heading]
 
+    reviewed_requirements = sym.kind == SymbolKind.PROTOCOL and sym.usr in _REVIEWED_PROTOCOL_REQUIREMENTS
+    optional = False
     # Find child members
     children = _find_children(sym, all_framework_symbols, all_symbols)
     for child in children:
@@ -845,9 +881,20 @@ def _render_interface_block(
         # DocC topics also link related global types and variables.
         if not child_decl.startswith(("-", "+", "@property")):
             continue
+        if reviewed_requirements:
+            next_optional = _is_optional_protocol_member(sym, child)
+            if next_optional != optional:
+                lines.append("@optional" if next_optional else "@required")
+                optional = next_optional
         child_avail = availability_macro(child)
         child_suffix = f" {child_avail}" if child_avail else ""
         declaration = child_decl.removesuffix(";")
+        if sym.usr == _NOTIFICATION_DELEGATE_USR and child.usr == _NOTIFICATION_RESPONSE_USR:
+            # The ObjC DocC parameter description explicitly specifies no arguments.
+            declaration = re.sub(
+                r"(withCompletionHandler:\s*\(\s*void\s*\(\s*\^\s*\)\s*)\(\s*\)",
+                r"\g<1>(void)", declaration,
+            )
         # Some DocC properties place the name after an abstract block type.
         declaration = re.sub(
             r"^(@property\b.*?)\(\s*\^\s*\)\s*(\(.*\))\s+([A-Za-z_]\w*)$",

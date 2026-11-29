@@ -61,3 +61,15 @@ InstallAPI. A Foundation client can link array and dictionary literals
 through Foundation's existing CoreFoundation reexport.
 [Clang emission](https://github.com/llvm/llvm-project/blob/llvmorg-21.1.6/clang/lib/CodeGen/CGObjC.cpp)
 · [Runtime availability](https://github.com/llvm/llvm-project/blob/llvmorg-21.1.6/clang/include/clang/Basic/ObjCRuntime.h)
+
+For macOS 11 and later, Clang's constant literal support takes the addresses
+of the empty collection and CFBoolean backing objects and uses Objective-C
+class references for nonempty constant collections. CoreFoundation exports
+all four data symbols and the class and metaclass pairs for `NSConstantArray`
+and `NSConstantDictionary`. InstallAPI receives the linker symbols without
+staging any of their declarations as headers. Xcode 26.5 and the macOS
+26.5.2 CoreFoundation image corroborate ownership and symbol kind. The
+Foundation literal link probe exercises the CoreFoundation reexport.
+[Clang Mach-O code generation](https://github.com/llvm/llvm-project/blob/llvmorg-23.1.0/clang/lib/CodeGen/CGObjCMac.cpp#L1125-L1184)
+· [Collection class references](https://github.com/llvm/llvm-project/blob/llvmorg-23.1.0/clang/lib/CodeGen/CGObjCMac.cpp#L2169-L2195)
+· [Deployment target gate](https://github.com/llvm/llvm-project/blob/llvmorg-23.1.0/clang/include/clang/Basic/ObjCRuntime.h#L299-L315)
