@@ -860,6 +860,21 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("typedef struct Mobile *Handle;", macos)
         self.assertNotIn("typedef struct Generic *Handle;", macos)
 
+    async def test_preserves_the_primary_symbol_identity_outside_native_enum_selection(self):
+        path = "/documentation/foundation/fixture"
+        fixture = page("Fixture", "func", declaration("extern void Fixture(void);"))
+        fixture["metadata"]["externalID"] = "c:@F@Fixture"
+        fixture["variantOverrides"] = [{
+            "traits": [{"interfaceLanguage": "occ"}],
+            "patch": [
+                {"op": "replace", "path": "/metadata/externalID", "value": "c:@F@AnotherFixture"},
+            ],
+        }]
+
+        symbol = await parse_symbol(DocC({path: fixture}), path, "Foundation")
+
+        self.assertEqual(symbol.usr, "c:@F@Fixture")
+
     async def test_avfaudio_route_typedef_uses_its_native_objective_c_platforms(self):
         alias = page("AVAudioSession.Location", "struct",
                      declaration("typedef NSString * AVAudioSessionLocation;", "iOS", "macOS"))
