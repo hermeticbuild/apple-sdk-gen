@@ -42,5 +42,9 @@ VTABLE_SLOT(DoIOOperation, 21);
 VTABLE_SLOT(EndIOOperation, 22);
 
 int main(void) {
+#if __has_include(<CoreAudio/DocCExterns.h>)
+    return AudioGetCurrentHostTime() == 0 || AudioGetHostClockFrequency() <= 0;
+#else
     return 0;
+#endif
 }
