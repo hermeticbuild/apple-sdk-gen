@@ -16,6 +16,7 @@ from ..supplements.coreimage_enum_values import CORE_IMAGE_ENUM_VALUES
 from ..supplements.enum_values import CORE_GRAPHICS_CONSTANT_INITIALIZERS, get_case_value, is_options_enum
 from ..supplements.imageio_enum_values import IMAGE_IO_ENUM_VALUES
 from ..supplements.native_framework_enum_values import (
+    MEDIA_TOOLBOX_ANONYMOUS_ENUM_VALUES,
     NETWORK_NEWER_ENUM_CASES,
     USER_NOTIFICATIONS_CONSTANT_INITIALIZERS,
     USER_NOTIFICATIONS_OPTIONS_ENUMS,
@@ -40,6 +41,10 @@ _NATIVE_OPTIONS_ENUMS = {
     "CoreGraphics": CORE_GRAPHICS_OPTIONS_ENUMS,
     "UserNotifications": USER_NOTIFICATIONS_OPTIONS_ENUMS,
     "Metal": METAL_OPTIONS_ENUMS,
+}
+_ANONYMOUS_ENUM_VALUES = {
+    "CoreText": CORE_TEXT_FONT_VALUES,
+    "MediaToolbox": MEDIA_TOOLBOX_ANONYMOUS_ENUM_VALUES,
 }
 
 _OS_OBJECT_POINTER = re.compile(r"NSObject\s*<OS_((?:nw|dispatch|sec)_\w+)>\s*\*")
@@ -475,17 +480,17 @@ def generate_umbrella_header(
     if forward_classes or forward_protocols:
         lines.extend(("#endif", ""))
 
-    if framework_name == "CoreText":
+    if anonymous_values := _ANONYMOUS_ENUM_VALUES.get(framework_name):
         # DocC gives an anonymous enum group in the C USR but no parent
         # declaration for these cases. Preserve each group in C and C++.
-        font_enums = defaultdict(dict)
+        enum_groups = defaultdict(dict)
         for sym in symbols:
             case = re.fullmatch(r"c:@Ea@(\w+)@(\w+)", sym.usr or "")
-            if case and sym.is_objc and case[2] in CORE_TEXT_FONT_VALUES:
-                font_enums[case[1]][case[2]] = CORE_TEXT_FONT_VALUES[case[2]]
-        for group in sorted(font_enums):
+            if case and sym.is_objc and case[2] in anonymous_values:
+                enum_groups[case[1]][case[2]] = anonymous_values[case[2]]
+        for group in sorted(enum_groups):
             lines.append("enum {")
-            lines.extend(f"    {name} = {value}," for name, value in sorted(font_enums[group].items()))
+            lines.extend(f"    {name} = {value}," for name, value in sorted(enum_groups[group].items()))
             lines.extend(("};", ""))
 
     # Emit complete C types before clients that use them by value.
