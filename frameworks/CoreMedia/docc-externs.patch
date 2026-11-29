@@ -2,7 +2,7 @@
 # https://developer.apple.com/documentation/coremedia/cmbufferqueuecallforeachbuffer(_:callback:refcon:)?language=objc
 # https://developer.apple.com/documentation/coremedia/cmbufferqueueresetwithcallback(_:callback:refcon:)?language=objc
 # https://developer.apple.com/documentation/coremedia/cmsamplebuffercallforeachsample(_:callback:refcon:)?language=objc
-# https://developer.apple.com/documentation/coremedia/cmsamplebuffercallblockforeachsample(_:handler:)?language=objc
+# https://developer.apple.com/documentation/coremedia/cmsamplebuffercallblockforeachsample(_:_:)?language=objc
 # Copy and Get result ownership follows the collection and time APIs in provenance.md.
 --- DocCExterns.h
 +++ DocCExterns.h
