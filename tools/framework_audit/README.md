@@ -79,9 +79,11 @@ Read `checks.json` for the compiler profile, reference-owned declarations
 observed by Clang, and outcomes for each client. A passing import is one
 operation. The declaration checks exercise named record tags
 (`complete-type`), same-name C typedefs for records (`complete-alias`),
-ordinary typedef names (`type-name`), signed integer enum values
-(`enum-value`), and taking the address of functions or variables
-(`addressable-name`). The last operation covers compile-time addressability.
+ordinary typedef names (`type-name`), integer enum values with sign preserved
+(`enum-value`), and compile-time addressability of functions or variables
+(`addressable-name`). Objective-C also checks complete class interfaces
+(`class-definition`) and typed zero-argument class and instance messages
+(`objc-message`).
 The report gives explicit coverage counts for declarations outside these
 checks. A failed import leaves its member checks unmeasured.
 
