@@ -78,3 +78,17 @@ typedef enum NSComparisonResult NSComparisonResult;
         self.assertIn("#include <CoreFoundation/CFAvailability.h>", generated)
         self.assertIn("#ifdef __OBJC__\nenum NSComparisonResult", generated)
         self.assertIn("enum {\n    NSOrderedAscending = -1,\n    NSOrderedDescending = 1,\n};", generated)
+
+    def test_projects_older_layer_masks_as_integer_aliases(self):
+        self.header.write_text("""\
+enum API_AVAILABLE(macos(10.10)) CAEdgeAntialiasingMask : unsigned int {
+    kCALayerTopEdge = 0,
+};
+typedef enum CAEdgeAntialiasingMask CAEdgeAntialiasingMask API_AVAILABLE(macos(10.10));
+""")
+        self.selection.write_text("CAEdgeAntialiasingMask integer\n")
+
+        generated = project(self.header, self.selection)
+
+        self.assertIn("typedef unsigned int CAEdgeAntialiasingMask API_AVAILABLE(macos(10.10));", generated)
+        self.assertIn("enum API_AVAILABLE(macos(10.10)) {\n    kCALayerTopEdge = 8,", generated)
