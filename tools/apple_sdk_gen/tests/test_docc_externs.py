@@ -47,3 +47,14 @@ class DocCExternsTest(TestCase):
         self.header.write_text("extern int Value;\n" + "typedef NSString * Key;\n" * 2)
         with self.assertRaisesRegex(ValueError, "Key: 2"):
             project(self.header, self.selection, ["Key"])
+
+    def test_projects_a_scalar_and_an_opaque_pointer_in_dependency_order(self):
+        declarations = ["typedef uint32_t Flags;", "typedef const struct Channel * ChannelRef;",
+                        "typedef ChannelRef AudioRef API_AVAILABLE(macos(13.0));"]
+        self.header.write_text("\n".join([*reversed(declarations), "extern AudioRef Open(Flags flags);",
+                                          "typedef int (*Callback)(void);"]))
+        self.selection.write_text("Open\n")
+        self.assertIn("\n".join(declarations), project(self.header, self.selection,
+                      c_aliases=["Flags", "ChannelRef", "AudioRef"]))
+        with self.assertRaisesRegex(ValueError, "Callback: 0"):
+            project(self.header, self.selection, c_aliases=["Callback"])

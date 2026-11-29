@@ -7,21 +7,26 @@ from pathlib import Path
 
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
 ATTRIBUTES = re.compile(r"\s+(?:API_|__attribute__|NS_SWIFT_)")
+STRING_TYPEDEF = re.compile(r"typedef NSString\s*\*\s*(\w+)")
+# A named scalar or a pointer to a named type or tag. Arrays, callbacks,
+# inline record definitions and multi-declarator lines need separate handling.
+C_TYPEDEF = re.compile(r"typedef (?:const )?(?:(?:(?:struct|union) )?\w+\s*\*\s*|\w+\s+)([A-Za-z_]\w*)")
 
 
-def project(header: Path, selection: Path, string_aliases=()) -> str:
+def project(header: Path, selection: Path, string_aliases=(), c_aliases=()) -> str:
     names = selection.read_text().splitlines()
     if (not names or any(not IDENTIFIER.fullmatch(name) for name in names)
             or names != sorted(set(names))):
         raise ValueError(f"{selection}: expected sorted, unique C identifiers")
 
-    aliases = {name: [] for name in string_aliases}
+    aliases = {name: [] for name in (*string_aliases, *c_aliases)}
     declarations = {name: [] for name in names}
     for line in header.read_text().splitlines():
         if aliases and line.startswith("typedef ") and line.endswith(";"):
             declarator = ATTRIBUTES.split(line[:-1], maxsplit=1)[0]
-            match = re.fullmatch(r"typedef NSString\s*\*\s*(\w+)", declarator)
-            if match and match[1] in aliases:
+            match = C_TYPEDEF.fullmatch(declarator)
+            if match and (match[1] in c_aliases or
+                          match[1] in string_aliases and STRING_TYPEDEF.fullmatch(declarator)):
                 aliases[match[1]].append(line)
             continue
         if not line.startswith("extern ") or not line.endswith(";"):
@@ -65,9 +70,11 @@ def main() -> None:
     parser.add_argument("output", type=Path)
     parser.add_argument("string_aliases", metavar="NSStringTypedef", nargs="*",
                         help="selected NSString pointer typedefs needed by these externs")
+    parser.add_argument("--c-typedefs", metavar="TYPE", nargs="+", default=(),
+                        help="selected scalar and pointer typedefs in dependency order")
     args = parser.parse_args()
     try:
-        args.output.write_text(project(args.header, args.selection, args.string_aliases))
+        args.output.write_text(project(args.header, args.selection, args.string_aliases, args.c_typedefs))
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 
