@@ -7,6 +7,12 @@
 #include <CoreData/DocCEnums.h>
 #include <CoreData/DocCErrorCodes.h>
 #include <CoreData/DocCInterfaces.h>
+
+// The delegate uses parameterized pointers to types from AppKit and Foundation.
+@class NSDiffableDataSourceSnapshot<SectionIdentifierType, ItemIdentifierType>;
+@class NSOrderedCollectionDifference<ObjectType>;
+
+#include <CoreData/DocCCompleteProtocols.h>
 #else
 @interface NSEntityDescription : NSObject
 @property (copy, nullable) NSString *name;

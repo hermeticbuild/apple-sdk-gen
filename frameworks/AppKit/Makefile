@@ -35,7 +35,7 @@ APPKIT_DOCC_VOID_PROTOTYPES = NSApplicationLoad NSAvailableWindowDepths \
 AppKit: require-stage Foundation QuartzCore
 AppKit: $(filter ApplicationServices CoreGraphics,$(FRAMEWORKS))
 	@test -f "$(OBJC4_INSTALL)/usr/include/objc/NSObject.h" || { echo "Set OBJC4_INSTALL to the pinned objc4 installation." >&2; exit 1; }
-	$(call stage-framework-headers,AppKit,NSColor NSResponder NSApplication NSEvent NSGraphicsContext NSScreen NSView NSCell NSControl NSSlider NSTextField NSAlert NSImage NSImageRep NSBitmapImageRep NSWindow DocCImage DocCEnums DocCExterns DocCInterfaces DocCProtocols DocCMembers $(APPKIT_DOCC_HEADER_ROUTES))
+	$(call stage-framework-headers,AppKit,NSColor NSResponder NSApplication NSEvent NSGraphicsContext NSScreen NSView NSCell NSControl NSSlider NSTextField NSAlert NSImage NSImageRep NSBitmapImageRep NSWindow DocCImage DocCEnums DocCExterns DocCInterfaces DocCProtocols DocCCompleteProtocols DocCMembers $(APPKIT_DOCC_HEADER_ROUTES))
 	PYTHONPATH="$(abspath ..)" "$(PYTHON)" generate_docc_enums.py \
 		"$(APPKIT_DOCC_HEADER)" AppKit/docc-enums.txt "$(APPKIT_STAGE)/Headers/DocCEnums.h"
 	$(call install-docc-externs,AppKit,$(APPKIT_DOCC_STRING_TYPES) --c-typedefs NSFontWidth \
@@ -43,6 +43,14 @@ AppKit: $(filter ApplicationServices CoreGraphics,$(FRAMEWORKS))
 	patch -f -s -F 0 -V none "$(APPKIT_STAGE)/Headers/DocCExterns.h" AppKit/docc-externs.patch
 	$(call install-docc-classes,AppKit,DocCInterfaces)
 	$(call install-docc-protocols,AppKit)
+	PYTHONPATH="$(abspath ..)" "$(PYTHON)" -m frameworks.generate_docc_protocol_contracts "$(APPKIT_DOCC_HEADER)" \
+		AppKit/docc-complete-protocols.txt "$(APPKIT_STAGE)/Headers/DocCCompleteProtocols.h" \
+		--cache "$(INPUTS)/docc/cache.db" --framework appkit --sdk-version "$(patsubst macosx%,%,$(SDK))" \
+		--pointer-alias NSAccessibilityLoadingToken --pointer-alias NSPointPointer \
+		--pointer-alias NSRangePointer --pointer-alias NSPasteboardType --pointer-alias SEL \
+		--owner-path NSAccessibilityElement=/documentation/appkit/nsaccessibilityelementprotocol \
+		--owner-path NSWritingToolsCoordinatorDelegate=/documentation/appkit/nswritingtoolscoordinator/delegate-swift.protocol
+	patch -f -s -F 0 -V none "$(APPKIT_STAGE)/Headers/DocCCompleteProtocols.h" AppKit/docc-complete-protocols.patch
 	$(call install-docc-members,AppKit)
 	@set -eu; \
 		declarations=$$(sed -n '/^@interface NSImage[[:space:]]*:/,/^@end$$/p' "$(APPKIT_DOCC_HEADER)"); \
@@ -60,9 +68,12 @@ AppKit: $(filter ApplicationServices CoreGraphics,$(FRAMEWORKS))
 	mkdir -p "$(APPKIT_STAGE)/Versions/C"
 	ln -s ../../AppKit.tbd "$(APPKIT_STAGE)/Versions/C/AppKit.tbd"
 
-.PHONY: test-AppKit-exports test-AppKit-image
+.PHONY: test-AppKit-exports test-AppKit-image test-AppKit-protocols
 test-AppKit-exports:
 	$(call test-sdk-link,AppKit/test-exports.c,-framework AppKit)
 
 test-AppKit-image:
 	$(call test-sdk-link,AppKit/test-image.m,-framework AppKit -framework Foundation -lobjc,-fobjc-arc)
+
+test-AppKit-protocols: check-test-tools
+	$(call test-objc-protocols,AppKit/test-protocols.m)

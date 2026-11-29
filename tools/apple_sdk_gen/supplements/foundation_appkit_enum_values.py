@@ -836,6 +836,17 @@ FOUNDATION_APPKIT_ENUM_VALUES: dict[str, str] = {
     "NSDraggingFormationNone": "1",
     "NSDraggingFormationPile": "2",
     "NSDraggingFormationStack": "4",
+    # NSDragOperation (PyObjC test_nsdragging.py)
+    "NSDragOperationAll": "15",
+    "NSDragOperationAll_Obsolete": "15",
+    "NSDragOperationCopy": "1",
+    "NSDragOperationDelete": "32",
+    "NSDragOperationEvery": "(NSUInteger)-1",
+    "NSDragOperationGeneric": "4",
+    "NSDragOperationLink": "2",
+    "NSDragOperationMove": "16",
+    "NSDragOperationNone": "0",
+    "NSDragOperationPrivate": "8",
     # NSDrawerState (NSDrawer.h)
     "NSDrawerClosedState": "0",
     "NSDrawerClosingState": "3",

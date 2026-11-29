@@ -2,10 +2,8 @@
 
 When the generated Core Data bundle is present, project its Objective-C class
 definitions and their members in superclass order. The pinned DocC snapshot
-also supplies the forward declarations. Five classes are deferred. DocC
-omits the type parameters on the four generic fetch classes and the expression
-subclass requires the complete Foundation NSExpression interface. The fetched
-results delegate additionally refers to two unprovided generic collection types.
+also supplies the forward declarations. Four generic fetch classes are deferred because DocC omits their
+Objective-C type parameter declarations.
 The two classes using CloudKit types require the CloudKit headers.
 The source references to native header names in the .NET bindings support the
 additional direct include paths in the package Makefile.
@@ -41,3 +39,16 @@ introductions.
 - [Foundation expression type](https://developer.apple.com/documentation/foundation/nsexpression/expressiontype-swift.enum?language=objc)
 - [PyObjC fetch request expression test](https://github.com/ronaldoussoren/pyobjc/blob/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-CoreData/PyObjCTest/test_nsfetchrequestexpression.py)
 - [PyObjC Foundation expression test](https://github.com/ronaldoussoren/pyobjc/blob/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-Cocoa/PyObjCTest/test_nsexpression.py)
+
+The [complete protocol selection](docc-complete-protocols.txt) pairs the
+pinned Objective-C and Swift DocC pages to project the seven optional
+fetched-results delegate methods with their nullability and macOS
+availability. The snapshot and difference parameters use the lightweight
+generic arguments in the Objective-C declarations. Core Data forward
+declares the two class types for these parameters so importing the
+delegate does not require AppKit. The direct controller header also
+exposes the delegate.
+
+- [Fetched results delegate](https://developer.apple.com/documentation/coredata/nsfetchedresultscontrollerdelegate?language=objc)
+- [Snapshot callback](https://developer.apple.com/documentation/coredata/nsfetchedresultscontrollerdelegate/controller(_:didchangecontentwith:)-4kezq?language=objc)
+- [Collection difference callback](https://developer.apple.com/documentation/coredata/nsfetchedresultscontrollerdelegate/controller(_:didchangecontentwith:)-5ullb?language=objc)

@@ -10,6 +10,7 @@ import sys
 DEFERRED = {
     "NSFetchRequest", "NSAsynchronousFetchRequest", "NSAsynchronousFetchResult",
     "NSFetchedResultsController",
+    # Project the delegate separately to recover optionality and nullability.
     "NSFetchedResultsControllerDelegate",
 }
 

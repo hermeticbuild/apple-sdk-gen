@@ -1,6 +1,7 @@
 NSAccessibilityCustomAction
 NSAccessibilityCustomRotor
 NSAccessibilityElement
+NSAccessibilityProtocols
 NSActionCell
 NSAffineTransform
 NSAnimation
@@ -44,6 +45,7 @@ NSDictionaryController
 NSDockTile
 NSDocument
 NSDocumentController
+NSDragging
 NSDraggingItem
 NSDrawer
 NSEPSImageRep
@@ -163,10 +165,13 @@ NSTextAlternatives
 NSTextAttachment
 NSTextCheckingController
 NSTextContainer
+NSTextContentManager
 NSTextFieldCell
 NSTextFinder
+NSTextInputClient
 NSTextInputContext
 NSTextList
+NSTextRange
 NSTextStorage
 NSTextTable
 NSTextView
@@ -192,3 +197,4 @@ NSVisualEffectView
 NSWindowController
 NSWindowRestoration
 NSWorkspace
+NSWritingToolsCoordinator

@@ -1,0 +1,31 @@
+# The pinned .NET binding declares the CloudKit callbacks without individual macOS gates:
+# https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/appkit.cs#L27969-L28008
+# The paired layout delegate pages identify NSAttributedString.Key and record macOS
+# 10.0 for the two original callbacks:
+# https://developer.apple.com/documentation/appkit/nslayoutmanagerdelegate
+--- DocCCompleteProtocols.h
++++ DocCCompleteProtocols.h
+@@ -202,6 +202,6 @@
+ @optional
+-- (NSCloudKitSharingServiceOptions) optionsForSharingService:(NSSharingService * _Nonnull) cloudKitSharingService shareProvider:(NSItemProvider * _Nonnull) provider API_AVAILABLE(macos(10.12));
+-- (void) sharingService:(NSSharingService * _Nonnull) sharingService didCompleteForItems:(NSArray * _Nonnull) items error:(NSError * _Nullable) error API_AVAILABLE(macos(10.8));
+-- (void) sharingService:(NSSharingService * _Nonnull) sharingService didSaveShare:(CKShare * _Nonnull) share API_AVAILABLE(macos(10.8));
+-- (void) sharingService:(NSSharingService * _Nonnull) sharingService didStopSharing:(CKShare * _Nonnull) share API_AVAILABLE(macos(10.8));
++- (NSCloudKitSharingServiceOptions) optionsForSharingService:(NSSharingService * _Nonnull) cloudKitSharingService shareProvider:(NSItemProvider * _Nonnull) provider;
++- (void) sharingService:(NSSharingService * _Nonnull) sharingService didCompleteForItems:(NSArray * _Nonnull) items error:(NSError * _Nullable) error;
++- (void) sharingService:(NSSharingService * _Nonnull) sharingService didSaveShare:(CKShare * _Nonnull) share;
++- (void) sharingService:(NSSharingService * _Nonnull) sharingService didStopSharing:(CKShare * _Nonnull) share;
+ @end
+@@ -229,3 +229,3 @@
+ - (NSRect) layoutManager:(NSLayoutManager * _Nonnull) layoutManager boundingBoxForControlGlyphAtIndex:(NSUInteger) glyphIndex forTextContainer:(NSTextContainer * _Nonnull) textContainer proposedLineFragment:(NSRect) proposedRect glyphPosition:(NSPoint) glyphPosition characterIndex:(NSUInteger) charIndex API_AVAILABLE(macos(10.11));
+-- (void) layoutManager:(NSLayoutManager * _Nonnull) layoutManager didCompleteLayoutForTextContainer:(NSTextContainer * _Nullable) textContainer atEnd:(BOOL) layoutFinishedFlag;
++- (void) layoutManager:(NSLayoutManager * _Nonnull) layoutManager didCompleteLayoutForTextContainer:(NSTextContainer * _Nullable) textContainer atEnd:(BOOL) layoutFinishedFlag API_AVAILABLE(macos(10.0));
+ - (CGFloat) layoutManager:(NSLayoutManager * _Nonnull) layoutManager lineSpacingAfterGlyphAtIndex:(NSUInteger) glyphIndex withProposedLineFragmentRect:(NSRect) rect API_AVAILABLE(macos(10.11));
+@@ -238,5 +238,5 @@
+ - (NSControlCharacterAction) layoutManager:(NSLayoutManager * _Nonnull) layoutManager shouldUseAction:(NSControlCharacterAction) action forControlCharacterAtIndex:(NSUInteger) charIndex API_AVAILABLE(macos(10.11));
+-- (NSDictionary<NSString *,id> * _Nullable) layoutManager:(NSLayoutManager * _Nonnull) layoutManager shouldUseTemporaryAttributes:(NSDictionary<NSString *,id> * _Nonnull) attrs forDrawingToScreen:(BOOL) toScreen atCharacterIndex:(NSUInteger) charIndex effectiveRange:(NSRangePointer _Nullable) effectiveCharRange API_AVAILABLE(macos(10.5));
++- (NSDictionary<NSAttributedStringKey,id> * _Nullable) layoutManager:(NSLayoutManager * _Nonnull) layoutManager shouldUseTemporaryAttributes:(NSDictionary<NSAttributedStringKey,id> * _Nonnull) attrs forDrawingToScreen:(BOOL) toScreen atCharacterIndex:(NSUInteger) charIndex effectiveRange:(NSRangePointer _Nullable) effectiveCharRange API_AVAILABLE(macos(10.5));
+ - (void) layoutManager:(NSLayoutManager * _Nonnull) layoutManager textContainer:(NSTextContainer * _Nonnull) textContainer didChangeGeometryFromSize:(NSSize) oldSize API_AVAILABLE(macos(10.11));
+-- (void) layoutManagerDidInvalidateLayout:(NSLayoutManager * _Nonnull) sender;
++- (void) layoutManagerDidInvalidateLayout:(NSLayoutManager * _Nonnull) sender API_AVAILABLE(macos(10.0));
+ @end

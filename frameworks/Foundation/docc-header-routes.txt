@@ -30,6 +30,7 @@ NSExtensionItem
 NSExtensionRequestHandling
 NSFileCoordinator
 NSFileManager
+NSFilePresenter
 NSFileVersion
 NSFileWrapper
 NSHTTPCookie
@@ -66,6 +67,7 @@ NSPortCoder
 NSPortMessage
 NSPortNameServer
 NSPredicate
+NSPredicateValidating
 NSProcessInfo
 NSProgress
 NSProtocolChecker
@@ -77,6 +79,7 @@ NSScriptCommand
 NSScriptCommandDescription
 NSScriptExecutionContext
 NSScriptSuiteRegistry
+NSSpellServer
 NSStream
 NSTask
 NSTextCheckingResult

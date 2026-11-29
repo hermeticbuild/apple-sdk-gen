@@ -1,0 +1,1 @@
+NSFetchedResultsControllerDelegate ?-controller:didChangeContentWithDifference: ?-controller:didChangeContentWithSnapshot: ?-controller:didChangeObject:atIndexPath:forChangeType:newIndexPath: ?-controller:didChangeSection:atIndex:forChangeType: ?-controller:sectionIndexTitleForSectionName: ?-controllerDidChangeContent: ?-controllerWillChangeContent:
