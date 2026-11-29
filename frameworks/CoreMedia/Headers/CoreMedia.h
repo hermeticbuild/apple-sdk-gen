@@ -39,5 +39,3 @@ CF_EXPORT CMVideoDimensions CMVideoFormatDescriptionGetDimensions(CMVideoFormatD
 CF_EXPORT CVImageBufferRef CMSampleBufferGetImageBuffer(CMSampleBufferRef buffer);
 CF_EXPORT CMTime CMSampleBufferGetOutputPresentationTimeStamp(CMSampleBufferRef buffer);
 CF_EXTERN_C_END
-
-#include <CoreMedia/DocCExterns.h>
