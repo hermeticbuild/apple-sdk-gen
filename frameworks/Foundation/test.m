@@ -1,5 +1,8 @@
 #import <Foundation/NSRange.h>
 #import <Foundation/NSString.h>
+#import <Foundation/NSOperation.h>
+#import <Foundation/NSPersonNameComponents.h>
+#import <Foundation/NSSortDescriptor.h>
 #import <Foundation/Foundation.h>
 
 _Static_assert(sizeof(NSRange) == 2 * sizeof(unsigned long), "NSRange ABI");
@@ -29,9 +32,18 @@ int main(void) {
         NSData *data = [NSData dataWithBytes:&byte length:1];
         NSError *error = [NSError errorWithDomain:@"sdk.probe" code:7 userInfo:nil];
         NSURL *url = [NSURL URLWithString:@"file:///tmp/sdk-probe"];
+        NSOperation *operation = [[NSOperation alloc] init];
+        operation.qualityOfService = NSQualityOfServiceUtility;
+        operation.queuePriority = NSOperationQueuePriorityHigh;
+        NSSortDescriptor *sort = [NSSortDescriptor sortDescriptorWithKey:@"name" ascending:YES];
+        NSPersonNameComponents *person = [[NSPersonNameComponents alloc] init];
+        person.givenName = @"Test";
         return data.length != 1 || ((const unsigned char *)data.bytes)[0] != byte ||
                error.code != 7 || ![error.domain isEqualToString:@"sdk.probe"] ||
                !url.isFileURL || ![url.path isEqualToString:@"/tmp/sdk-probe"] ||
+               operation.qualityOfService != NSQualityOfServiceUtility ||
+               operation.queuePriority != NSOperationQueuePriorityHigh || !sort.ascending ||
+               ![person.givenName isEqualToString:@"Test"] ||
                [NSNumber numberWithInt:7].integerValue != 7 ||
                [NSDate dateWithTimeIntervalSince1970:42.5].timeIntervalSince1970 != 42.5;
     }
