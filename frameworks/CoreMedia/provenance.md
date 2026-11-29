@@ -56,7 +56,7 @@ declarations. The raw umbrella expands the first two into inline functions
 and leaves the storage class implicit on the third. CoreMedia's composed
 stub exports all three.
 
-- [Audio-device clock](https://developer.apple.com/documentation/coremedia/cmaudiodeviceclockgetaudiodevice?language=objc)
+- [Audio-device clock](https://developer.apple.com/documentation/coremedia/cmaudiodeviceclockgetaudiodevice(_:deviceuidout:deviceidout:trackingdefaultdeviceout:)?language=objc)
 - [Buffer callbacks](https://developer.apple.com/documentation/coremedia/cmbuffercallbacks?language=objc)
 - [Time mapping](https://developer.apple.com/documentation/coremedia/cmtimemapping?language=objc)
 - [Time functions](https://developer.apple.com/documentation/coremedia/cmtime-api?language=objc)
