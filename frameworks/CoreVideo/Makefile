@@ -1,4 +1,6 @@
 CORE_VIDEO_STAGE = $(STAGE)/CoreVideo.framework
+CORE_VIDEO_DOCC_RECORDS = CVTime CVSMPTETime CVTimeStamp CVPlanarComponentInfo \
+	CVPlanarPixelBufferInfo CVPlanarPixelBufferInfo_YCbCrBiPlanar CVPlanarPixelBufferInfo_YCbCrPlanar
 CORE_VIDEO_DOCC_C_TYPES = \
 	CVDisplayLinkRef CVMetalBufferRef CVMetalBufferCacheRef CVOpenGLBufferRef CVOpenGLBufferPoolRef \
 	CVOpenGLTextureRef CVOpenGLTextureCacheRef CVPixelBufferPoolRef
@@ -12,6 +14,7 @@ CoreVideo: require-stage CoreFoundation-versioned-tbd
 	$(call stage-framework-headers,CoreVideo,CVBase CVBuffer CVImageBuffer CVPixelBuffer CVPixelBufferPool CVReturn $(if $(call generated-bundle,CoreVideo),CVPixelFormatDescription DocCExterns))
 	$(if $(call generated-bundle,CoreVideo),$(call install-docc-externs,CoreVideo,--c-typedefs $(CORE_VIDEO_DOCC_C_TYPES) --void-prototypes $(CORE_VIDEO_DOCC_NO_ARGS)))
 	$(if $(call generated-bundle,CoreVideo),patch -f -s -F 0 -V none "$(CORE_VIDEO_STAGE)/Headers/DocCExterns.h" CoreVideo/docc-externs.patch)
+	$(if $(call generated-bundle,CoreVideo),$(call append-docc-records,CoreVideo,$(CORE_VIDEO_DOCC_RECORDS)))
 	$(call installapi,-F "$(STAGE)" \
 		-install_name /System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo \
 		-extra-public-header "$(CORE_VIDEO_STAGE)/Headers/CoreVideo.h" \
