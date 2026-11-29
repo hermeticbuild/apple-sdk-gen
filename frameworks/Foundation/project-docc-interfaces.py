@@ -18,7 +18,8 @@ def project(source: str) -> str:
     declarations = ["/* Generated from the pinned DocC snapshot. */", "#pragma once"]
     declarations.append(require_one(source, r"^@class NSCoder;$", "NSCoder"))
     declarations.append(require_one(source, r"^@class NSExtensionContext;$", "NSExtensionContext"))
-    for name in ("NSCoding", "NSSecureCoding", "NSExtensionRequestHandling"):
+    declarations.append(require_one(source, r"^typedef struct _NSZone NSZone [^\n]*;$", "NSZone"))
+    for name in ("NSCoding", "NSSecureCoding", "NSExtensionRequestHandling", "NSCopying", "NSMutableCopying"):
         declarations.append(require_one(
             source,
             rf"^API_AVAILABLE\([^\n]*\)\n@protocol {name}(?: <\w+>)?\n.*?^@end$",

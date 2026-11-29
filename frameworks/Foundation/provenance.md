@@ -136,7 +136,7 @@ in Objective-C++.
 - [Pinned GNUstep Foundation headers](https://github.com/gnustep/libs-base/tree/085531c9ea5aa228f0e37ad96ee8fa5c8182004a/Headers/Foundation)
 - [Pinned .NET Foundation bindings](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/Foundation/Enums.cs)
 
-The coding and extension protocols come from the complete Objective-C DocC
+The coding, copying and extension protocols and the opaque NSZone typedef come from the Objective-C DocC
 protocol declarations. Audio unit presets, parameters and extension factories
 refer to these protocols.
 [NSCoding](https://developer.apple.com/documentation/foundation/nscoding) ·
