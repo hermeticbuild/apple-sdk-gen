@@ -1,0 +1,5 @@
+CFFileSecurityClearOptions options
+CFStringTokenizerTokenType options
+CFURLEnumeratorOptions options
+CFURLEnumeratorResult
+CGRectEdge

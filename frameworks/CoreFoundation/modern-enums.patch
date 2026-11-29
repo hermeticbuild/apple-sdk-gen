@@ -4,12 +4,15 @@ https://github.com/swiftlang/swift-corelibs-foundation/blob/c078b15534d3463a0368
 https://github.com/swiftlang/swift-corelibs-foundation/blob/c078b15534d3463a0368b03ae3eee8504dbd8311/CoreFoundation/URL.subproj/CFURL.h
 The ARM64 mach architecture uses the native value in the .NET CoreFoundation binding.
 https://github.com/dotnet/macios/blob/3009694c636914dfae3893a8bc34f1d88d98532e/src/CoreFoundation/Architecture.cs
+The day-of-year bit is asserted by PyObjC and documented for macOS 15.
+https://github.com/ronaldoussoren/pyobjc/blob/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-Cocoa/PyObjCTest/test_cfcalendar.py
+https://developer.apple.com/documentation/corefoundation/cfcalendarunit/dayofyear?language=objc
 --- a/Headers/CFBundle.h
 +++ b/Headers/CFBundle.h
 @@ -269 +269,2 @@
 -    kCFBundleExecutableArchitecturePPC64    = 0x01000012
 +    kCFBundleExecutableArchitecturePPC64    = 0x01000012,
-+    kCFBundleExecutableArchitectureARM64    = 0x0100000c
++    kCFBundleExecutableArchitectureARM64 API_AVAILABLE(macos(11.0), ios(14.0), tvos(14.0), watchos(7.0)) = 0x0100000c
 --- a/Headers/CFDateFormatter.h
 +++ b/Headers/CFDateFormatter.h
 @@ -55,0 +56,19 @@
@@ -47,3 +50,7 @@ https://github.com/dotnet/macios/blob/3009694c636914dfae3893a8bc34f1d88d98532e/s
 +    kCFURLBookmarkCreationWithoutImplicitSecurityScope  API_AVAILABLE(macos(10.7), ios(5.0), watchos(2.0), tvos(9.0)) = (1 << 29),
 @@ -1097,0 +1099 @@
 +    kCFURLBookmarkResolutionWithoutImplicitStartAccessing API_AVAILABLE(macos(11.2), ios(14.2), watchos(7.2), tvos(14.2)) = ( 1 << 15 ),
+--- a/Headers/CFCalendar.h
++++ b/Headers/CFCalendar.h
+@@ -95,0 +96,1 @@
++	kCFCalendarUnitDayOfYear API_AVAILABLE(macos(15.0), ios(18.0), tvos(18.0), watchos(11.0), visionos(2.0)) = (1UL << 16),

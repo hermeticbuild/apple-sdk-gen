@@ -1,0 +1,11 @@
+# https://github.com/ronaldoussoren/pyobjc/blob/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-Cocoa/PyObjCTest/test_cffiledescriptor.py
+# https://github.com/ronaldoussoren/pyobjc/blob/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-Cocoa/PyObjCTest/test_cfstringtokenizer.py
+kCFFileDescriptorReadCallBack 1
+kCFFileDescriptorWriteCallBack 2
+kCFStringTokenizerAttributeLanguage 131072
+kCFStringTokenizerAttributeLatinTranscription 65536
+kCFStringTokenizerUnitLineBreak 3
+kCFStringTokenizerUnitParagraph 2
+kCFStringTokenizerUnitSentence 1
+kCFStringTokenizerUnitWord 0
+kCFStringTokenizerUnitWordBoundary 4
