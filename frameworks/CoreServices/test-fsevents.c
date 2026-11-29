@@ -1,4 +1,9 @@
+#if __has_feature(modules)
+#include <CoreFoundation/CoreFoundation.h>
+@import CoreServices.FSEvents;
+#else
 #include <CoreServices/CoreServices.h>
+#endif
 #include <stddef.h>
 
 _Static_assert(sizeof(FSEventStreamEventId) == 8, "event ID ABI");
