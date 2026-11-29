@@ -16,3 +16,7 @@ typedef struct AudioStreamBasicDescription {
     UInt32 mBitsPerChannel;
     UInt32 mReserved;
 } AudioStreamBasicDescription;
+
+#if __has_include(<CoreAudioTypes/DocCEnums.h>) && __has_include(<CoreFoundation/CFAvailability.h>)
+#include <CoreAudioTypes/DocCEnums.h>
+#endif
