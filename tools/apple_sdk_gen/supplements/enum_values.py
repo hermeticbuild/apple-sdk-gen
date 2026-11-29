@@ -106,6 +106,11 @@ KNOWN_ENUM_VALUES: dict[str, str] = {
     "NSSnapshotEventUndoInsertion": "2",
     "NSSnapshotEventUndoUpdate": "8",
 
+    # MIT-licensed macios src/AudioUnit/AUEnums.cs, AUAudioUnitBusType.
+    # https://github.com/dotnet/macios/blob/36c7da52d3f0a7d66adca044040db5eb6231f5bd/src/AudioUnit/AUEnums.cs
+    "AUAudioUnitBusTypeInput": "1",
+    "AUAudioUnitBusTypeOutput": "2",
+
     # AppKit event values corroborated by the GNUstep compatibility headers.
     # https://github.com/gnustep/libs-gui/blob/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit/NSEvent.h
     # https://github.com/gnustep/libs-gui/blob/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit/NSRunningApplication.h

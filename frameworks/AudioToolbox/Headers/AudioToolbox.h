@@ -44,3 +44,7 @@ extern OSStatus AudioComponentInstanceDispose(AudioComponentInstance instance);
 #include <stdio.h>
 #include <AudioToolbox/DocCExterns.h>
 #endif
+
+#if __has_include(<AudioToolbox/DocCAudioUnit.h>)
+#include <AudioToolbox/DocCAudioUnit.h>
+#endif

@@ -1,0 +1,9 @@
+AUAudioUnit .AudioUnitMIDIProtocol -disableProfile:cable:onChannel:error: -enableProfile:cable:onChannel:error: .hostMIDIProtocol .inputHandler .internalRenderBlock .musicalContextBlock .osWorkgroup .outputProvider .profileChangedBlock -profileStateForCable:channel: .renderBlock .renderContextObserver -requestViewControllerWithCompletionHandler: .scheduleMIDIEventBlock .scheduleParameterBlock -selectViewConfiguration: -supportedViewConfigurations: -tokenByAddingRenderObserver: .transportStateBlock
+AUAudioUnitBus
+AUAudioUnitBusArray <NSFastEnumeration>
+AUAudioUnitPreset <NSSecureCoding>
+AUAudioUnitV2Bridge
+AUParameter <NSSecureCoding>
+AUParameterGroup <NSSecureCoding>
+AUParameterNode
+AUParameterTree <NSSecureCoding>

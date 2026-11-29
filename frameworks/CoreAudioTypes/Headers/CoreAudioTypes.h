@@ -2,6 +2,8 @@
 #include <MacTypes.h>
 #include <os/availability.h>
 
+typedef UInt32 AudioChannelLabel API_AVAILABLE(macos(10.2));
+typedef UInt32 AudioChannelLayoutTag API_AVAILABLE(macos(10.2));
 typedef UInt32 AudioFormatID;
 typedef UInt32 AudioFormatFlags;
 
@@ -19,4 +21,5 @@ typedef struct AudioStreamBasicDescription {
 
 #if __has_include(<CoreAudioTypes/DocCEnums.h>) && __has_include(<CoreFoundation/CFAvailability.h>)
 #include <CoreAudioTypes/DocCEnums.h>
+#include <CoreAudioTypes/DocCAudioRecords.h>
 #endif

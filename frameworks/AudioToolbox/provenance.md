@@ -34,3 +34,19 @@ exposes the shared C declarations through its AudioToolbox include.
 
 - [Pinned PyObjC AudioToolbox tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-AudioToolbox/PyObjCTest)
 - [Pinned .NET AudioUnit enum values](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/AudioUnit/AUEnums.cs)
+
+The audio unit projection reads the pinned DocC declarations for the two MIDI
+output block typedefs, the audio unit and parameter class hierarchy and the members listed by that hierarchy.
+Signatures depending on unpublished types in the local audio profile stay
+out of that header. The view-configuration category belongs to CoreAudioKit.
+The Objective-C class and block signatures enable AVFAudio clients, including
+the speech provider subclass. Five protocol conformances and the two bus
+direction values use the MIT-licensed .NET bindings at revision
+`36c7da52d3f0a7d66adca044040db5eb6231f5bd`. The runtime test checks the
+class hierarchy, reads and writes an audio unit preset, and constructs a
+parameter tree.
+[Native audio unit bindings](https://github.com/dotnet/macios/blob/36c7da52d3f0a7d66adca044040db5eb6231f5bd/src/audiounit.cs)
+· [Bus type values](https://github.com/dotnet/macios/blob/36c7da52d3f0a7d66adca044040db5eb6231f5bd/src/AudioUnit/AUEnums.cs)
+[AUAudioUnit](https://developer.apple.com/documentation/audiotoolbox/auaudiounit)
+· [MIDI event list block](https://developer.apple.com/documentation/audiotoolbox/aumidieventlistblock)
+· [Speech provider](https://developer.apple.com/documentation/avfaudio/avspeechsynthesisprovideraudiounit)

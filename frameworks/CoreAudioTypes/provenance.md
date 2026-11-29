@@ -26,3 +26,12 @@ combinable masks in C++.
 
 - [Pinned PyObjC CoreAudio tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-CoreAudio/PyObjCTest)
 - [Pinned .NET CoreAudio types](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/AudioToolbox/AudioType.cs)
+
+The pinned C-family pages declare AudioChannelLabel and AudioChannelLayoutTag
+as UInt32, introduced in macOS 10.2. The same record generator assembles
+AudioChannelDescription, AudioChannelLayout, SMPTETime and AudioTimeStamp
+from the component member pages. Their enum-typed members use the
+DocCEnums header provided by the complete framework build.
+[Channel label](https://developer.apple.com/documentation/coreaudiotypes/audiochannellabel)
+· [Layout tag](https://developer.apple.com/documentation/coreaudiotypes/audiochannellayouttag)
+· [Time stamp](https://developer.apple.com/documentation/coreaudiotypes/audiotimestamp)
