@@ -19,6 +19,7 @@ typedef const struct CGPath *CGPathRef;
 #endif
 
 @class NSApplication, NSButton, NSEvent, NSGraphicsContext, NSImageRep, NSPasteboard, NSScreen, NSWindow;
+@protocol NSWindowDelegate;
 
 typedef NSInteger NSApplicationActivationPolicy;
 typedef NSInteger NSLineBreakMode;
@@ -241,6 +242,7 @@ enum {
 @end
 
 @interface NSWindow : NSResponder
+@property (weak, nullable) id<NSWindowDelegate> delegate;
 + (CGFloat)minFrameWidthWithTitle:(NSString *)title styleMask:(NSWindowStyleMask)styleMask;
 - (instancetype)initWithContentRect:(NSRect)rect styleMask:(NSWindowStyleMask)styleMask
                              backing:(NSBackingStoreType)backing defer:(BOOL)defer screen:(NSScreen *)screen;
@@ -270,4 +272,5 @@ enum {
 #include <AppKit/DocCEnums.h>
 #include <AppKit/DocCExterns.h>
 #include <AppKit/DocCInterfaces.h>
+#include <AppKit/DocCProtocols.h>
 #endif

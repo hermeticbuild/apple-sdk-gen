@@ -170,3 +170,9 @@ layout priority uses the scalar type corroborated by GNUstep.
 - [Apple AppKit Objective-C documentation](https://developer.apple.com/documentation/appkit?language=objc)
 - [Apple CoreGraphics Objective-C documentation](https://developer.apple.com/documentation/coregraphics?language=objc)
 - [Pinned GNUstep NSLayoutConstraint header](https://github.com/gnustep/libs-gui/blob/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit/NSLayoutConstraint.h)
+
+The [protocol selection](docc-protocols.txt) uses the pinned DocC member
+pages for Objective-C types and required or optional status. Protocols
+whose parent protocols or required members cannot be represented stay
+outside the projection. Native protocol metadata corroborates the
+selected requirement kinds.
