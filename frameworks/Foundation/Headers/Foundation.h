@@ -64,16 +64,17 @@ typedef NSString *NSErrorUserInfoKey;
 typedef NSString *NSNotificationName;
 typedef NSString *NSRunLoopMode;
 typedef NSUInteger NSStringEncoding;
-typedef NSInteger NSComparisonResult;
+typedef NS_ENUM(NSInteger, NSComparisonResult) {
+    NSOrderedAscending = -1,
+    NSOrderedSame = 0,
+    NSOrderedDescending = 1,
+};
 typedef unsigned short unichar;
 typedef NSComparisonResult (^NSComparator)(id left, id right);
 
 #import <Foundation/DocCEnums.h>
 
 enum {
-    NSOrderedAscending = -1,
-    NSOrderedSame = 0,
-    NSOrderedDescending = 1,
     NSASCIIStringEncoding = 1,
     NSUTF8StringEncoding = 4,
 };
