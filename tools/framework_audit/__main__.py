@@ -289,6 +289,7 @@ def main():
     output = args.output / "frameworks"
     output.mkdir()
     inputs = {side: input_identity(root) for side, root in zip(("reference", "composed", "generated"), roots)}
+    inputs["target"] = args.target
     (args.output / "inputs.json").write_text(json.dumps(inputs, indent=2, sort_keys=True) + "\n")
     if scope is not None:
         (args.output / "scope.json").write_text(json.dumps(scope, indent=2, sort_keys=True) + "\n")
