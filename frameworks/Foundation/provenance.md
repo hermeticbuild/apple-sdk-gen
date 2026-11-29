@@ -185,3 +185,10 @@ integer mask semantics in Objective-C++.
 
 - [Additional overlay enum values](../foundation_appkit_enum_values.py)
 - [Pinned PyObjC Foundation and AppKit tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-Cocoa/PyObjCTest)
+
+The [public header routes](docc-header-routes.txt) use paths present in the
+pinned GNUstep Foundation headers. Each selected route exposes an existing
+Foundation class member or complete protocol. Typed direct-include probes
+compare the generated and native routes.
+
+- [Pinned GNUstep Foundation header paths](https://github.com/gnustep/libs-base/tree/085531c9ea5aa228f0e37ad96ee8fa5c8182004a/Headers/Foundation)
