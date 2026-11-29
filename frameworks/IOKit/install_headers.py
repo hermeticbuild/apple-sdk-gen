@@ -7,8 +7,20 @@ import subprocess
 import sys
 
 
-SUBMODULES = ("audio", "kext", "ps", "pwr_mgt")
+SUBMODULES = ("audio", "avc", "firewire", "graphics", "hid", "hidsystem", "i2c",
+              "kext", "network", "ps", "pwr_mgt", "sbp2", "storage")
 AUDIO_FAMILY_HEADERS = {"IOAudioDefines.h", "IOAudioTypes.h"}
+KERNEL_FILTERED_PROJECTS = {"IOBDStorageFamily", "IOCDStorageFamily", "IODVDStorageFamily",
+                            "IONetworkingFamily", "IOStorageFamily"}
+
+
+def install_header(source: Path, destination: Path, *unifdef_flags: str) -> None:
+    if not unifdef_flags:
+        shutil.copyfile(source, destination)
+        return
+    result = subprocess.run(["/usr/bin/unifdef", *unifdef_flags, "-o", destination, source])
+    if result.returncode not in (0, 1):
+        result.check_returncode()
 
 
 def install(sources: Path, xnu_headers: Path, framework: Path) -> None:
@@ -22,8 +34,14 @@ def install(sources: Path, xnu_headers: Path, framework: Path) -> None:
         block = re.search(rf"^  explicit module {name} \{{\n.*?^  \}}", source_map, re.M | re.S)
         if block is None:
             raise ValueError(f"missing upstream IOKit submodule: {name}")
-        sections.append(block[0])
+        section = block[0]
+        if name == "storage":
+            # The distribution does not supply the standalone ATA client headers.
+            section = re.sub(r"\n    explicit module ata \{\n.*?\n    \}\n", "\n", section, flags=re.S)
+        sections.append(section)
     module_map = "\n\n".join(sections) + "\n}\n"
+    additional_headers = dict(line.split("\t") for line in
+                              Path(__file__).with_name("additional-headers.tsv").read_text().splitlines())
 
     for header in map(Path, re.findall(r'^ +header "([\w/.]+\.h)"$', module_map, re.M)):
         destination = framework / "Headers" / header
@@ -32,13 +50,18 @@ def install(sources: Path, xnu_headers: Path, framework: Path) -> None:
             shutil.copyfile(xnu_headers / header, destination)
         elif header.parent == Path("audio") and header.name in AUDIO_FAMILY_HEADERS:
             shutil.copyfile(sources / "IOAudioFamily" / header.name, destination)
+        elif relative := additional_headers.pop(header.as_posix(), None):
+            source = Path(relative)
+            flags = ("-UKERNEL",) if source.parts[0] in KERNEL_FILTERED_PROJECTS else ()
+            install_header(sources / source, destination, *flags)
         else:
             source = iokit_user / header.name
             if header.parent != Path("."):
                 source = iokit_user / f"{header.parent.name}.subproj" / header.name
-            result = subprocess.run(["/usr/bin/unifdef", "-UBUILDING_LIBKEXT", "-o", destination, source])
-            if result.returncode not in (0, 1):
-                result.check_returncode()
+            install_header(source, destination, "-UBUILDING_LIBKEXT")
+
+    if additional_headers:
+        raise ValueError(f"IOKit public sources missing from module map: {', '.join(additional_headers)}")
 
     (framework / "Modules").mkdir(parents=True, exist_ok=True)
     (framework / "Modules/module.modulemap").write_text(module_map)
