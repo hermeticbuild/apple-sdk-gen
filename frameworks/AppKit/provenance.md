@@ -191,3 +191,9 @@ introductions.
 
 - [Additional overlay enum values](../foundation_appkit_enum_values.py)
 - [Pinned PyObjC Foundation and AppKit tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-Cocoa/PyObjCTest)
+
+The additional AppKit externs use the pinned Objective-C DocC signatures,
+the documented `NSFontWidth` scalar, and Khronos's `GLint` scalar.
+GNUstep declarations, published
+Swift signatures, and PyObjC calls corroborate the zero-parameter APIs,
+which get explicit `(void)` C prototypes.
