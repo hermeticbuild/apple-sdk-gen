@@ -58,3 +58,10 @@ MusicEventUserData
 MusicTrackLoopInfo
 NoteParamsControlValue
 ParameterEvent
+AUHostIdentifier
+AudioFileMarker
+AudioFileMarkerList
+AudioUnitParameterValueTranslation
+AudioUnitPresetMAS_Settings
+MusicDeviceNoteParams
+ExtendedNoteOnEvent
