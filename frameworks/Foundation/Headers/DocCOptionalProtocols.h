@@ -13,7 +13,7 @@ NS_ASSUME_NONNULL_BEGIN
 @optional
 @property (copy, readonly, nullable) NSURL *primaryPresentedItemURL API_AVAILABLE(macos(10.8));
 @property (strong, readonly) NSSet<NSURLResourceKey> * _Nonnull observedPresentedItemUbiquityAttributes
-    API_AVAILABLE(macos(10.13));
+    __attribute__((availability(macos, introduced=10.13)));
 - (void)accommodatePresentedItemDeletionWithCompletionHandler:(void (^)(NSError * _Nullable))completionHandler;
 - (void)accommodatePresentedItemEvictionWithCompletionHandler:(void (^)(NSError * _Nullable))completionHandler
     API_AVAILABLE(macos(14.4));
@@ -45,34 +45,6 @@ NS_ASSUME_NONNULL_BEGIN
 @optional
 - (id)metadataQuery:(NSMetadataQuery *)query replacementObjectForResultObject:(NSMetadataItem *)result;
 - (id)metadataQuery:(NSMetadataQuery *)query replacementValueForAttribute:(NSString *)attribute value:(id)value;
-@end
-
-API_AVAILABLE(macos(10.2))
-@protocol NSNetServiceBrowserDelegate <NSObject>
-@optional
-- (void)netServiceBrowser:(NSNetServiceBrowser *)browser didFindDomain:(NSString *)domain moreComing:(BOOL)moreComing;
-- (void)netServiceBrowser:(NSNetServiceBrowser *)browser didFindService:(NSNetService *)service moreComing:(BOOL)moreComing;
-- (void)netServiceBrowser:(NSNetServiceBrowser *)browser didNotSearch:(NSDictionary<NSString *, NSNumber *> *)error;
-- (void)netServiceBrowser:(NSNetServiceBrowser *)browser didRemoveDomain:(NSString *)domain moreComing:(BOOL)moreComing;
-- (void)netServiceBrowser:(NSNetServiceBrowser *)browser didRemoveService:(NSNetService *)service moreComing:(BOOL)moreComing;
-- (void)netServiceBrowserDidStopSearch:(NSNetServiceBrowser *)browser;
-- (void)netServiceBrowserWillSearch:(NSNetServiceBrowser *)browser;
-@end
-
-API_AVAILABLE(macos(10.2))
-@protocol NSNetServiceDelegate <NSObject>
-@optional
-- (void)netService:(NSNetService *)sender
-    didAcceptConnectionWithInputStream:(NSInputStream *)inputStream
-                          outputStream:(NSOutputStream *)outputStream API_AVAILABLE(macos(10.9));
-- (void)netService:(NSNetService *)sender didNotPublish:(NSDictionary<NSString *, NSNumber *> *)error;
-- (void)netService:(NSNetService *)sender didNotResolve:(NSDictionary<NSString *, NSNumber *> *)error;
-- (void)netService:(NSNetService *)sender didUpdateTXTRecordData:(NSData *)data;
-- (void)netServiceDidPublish:(NSNetService *)sender;
-- (void)netServiceDidResolveAddress:(NSNetService *)sender;
-- (void)netServiceDidStop:(NSNetService *)sender;
-- (void)netServiceWillPublish:(NSNetService *)sender;
-- (void)netServiceWillResolve:(NSNetService *)sender;
 @end
 
 API_AVAILABLE(macos(26.4))
@@ -122,85 +94,6 @@ typedef uint64_t NSTextCheckingTypes;
 - (nullable NSArray<NSString *> *)spellServer:(NSSpellServer *)sender
                          suggestGuessesForWord:(NSString *)word
                                     inLanguage:(NSString *)language;
-@end
-
-API_AVAILABLE(macos(10.2))
-@protocol NSURLAuthenticationChallengeSender <NSObject>
-@required
-- (void)cancelAuthenticationChallenge:(NSURLAuthenticationChallenge *)challenge;
-- (void)continueWithoutCredentialForAuthenticationChallenge:(NSURLAuthenticationChallenge *)challenge;
-- (void)useCredential:(NSURLCredential *)credential forAuthenticationChallenge:(NSURLAuthenticationChallenge *)challenge;
-
-@optional
-- (void)performDefaultHandlingForAuthenticationChallenge:(NSURLAuthenticationChallenge *)challenge;
-- (void)rejectProtectionSpaceAndContinueWithChallenge:(NSURLAuthenticationChallenge *)challenge;
-@end
-
-API_AVAILABLE(macos(10.2))
-@protocol NSURLConnectionDownloadDelegate <NSURLConnectionDelegate>
-@required
-- (void)connectionDidFinishDownloading:(NSURLConnection *)connection destinationURL:(NSURL *)destinationURL;
-
-@optional
-- (void)connection:(NSURLConnection *)connection
-       didWriteData:(long long)bytesWritten
-  totalBytesWritten:(long long)totalBytesWritten
- expectedTotalBytes:(long long)expectedTotalBytes;
-- (void)connectionDidResumeDownloading:(NSURLConnection *)connection
-                      totalBytesWritten:(long long)totalBytesWritten
-                     expectedTotalBytes:(long long)expectedTotalBytes;
-@end
-
-API_AVAILABLE(macos(10.2))
-@protocol NSURLDownloadDelegate <NSObject>
-@optional
-- (BOOL)download:(NSURLDownload *)download canAuthenticateAgainstProtectionSpace:(NSURLProtectionSpace *)protectionSpace;
-- (void)download:(NSURLDownload *)download decideDestinationWithSuggestedFilename:(NSString *)filename;
-- (void)download:(NSURLDownload *)download didCancelAuthenticationChallenge:(NSURLAuthenticationChallenge *)challenge;
-- (void)download:(NSURLDownload *)download didCreateDestination:(NSString *)path;
-- (void)download:(NSURLDownload *)download didFailWithError:(NSError *)error;
-- (void)download:(NSURLDownload *)download didReceiveAuthenticationChallenge:(NSURLAuthenticationChallenge *)challenge;
-- (void)download:(NSURLDownload *)download didReceiveResponse:(NSURLResponse *)response;
-- (void)download:(NSURLDownload *)download didReceiveDataOfLength:(NSUInteger)length;
-- (BOOL)download:(NSURLDownload *)download shouldDecodeSourceDataOfMIMEType:(NSString *)mimeType;
-- (void)download:(NSURLDownload *)download willResumeWithResponse:(NSURLResponse *)response fromByte:(long long)startingByte;
-- (nullable NSURLRequest *)download:(NSURLDownload *)download
-                     willSendRequest:(NSURLRequest *)request
-                    redirectResponse:(nullable NSURLResponse *)redirectResponse;
-- (void)downloadDidBegin:(NSURLDownload *)download;
-- (void)downloadDidFinish:(NSURLDownload *)download;
-- (BOOL)downloadShouldUseCredentialStorage:(NSURLDownload *)download;
-@end
-
-API_AVAILABLE(macos(10.9))
-@protocol NSURLSessionDownloadDelegate <NSURLSessionTaskDelegate>
-@required
-- (void)URLSession:(NSURLSession *)session
-        downloadTask:(NSURLSessionDownloadTask *)downloadTask
-    didFinishDownloadingToURL:(NSURL *)location;
-
-@optional
-- (void)URLSession:(NSURLSession *)session
-         downloadTask:(NSURLSessionDownloadTask *)downloadTask
-    didResumeAtOffset:(int64_t)offset
-   expectedTotalBytes:(int64_t)expectedTotalBytes;
-- (void)URLSession:(NSURLSession *)session
-                  downloadTask:(NSURLSessionDownloadTask *)downloadTask
-                   didWriteData:(int64_t)bytesWritten
-              totalBytesWritten:(int64_t)totalBytesWritten
-      totalBytesExpectedToWrite:(int64_t)totalBytesExpectedToWrite;
-@end
-
-API_AVAILABLE(macos(10.15))
-@protocol NSURLSessionWebSocketDelegate <NSURLSessionTaskDelegate>
-@optional
-- (void)URLSession:(NSURLSession *)session
-      webSocketTask:(NSURLSessionWebSocketTask *)webSocketTask
-   didCloseWithCode:(NSURLSessionWebSocketCloseCode)closeCode
-              reason:(nullable NSData *)reason;
-- (void)URLSession:(NSURLSession *)session
-        webSocketTask:(NSURLSessionWebSocketTask *)webSocketTask
-    didOpenWithProtocol:(nullable NSString *)protocol;
 @end
 
 NS_ASSUME_NONNULL_END
