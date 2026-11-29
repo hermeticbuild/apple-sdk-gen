@@ -830,6 +830,37 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn('textual header "AVAudioSessionRoute.h"', modulemap)
 
     @unittest.skipUnless(CLANG, "requires Clang")
+    async def test_renders_names_inside_block_property_declarators(self):
+        owner = "/documentation/foundation/operation"
+        docc = DocC({
+            owner: {
+                **page("Operation", "class", declaration("@interface Operation")),
+                "topicSections": [{"identifiers": ["completion", "alreadyNamed"]}],
+                "references": {
+                    member: {"kind": "symbol", "role": "symbol", "url": f"{owner}/{member}"}
+                    for member in ("completion", "alreadyNamed")
+                },
+            },
+            f"{owner}/completion": page("completion", "property", declaration(
+                "@property (copy, nullable) void (^)(int, void (^_Nonnull)(int)) completion;")),
+            f"{owner}/alreadyNamed": page("alreadyNamed", "property", declaration(
+                "@property (copy, nullable) void (^alreadyNamed)(int);")),
+        })
+        with tempfile.TemporaryDirectory() as directory:
+            header = assemble_header(Path(directory), "macos", await docc.symbols())
+            result = subprocess.run(
+                [CLANG, "-target", "arm64-apple-macos11", "-ffreestanding", "-fblocks",
+                 "-fsyntax-only", "-Werror", "-include", str(header), "-x", "objective-c", "-"],
+                input="""
+                    void use(Operation *operation) {
+                        operation.completion = ^(int code, void (^observer)(int)) { observer(code); };
+                        operation.alreadyNamed = ^(int code) { (void)code; };
+                    }
+                """, text=True, capture_output=True,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(CLANG, "requires Clang")
     async def test_struct_offsets_follow_memberwise_initializer(self):
         docc = DocC(address_pages("init(code:number:)"))
         with tempfile.TemporaryDirectory() as directory:

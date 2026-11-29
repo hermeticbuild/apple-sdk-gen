@@ -724,6 +724,11 @@ def _render_interface_block(
         child_avail = availability_macro(child)
         child_suffix = f" {child_avail}" if child_avail else ""
         declaration = child_decl.removesuffix(";")
+        # Some DocC properties place the name after an abstract block type.
+        declaration = re.sub(
+            r"^(@property\b.*?)\(\s*\^\s*\)\s*(\(.*\))\s+([A-Za-z_]\w*)$",
+            r"\1(^\3)\2", declaration,
+        )
         if declaration == "@property (getter=isTemplate) BOOL template":
             # Keep the public accessors in Objective-C++, where template is reserved.
             lines.extend((
