@@ -89,17 +89,27 @@ stub already provides all four classes.
 
 ## Objective-C extern declarations
 
-[docc-externs.txt](docc-externs.txt) selects 383 public functions and variables
+[docc-externs.txt](docc-externs.txt) selects 762 public functions and variables
 from the generated macOS Foundation umbrella. The [SDK lock](../../locks/macosx26.5.json)
-pins the public Foundation DocC snapshot at SHA-256
+pins the public DocC snapshot at SHA-256
 `d0d3b32afe8eaad975fd63b3c6a270f6e224684480aeac5f4a105c7a2ae298d9`.
-The framework recipe requires one declaration per selected name and preserves
-the declaration's availability attributes. The umbrella includes the result
-in its Objective-C section and gives the symbols C linkage in Objective-C++.
-The generated Foundation stub supplies all 383 symbols.
+The recipe projects 37 `NSString *` typedefs before the selected externs,
+including `NSAttributedStringKey` and `NSExceptionName` used by AppKit.
+The selection includes string constants for calendars, file attributes,
+exceptions, locales, progress, streams, text transforms, and URL resources.
+The umbrella includes the projection in its Objective-C section and gives
+the symbols C linkage in Objective-C++. The generated Foundation stub
+already exports these symbols.
 
-The selection was checked by taking the address of each symbol with the
-composed SDK and Xcode 26.5, then linking with the generated stub and loading
-the arm64 client on macOS 26.5.2. Xcode is used for comparison only. The
-declarations and the stub both come from SDK Gen's pinned public inputs.
+The pinned Objective-C declarations and their availability attributes
+provide the projected surface. Xcode 26.5 applies Swift importer annotations
+to some typedefs. The comparison checks the Objective-C and Objective-C++
+types and Mach-O imports. The pinned linguistic tag typedefs are available
+in the projection. The generated tag and scheme constants carry a future
+deprecation version that differs from Xcode 26.5, so the constants remain
+outside the selection.
 [Foundation DocC catalog](https://developer.apple.com/documentation/foundation?language=objc)
+· [NSAttributedStringKey](https://developer.apple.com/documentation/foundation/nsattributedstring/key?language=objc)
+· [NSExceptionName](https://developer.apple.com/documentation/foundation/nsexceptionname?language=objc)
+· [NSCalendarIdentifier](https://developer.apple.com/documentation/foundation/nscalendar/identifier?language=objc)
+· [NSURLResourceKey](https://developer.apple.com/documentation/foundation/urlresourcekey?language=objc)

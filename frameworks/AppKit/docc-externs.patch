@@ -1,0 +1,17 @@
+--- DocCExterns.h
++++ DocCExterns.h
+@@ -336 +336 @@
+-extern void NSAccessibilityPostNotificationWithUserInfo(id element, NSAccessibilityNotificationName notification, NSDictionary<NSString *,id> *userInfo) API_AVAILABLE(macos(10.7));
++extern void NSAccessibilityPostNotificationWithUserInfo(id element, NSAccessibilityNotificationName notification, NSDictionary<NSAccessibilityNotificationUserInfoKey,id> * _Nullable userInfo) API_AVAILABLE(macos(10.7));
+@@ -358 +358 @@
+-extern NSString *NSAccessibilityRoleDescription(NSAccessibilityRole role, NSAccessibilitySubrole subrole);
++extern NSString *NSAccessibilityRoleDescription(NSAccessibilityRole role, NSAccessibilitySubrole _Nullable subrole);
+@@ -586 +586 @@
+-extern NSWindowDepth NSBestDepth(NSColorSpaceName colorSpace, NSInteger bps, NSInteger bpp, BOOL planar, BOOL *exactMatch);
++extern NSWindowDepth NSBestDepth(NSColorSpaceName colorSpace, NSInteger bps, NSInteger bpp, BOOL planar, BOOL * _Nullable exactMatch);
+@@ -682 +682 @@
+-extern void NSDrawBitmap(NSRect rect, NSInteger width, NSInteger height, NSInteger bps, NSInteger spp, NSInteger bpp, NSInteger bpr, BOOL isPlanar, BOOL hasAlpha, NSColorSpaceName colorSpaceName, const unsigned char * const data[5]);
++extern void NSDrawBitmap(NSRect rect, NSInteger width, NSInteger height, NSInteger bps, NSInteger spp, NSInteger bpp, NSInteger bpr, BOOL isPlanar, BOOL hasAlpha, NSColorSpaceName colorSpaceName, const unsigned char *const _Nullable data[5]);
+@@ -800 +800 @@
+-extern NSString *NSGetFileType(NSPasteboardType pboardType);
++extern NSString * _Nullable NSGetFileType(NSPasteboardType pboardType);

@@ -1,8 +1,19 @@
 AV_FOUNDATION_STAGE = $(STAGE)/AVFoundation.framework
+AV_FOUNDATION_STRING_TYPES = AVAssetWriterInputMediaDataLocation AVAudioTimePitchAlgorithm AVCaptionConversionAdjustmentType \
+	AVCaptionConversionWarningType AVCaptionSettingsKey AVCaptureDeviceType \
+	AVCaptureReactionType AVCaptureSceneMonitoringStatus AVContentKeyRequestRetryReason \
+	AVContentKeySessionServerPlaybackContextOption AVContentKeySystem AVCoordinatedPlaybackSuspensionReason \
+	AVFileTypeProfile AVLayerVideoGravity AVMediaCharacteristic \
+	AVMetadataExtraAttributeKey AVMetadataFormat AVMetadataIdentifier \
+	AVMetadataKey AVMetadataKeySpace AVMetadataObjectType \
+	AVOutputSettingsPreset AVPlayerIntegratedTimelineSnapshotsOutOfSyncReason AVPlayerInterstitialEventCue \
+	AVPlayerItemLegibleOutputTextStylingResolution AVPlayerRateDidChangeReason AVPlayerWaitingReason \
+	AVSemanticSegmentationMatteType AVSpatialCaptureDiscomfortReason AVTrackAssociationType \
+	AVVideoApertureMode AVVideoCompositionPerFrameHDRDisplayMetadataPolicy AVVideoRange
 
 AVFoundation: require-stage CoreMedia CoreGraphics Foundation
 	$(call stage-framework-headers,AVFoundation,AVAsset AVAssetTrack AVAssetReader AVAssetReaderOutput AVAssetWriter AVAssetWriterInput AVCaptureDevice AVCaptureInput AVCaptureOutput AVCaptureSession AVCaptureVideoDataOutput AVMediaFormat AVVideoSettings DocCExterns)
-	$(call install-docc-externs,AVFoundation)
+	$(call install-docc-externs,AVFoundation,$(AV_FOUNDATION_STRING_TYPES))
 	$(call installapi,$(objc-installapi) \
 		-install_name /System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation \
 		-extra-public-header "$(AV_FOUNDATION_STAGE)/Headers/AVFoundation.h" \

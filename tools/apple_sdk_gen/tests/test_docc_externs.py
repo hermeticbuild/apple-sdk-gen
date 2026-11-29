@@ -27,3 +27,34 @@ class DocCExternsTest(TestCase):
 
         with self.assertRaisesRegex(ValueError, "Calculate: 2, DefaultValue: 0"):
             project(self.header, self.selection)
+
+    def test_emits_the_selected_string_alias_before_its_first_use(self):
+        alias = "typedef NSString * Key API_AVAILABLE(macos(10.0));"
+        constant = "extern Key const DefaultKey;"
+        self.header.write_text(f"{constant}\ntypedef NSString * Other;\n{alias}\n")
+        self.selection.write_text("DefaultKey\n")
+
+        generated = project(self.header, self.selection, ["Key"])
+
+        self.assertLess(generated.index(alias), generated.index(constant))
+        self.assertNotIn("Other", generated)
+
+    def test_requires_one_matching_string_typedef(self):
+        self.selection.write_text("Value\n")
+        self.header.write_text("extern int Value;\ntypedef int Key;\n")
+        with self.assertRaisesRegex(ValueError, "Key: 0"):
+            project(self.header, self.selection, ["Key"])
+        self.header.write_text("extern int Value;\n" + "typedef NSString * Key;\n" * 2)
+        with self.assertRaisesRegex(ValueError, "Key: 2"):
+            project(self.header, self.selection, ["Key"])
+
+    def test_projects_a_scalar_and_an_opaque_pointer_in_dependency_order(self):
+        declarations = ["typedef uint32_t Flags;", "typedef const struct Channel * ChannelRef;",
+                        "typedef ChannelRef AudioRef API_AVAILABLE(macos(13.0));"]
+        self.header.write_text("\n".join([*reversed(declarations), "extern AudioRef Open(Flags flags);",
+                                          "typedef int (*Callback)(void);"]))
+        self.selection.write_text("Open\n")
+        self.assertIn("\n".join(declarations), project(self.header, self.selection,
+                      c_aliases=["Flags", "ChannelRef", "AudioRef"]))
+        with self.assertRaisesRegex(ValueError, "Callback: 0"):
+            project(self.header, self.selection, c_aliases=["Callback"])

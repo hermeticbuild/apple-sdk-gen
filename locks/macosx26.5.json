@@ -162,9 +162,17 @@
       "url": "https://github.com/apple-oss-distributions/CF.git",
       "commit": "dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3"
     },
+    "DiskArbitration": {
+      "url": "https://github.com/apple-oss-distributions/DiskArbitration.git",
+      "commit": "df2d364d7f30bca46e584a55f860dfda7eb40e3d"
+    },
     "IOAudioFamily": {
       "url": "https://github.com/apple-oss-distributions/IOAudioFamily.git",
       "commit": "6fdf514055a9868fe20e4dc3845b78dfa5e27110"
+    },
+    "IOKitUser": {
+      "url": "https://github.com/apple-oss-distributions/IOKitUser.git",
+      "commit": "23a611d9d194b63465f6df2abfdda63d71c87e97"
     },
     "OpenAL": {
       "url": "https://github.com/apple-oss-distributions/OpenAL.git",

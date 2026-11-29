@@ -23,9 +23,12 @@ and configd revisions from `full_projects` in `locks/macosx26.5.json`.
 for example. SystemConfiguration also stages CoreFoundation and Security.
 The release driver passes `GENERATED_FRAMEWORKS` after `make generate-sdk`.
 AppKit reads its generated `NSImage` declaration there. Each package with a
-`docc-externs.txt` selects declarations from its generated umbrella. The Full
-SDK suite links a client that takes the address of every selected name through
-its owning framework.
+`docc-externs.txt` selects declarations from its generated umbrella. If a
+selected declaration needs an `NSString *` typedef that the installed headers
+do not already supply, pass its name to `install-docc-externs` after the
+framework name. The helper emits the selected
+typedefs before their first use. The Full SDK suite links a client that takes
+the address of every selected extern through its owning framework.
 CoreAudioTypes reads its record and field pages from the pinned offline DocC
 snapshot using the prepared Python environment. Set `INPUTS` to use a
 different prepared input directory.

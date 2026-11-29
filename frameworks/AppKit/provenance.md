@@ -102,3 +102,41 @@ checks a system symbol, property access, and the edge inset layout by value.
 snapshot. The AppKit umbrella exposes them in Objective-C and Objective-C++.
 InstallAPI reads the projected header as public input to add the corresponding
 exports to the versioned AppKit stub.
+
+The accessibility and binding batch adds 127 attribute names, 79 binding
+names, and `NSAccessibilityRaiseBadArgumentException`. Their macOS
+Objective-C declarations, availability, and the two `NSString *` typedefs
+come from the public DocC pages in the snapshot pinned by
+[`locks/macosx26.5.json`](../../locks/macosx26.5.json). The typedefs retain the
+public C-family spelling. Xcode's `NS_TYPED_ENUM` annotation on
+`NSAccessibilityAttributeName` and `NS_TYPED_EXTENSIBLE_ENUM` on
+`NSBindingName` are Swift importer metadata that the DocC typedef declarations
+omit.
+
+- [Accessibility attribute names](https://developer.apple.com/documentation/appkit/nsaccessibility-swift.struct/attribute?language=objc)
+- [Binding names](https://developer.apple.com/documentation/appkit/nsbindingname?language=objc)
+- [Accessibility argument exception](https://developer.apple.com/documentation/appkit/nsaccessibility-swift.struct/raisebadargumentexception(_:_:_:)?language=objc)
+
+The remaining string typedef families select 859 data declarations and 13
+functions. AppKit projects 84 more public `NSString *` typedefs from the same
+snapshot. AppKit also uses `NSAttributedStringKey` and `NSExceptionName` from
+Foundation. `NSBestDepth` and `NSColorSpaceFromDepth` use the fixed `int32_t`
+`NSWindowDepth` enum declaration from DocC. InstallAPI exports the new
+declarations from AppKit.
+
+`docc-externs.patch` adds nullable annotations that the public DocC discussion
+establishes for the accessibility role's subrole, the notification's user info
+dictionary, the pasteboard file-type result, unused bitmap plane pointers and
+the best-depth result flag.
+The notification page also identifies the dictionary key type. The other
+declarations retain the nullability spelling of the public Objective-C DocC
+variants. Xcode additionally annotates optionality on the action and role
+description results, both file pasteboard type results, the color space
+returned for a window depth and the services provider argument.
+
+- [Accessibility role descriptions](https://developer.apple.com/documentation/appkit/nsaccessibility-swift.struct/role/description(with:)?language=objc)
+- [Accessibility notifications with user info](https://developer.apple.com/documentation/appkit/nsaccessibility-swift.struct/post(element:notification:userinfo:)?language=objc)
+- [Pasteboard file-type result](https://developer.apple.com/documentation/appkit/nspasteboard/pasteboardtype/representedpathextension?language=objc)
+- [Bitmap planes](https://developer.apple.com/documentation/appkit/nsdrawbitmap(_:_:_:_:_:_:_:_:_:_:_:)?language=objc)
+- [Window depth](https://developer.apple.com/documentation/appkit/nswindow/depth?language=objc)
+- [Optional exact-match output](https://developer.apple.com/documentation/appkit/nsbestdepth?language=objc)

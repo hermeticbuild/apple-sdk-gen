@@ -24,6 +24,8 @@ typedef NSUInteger NSWindowStyleMask;
 typedef CGFloat NSFontWeight;
 typedef NSString *NSAppearanceName;
 typedef NSString *NSImageName;
+enum NSWindowDepth : int32_t;
+typedef enum NSWindowDepth NSWindowDepth API_AVAILABLE(macos(10.6));
 
 enum {
     NSApplicationActivationPolicyRegular = 0,
