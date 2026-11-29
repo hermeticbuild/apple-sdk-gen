@@ -52,3 +52,12 @@ pinned Apple DocC snapshot. The same declarations feed InstallAPI, including
 the integer stream error domains and the string-valued URL resource keys.
 The versioned stub alias resolves to that InstallAPI output. The umbrella
 also exposes the existing declarations from the pinned public `CFMachPort.h`.
+
+LLVM 21.1.6 emits loads from the object pointers `__NSArray0__` and
+`__NSDictionary0__` for empty Objective-C collection literals on macOS 10.11
+and later. On macOS 26.5, dlsym followed by dladdr identifies the owner of
+each pointer as CoreFoundation's Versions/A image. The two declarations feed
+InstallAPI. A Foundation client can link array and dictionary literals
+through Foundation's existing CoreFoundation reexport.
+[Clang emission](https://github.com/llvm/llvm-project/blob/llvmorg-21.1.6/clang/lib/CodeGen/CGObjC.cpp)
+· [Runtime availability](https://github.com/llvm/llvm-project/blob/llvmorg-21.1.6/clang/include/clang/Basic/ObjCRuntime.h)
