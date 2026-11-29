@@ -209,3 +209,10 @@ GNUstep corroborates the DocC signature and bit-position semantics for
 `NSEventMaskFromType`. The shift uses the full width of `NSEventMask`.
 
 - [GNUstep NSEvent.h](https://github.com/gnustep/libs-gui/blob/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit/NSEvent.h#L290-L300)
+
+The AppKit extension of Foundation's `NSAffineTransform` exposes the
+macOS graphics-context methods published in DocC. The GNUstep category
+corroborates both signatures and the AppKit header route.
+
+- [Pinned GNUstep NSAffineTransform.h](https://github.com/gnustep/libs-gui/blob/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit/NSAffineTransform.h)
+- [Apple's set and concat declarations](https://developer.apple.com/documentation/foundation/nsaffinetransform)

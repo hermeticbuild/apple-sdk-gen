@@ -7,6 +7,7 @@
 #endif
 
 #ifdef __OBJC__
+#import <AppKit/NSAffineTransform.h>
 #import <QuartzCore/CALayer.h>
 #include <mach/machine.h>
 
