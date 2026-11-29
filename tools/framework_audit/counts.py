@@ -1,0 +1,271 @@
+"""Summarize scoped framework inventory coverage and client-check results."""
+
+import argparse
+from collections import Counter
+import json
+import os
+from pathlib import Path
+from urllib.parse import quote
+
+from .headers import LANGUAGES
+
+
+COMPLETE = {"ok", "missing", "missing stub"}
+CHECK_STATUSES = ("pass", "confirmed_gap", "unmeasured")
+ROUTE_KINDS = ("header", "module")
+ROUTE_COUNTS = ("reference_pass", "composed_pass", "confirmed_gaps", "reference_declined",
+                "reference_unmeasured", "composed_unmeasured")
+SDK_IDENTITY_KEYS = ("version", "build", "SDKSettings.json_sha256", "composition.json_sha256")
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def coverage(reference, composed, reference_total=None, matching=None):
+    if reference not in COMPLETE and not reference_total:
+        reference_total = None
+        matching = None
+    if composed not in COMPLETE and composed != "partial" and matching == 0:
+        matching = None
+    status = "measured" if reference in COMPLETE and composed in COMPLETE else "lower bound"
+    if matching is None:
+        status = "unmeasured"
+    return {"reference_status": reference, "composed_status": composed,
+            "status": status, "reference_observed": reference_total, "matching_observed": matching}
+
+
+def count_entries(section, *, details=False):
+    if section is None:
+        count = coverage("not measured", "not measured")
+        if details:
+            count["matching_details_observed"] = None
+        return count
+    reference = section["counts"]["reference"]
+    # The inventory omits identical pairs. Only differences with a reference row
+    # can remove identities or matching details from the reference total.
+    absent = sum(row["reference"] is not None and row["composed"] is None
+                 for row in section["differences"])
+    count = coverage(section["reference"]["status"], section["composed"]["status"],
+                     reference, reference - absent)
+    if details:
+        changed = sum(row["reference"] is not None and row["composed"] is not None
+                      for row in section["differences"])
+        matching = count["matching_observed"]
+        count["matching_details_observed"] = None if matching is None else matching - changed
+    return count
+
+
+def count_headers(report):
+    if report is None:
+        return coverage("not measured", "not measured")
+    headers = report["headers"]
+    reference, composed, _ = report["bundles"]
+    total = headers["reference_count"]
+    return coverage("ok" if reference else "missing", "ok" if composed else "missing",
+                    total, total - len(headers["reference_only"]))
+
+
+def count_checks(root, name):
+    receipts, results = [], {}
+    directory = root / name if root is not None else None
+    if directory is not None:
+        paths = sorted(directory.glob("*/checks.json"))
+        primary = directory / "checks.json"
+        if primary.is_file():
+            paths.insert(0, primary)
+        for path in paths:
+            report = read_json(path)
+            if report["framework"] != name:
+                if path == primary:
+                    raise ValueError(f"framework in {path} does not match {name}")
+                continue  # A nested framework may keep its primary receipt here.
+            receipts.append(path)
+            profile = json.dumps(report.get("profile"), sort_keys=True)
+            for row in report["results"]:
+                if row["status"] not in CHECK_STATUSES:
+                    raise ValueError(f"unknown client check status in {path}: {row['status']}")
+                route = json.dumps(row.get("route", report.get("route")), sort_keys=True)
+                key = (profile, route, row["id"])
+                result = (row["operation"], row["status"])
+                if results.setdefault(key, result) != result:
+                    raise ValueError(f"conflicting results in {path} for {row['id']}")
+    routes = Counter(status for operation, status in results.values() if operation == "import")
+    operations = Counter(status for operation, status in results.values() if operation != "import")
+    return {"receipt_count": len(receipts),
+            "has_semantic_evidence": bool(operations["pass"] or operations["confirmed_gap"]),
+            "routes": {status: routes[status] for status in CHECK_STATUSES},
+            "operations": {status: operations[status] for status in CHECK_STATUSES}}, receipts
+
+
+def count_routes(root, name):
+    path = Path(name) / "routes.json"
+    if root is None or not (root / path).is_file():
+        return {"evidence": None, **dict.fromkeys(ROUTE_KINDS)}
+    receipt = read_json(root / path)
+    if receipt["framework"] != name:
+        raise ValueError(f"framework in {root / path} does not match {name}")
+    totals = {kind: Counter() for kind in ROUTE_KINDS}
+    for row in receipt["results"]:
+        counts = totals[row["kind"]]
+        reference, composed = (row["outcomes"][side] for side in ("reference", "composed"))
+        if reference == "pass":
+            counts["reference_pass"] += 1
+            if composed == "pass" and row["status"] == "pass":
+                counts["composed_pass"] += 1
+            elif row["status"] == "confirmed_gap":
+                counts["confirmed_gaps"] += 1
+            else:
+                counts["composed_unmeasured"] += 1
+        elif reference in {"fail", "failed", "declined"}:
+            counts["reference_declined"] += 1
+        else:
+            counts["reference_unmeasured"] += 1
+    return {"evidence": path.as_posix(),
+            **{kind: {field: counts[field] for field in ROUTE_COUNTS} for kind, counts in totals.items()}}
+
+
+def count_framework(inventory, name):
+    path = Path("frameworks") / f"{name}.json"
+    report = read_json(inventory / path) if (inventory / path).is_file() else None
+    if report is not None and report["framework"] != name:
+        raise ValueError(f"framework in {inventory / path} does not match {name}")
+    languages = {} if report is None else report["languages"]
+    linkage = None if report is None else report["linkage"]
+    return {"framework": name, "inventory_evidence": path.as_posix() if report is not None else None,
+            "headers": count_headers(report), "bindings": count_entries(linkage),
+            "declarations": {lang: count_entries(languages.get(lang), details=True) for lang in LANGUAGES}}
+
+
+def render_count(count):
+    reference, matching = count["reference_observed"], count["matching_observed"]
+    ref_status, comp_status = count["reference_status"], count["composed_status"]
+    if ref_status == comp_status == "not measured":
+        return "—"
+    if reference is None:
+        value = "—"
+    elif matching is None:
+        value = f"— / {reference}"
+    elif reference == 0:
+        value = "no reference entries"
+    else:
+        value = f"{matching}/{reference}"
+        if count["status"] == "lower bound":
+            value += " observed"
+    notes = [f"{side} {status}" for side, status in (("reference", ref_status), ("composed", comp_status))
+             if status != "ok"]
+    if reference and count.get("matching_details_observed") is not None:
+        notes.insert(0, f"{count['matching_details_observed']} same details")
+    return f"{value} ({', '.join(notes)})" if notes else value
+
+
+def link(label, path, output):
+    return f"[{label}]({quote(os.path.relpath(path, output))})"
+
+
+def render_checks(checks, field):
+    if not checks["receipt_count"]:
+        return "no receipt"
+    counts = checks[field]
+    if not sum(counts.values()):
+        return "no semantic checks" if field == "operations" else "no route checks"
+    result = f"{counts['pass']} pass, {counts['confirmed_gap']} gaps, {counts['unmeasured']} unmeasured"
+    if field == "operations" and not checks["has_semantic_evidence"]:
+        result += " (no semantic evidence)"
+    return result
+
+
+def render_routes(counts):
+    if counts is None:
+        return "no receipt"
+    if not sum(counts.values()):
+        return "no candidates"
+    reference = counts["reference_pass"]
+    if reference:
+        result = f"{counts['composed_pass']}/{reference}"
+        if counts["composed_unmeasured"] or counts["reference_unmeasured"]:
+            result += " observed"
+    else:
+        result = "—" if counts["reference_unmeasured"] else "no reference passes"
+    notes = [("confirmed_gaps", "gaps"), ("reference_declined", "reference declined"),
+             ("reference_unmeasured", "reference unmeasured"), ("composed_unmeasured", "composed unmeasured")]
+    parts = [f"{counts[field]} {label}" for field, label in notes if counts[field]]
+    return f"{result} ({', '.join(parts)})" if parts else result
+
+
+def render_report(frameworks, scope, inventory, routes, receipt_paths, output):
+    lines = ["# Scoped framework counts", "",
+             f"{link('Scope', scope, output)} · {link('Broad inventory', inventory, output)}", "",
+             "Each x/y compares composed entries with the reference entries observed in that inventory.",
+             "`observed` marks a lower bound on matches when either side is incomplete. A partial",
+             "reference denominator is also a lower bound. `—` marks unavailable measurements.",
+             "Same details means the extracted declaration rows agree. Binding names include the",
+             "effective exports and reexports recorded by the stub scanner. Use the inventory evidence",
+             "to inspect differences and the client-check evidence for confirmed gaps in exercised routes",
+             "and operations.", "",
+             "Standalone header and module route denominators count routes that passed on the reference SDK.", "",
+             "| Framework | Header paths | C | Objective-C | Objective-C++ | Binding names | Header routes | Module routes | Client imports | Semantic checks | Evidence |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for row in frameworks:
+        evidence = []
+        if row["inventory_evidence"] is not None:
+            evidence.append(link("inventory", inventory / row["inventory_evidence"], output))
+        route_checks = row["public_routes"]
+        if route_checks["evidence"] is not None:
+            evidence.append(link("routes", routes / route_checks["evidence"], output))
+        receipt = row["client_checks"]
+        evidence.extend(link(f"checks {i}", path, output)
+                        for i, path in enumerate(receipt_paths[row["framework"]], 1))
+        cells = [row["framework"], render_count(row["headers"]),
+                 *(render_count(row["declarations"][lang]) for lang in LANGUAGES),
+                 render_count(row["bindings"]), *(render_routes(route_checks[kind]) for kind in ROUTE_KINDS),
+                 render_checks(receipt, "routes"),
+                 render_checks(receipt, "operations"), " · ".join(evidence) or "—"]
+        lines.append("| " + " | ".join(cells) + " |")
+    return "\n".join([*lines, ""])
+
+
+def framework_names(scope):
+    names = set()
+    for row in scope["frameworks"]:
+        name = row["name"]
+        path = Path(name)
+        if not name or path.is_absolute() or path.as_posix() != name or ".." in path.parts or not path.parts:
+            raise ValueError(f"invalid framework name: {name!r}")
+        names.add(name)
+    return sorted(names)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for flag in ("inventory", "scope", "output"):
+        parser.add_argument(f"--{flag}", type=Path, required=True)
+    parser.add_argument("--routes", type=Path)
+    parser.add_argument("--checks", type=Path)
+    args = parser.parse_args()
+    if not (args.inventory / "frameworks").is_dir():
+        parser.error("--inventory must contain the framework inventory directory")
+    if args.checks is not None and not args.checks.is_dir():
+        parser.error("--checks must be a directory containing client-check receipts")
+    if args.routes is not None and not args.routes.is_dir():
+        parser.error("--routes must be a directory containing standalone route receipts")
+    try:
+        frameworks, receipt_paths = [], {}
+        for name in framework_names(read_json(args.scope)):
+            row = count_framework(args.inventory, name)
+            row["public_routes"] = count_routes(args.routes, name)
+            row["client_checks"], receipt_paths[name] = count_checks(args.checks, name)
+            frameworks.append(row)
+        inputs = {side: {key: identity[key] for key in SDK_IDENTITY_KEYS if key in identity}
+                  for side, identity in read_json(args.inventory / "inputs.json").items()}
+        report = {"schema_version": 1, "sdk_identities": inputs, "frameworks": frameworks}
+        markdown = render_report(frameworks, args.scope, args.inventory, args.routes, receipt_paths, args.output)
+        args.output.mkdir(parents=True, exist_ok=False)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        parser.error(str(exc))
+    (args.output / "counts.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (args.output / "counts.md").write_text(markdown, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
