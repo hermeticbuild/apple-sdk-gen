@@ -119,13 +119,20 @@ async def parse_symbol(
     objc_metadata = objc_data.get("metadata", {})
 
     declaration_metadata = metadata
-    if framework_name == "AVFAudio" and objc_declarations:
+    if objc_declarations:
         name = objc_metadata.get("title")
         usr = objc_metadata.get("externalID", "")
         parent, _, case = usr.removeprefix("c:@E@").partition("@")
-        if (name in AVFAUDIO_SESSION_ROUTE_TYPES
-                or (usr.startswith("c:@E@") and parent in AVFAUDIO_SESSION_ENUMS
-                    and (not case or case in TEST_BACKED_ENUM_VALUES["AVFAudio"]))):
+        route_type = framework_name == "AVFAudio" and name in AVFAUDIO_SESSION_ROUTE_TYPES
+        verified_case = case in TEST_BACKED_ENUM_VALUES.get(framework_name, {})
+        native_enum = (
+            (framework_name == "AVFAudio" and parent in AVFAUDIO_SESSION_ENUMS and (not case or verified_case))
+            or (framework_name == "CoreGraphics" and parent == "CGTextEncoding" and (not case or verified_case))
+            or (framework_name == "CoreText" and case in (
+                "kCTFontTableOptionExcludeSynthetic", "kCTParagraphStyleSpecifierLineSpacing",
+            ))
+        )
+        if route_type or (usr.startswith("c:@E@") and native_enum):
             declaration_metadata = objc_metadata
     availability = []
     for plat_data in declaration_metadata.get("platforms", []):
