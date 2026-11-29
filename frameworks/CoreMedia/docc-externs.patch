@@ -1,17 +1,67 @@
+# Restore callback declarators using the synchronous iterator contracts.
+# https://developer.apple.com/documentation/coremedia/cmbufferqueuecallforeachbuffer(_:callback:refcon:)?language=objc
+# https://developer.apple.com/documentation/coremedia/cmbufferqueueresetwithcallback(_:callback:refcon:)?language=objc
+# https://developer.apple.com/documentation/coremedia/cmsamplebuffercallforeachsample(_:callback:refcon:)?language=objc
+# https://developer.apple.com/documentation/coremedia/cmsamplebuffercallblockforeachsample(_:handler:)?language=objc
+# Copy and Get result ownership follows the collection and time APIs in provenance.md.
 --- DocCExterns.h
 +++ DocCExterns.h
-@@ -70,3 +70,3 @@
+@@ -100 +100 @@
+-extern OSStatus CMBufferQueueCallForEachBuffer(CMBufferQueueRef queue, int (*)(const void *, void *)callback, void *refcon) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
++extern OSStatus CMBufferQueueCallForEachBuffer(CMBufferQueueRef queue, __attribute__((noescape)) OSStatus (*callback)(CMBufferRef, void *), void *refcon) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
+@@ -102 +102 @@
 -extern CMBufferRef CMBufferQueueCopyHead(CMBufferQueueRef queue) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0));
++extern CMBufferRef CMBufferQueueCopyHead(CMBufferQueueRef queue) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0)) CF_RETURNS_RETAINED;
+@@ -104,2 +104,2 @@
 -extern CMBufferRef CMBufferQueueDequeueAndRetain(CMBufferQueueRef queue) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
 -extern CMBufferRef CMBufferQueueDequeueIfDataReadyAndRetain(CMBufferQueueRef queue) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
-+extern CMBufferRef CMBufferQueueCopyHead(CMBufferQueueRef queue) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0)) CF_RETURNS_RETAINED;
 +extern CMBufferRef CMBufferQueueDequeueAndRetain(CMBufferQueueRef queue) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0)) CF_RETURNS_RETAINED;
 +extern CMBufferRef CMBufferQueueDequeueIfDataReadyAndRetain(CMBufferQueueRef queue) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0)) CF_RETURNS_RETAINED;
-@@ -102 +102 @@
+@@ -133 +133 @@
+-extern OSStatus CMBufferQueueResetWithCallback(CMBufferQueueRef queue, void (*)(const void *, void *)callback, void *refcon) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
++extern OSStatus CMBufferQueueResetWithCallback(CMBufferQueueRef queue, __attribute__((noescape)) void (*callback)(CMBufferRef, void *), void *refcon) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
+@@ -150 +150 @@
 -extern CFDictionaryRef CMCopyDictionaryOfAttachments(CFAllocatorRef allocator, CMAttachmentBearerRef target, CMAttachmentMode attachmentMode) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
 +extern CFDictionaryRef CMCopyDictionaryOfAttachments(CFAllocatorRef allocator, CMAttachmentBearerRef target, CMAttachmentMode attachmentMode) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0)) CF_RETURNS_RETAINED;
-@@ -201,2 +201,2 @@
+@@ -192,3 +192,3 @@
+-extern OSStatus CMSampleBufferCallBlockForEachSample(CMSampleBufferRef sbuf, int (^)(struct opaqueCMSampleBuffer *, long)handler) API_AVAILABLE(ios(8.0), macCatalyst(13.1), macos(10.10), tvos(9.0), visionos(1.0), watchos(6.0));
+-#endif
+-extern OSStatus CMSampleBufferCallForEachSample(CMSampleBufferRef sbuf, int (*)(struct opaqueCMSampleBuffer *, long, void *)callback, void *refcon) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
++extern OSStatus CMSampleBufferCallBlockForEachSample(CMSampleBufferRef sbuf, __attribute__((noescape)) OSStatus (^handler)(CMSampleBufferRef, CMItemCount)) API_AVAILABLE(ios(8.0), macCatalyst(13.1), macos(10.10), tvos(9.0), visionos(1.0), watchos(6.0));
++#endif
++extern OSStatus CMSampleBufferCallForEachSample(CMSampleBufferRef sbuf, __attribute__((noescape)) OSStatus (*callback)(CMSampleBufferRef, CMItemCount, void *), void *refcon) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
+@@ -270,2 +270,2 @@
+-extern CFDictionaryRef CMTagCopyAsDictionary(CMTag tag, CFAllocatorRef allocator) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0));
+-extern CFStringRef CMTagCopyDescription(CFAllocatorRef allocator, CMTag tag) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0));
++extern CFDictionaryRef CMTagCopyAsDictionary(CMTag tag, CFAllocatorRef allocator) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0)) CF_RETURNS_RETAINED;
++extern CFStringRef CMTagCopyDescription(CFAllocatorRef allocator, CMTag tag) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0)) CF_RETURNS_RETAINED;
+@@ -293,6 +293,6 @@
 -extern CMSampleBufferRef CMTaggedBufferGroupGetCMSampleBufferAtIndex(CMTaggedBufferGroupRef group, CFIndex index) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0));
+-extern CMSampleBufferRef CMTaggedBufferGroupGetCMSampleBufferForTag(CMTaggedBufferGroupRef group, CMTag tag, CFIndex *indexOut) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0));
+-extern CMSampleBufferRef CMTaggedBufferGroupGetCMSampleBufferForTagCollection(CMTaggedBufferGroupRef group, CMTagCollectionRef tagCollection, CFIndex *indexOut) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0));
 -extern CVPixelBufferRef CMTaggedBufferGroupGetCVPixelBufferAtIndex(CMTaggedBufferGroupRef group, CFIndex index) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0));
+-extern CVPixelBufferRef CMTaggedBufferGroupGetCVPixelBufferForTag(CMTaggedBufferGroupRef group, CMTag tag, CFIndex *indexOut) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0));
+-extern CVPixelBufferRef CMTaggedBufferGroupGetCVPixelBufferForTagCollection(CMTaggedBufferGroupRef group, CMTagCollectionRef tagCollection, CFIndex *indexOut) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0));
 +extern CMSampleBufferRef CMTaggedBufferGroupGetCMSampleBufferAtIndex(CMTaggedBufferGroupRef group, CFIndex index) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0)) CF_RETURNS_NOT_RETAINED;
++extern CMSampleBufferRef CMTaggedBufferGroupGetCMSampleBufferForTag(CMTaggedBufferGroupRef group, CMTag tag, CFIndex *indexOut) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0)) CF_RETURNS_NOT_RETAINED;
++extern CMSampleBufferRef CMTaggedBufferGroupGetCMSampleBufferForTagCollection(CMTaggedBufferGroupRef group, CMTagCollectionRef tagCollection, CFIndex *indexOut) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0)) CF_RETURNS_NOT_RETAINED;
 +extern CVPixelBufferRef CMTaggedBufferGroupGetCVPixelBufferAtIndex(CMTaggedBufferGroupRef group, CFIndex index) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0)) CF_RETURNS_NOT_RETAINED;
++extern CVPixelBufferRef CMTaggedBufferGroupGetCVPixelBufferForTag(CMTaggedBufferGroupRef group, CMTag tag, CFIndex *indexOut) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0)) CF_RETURNS_NOT_RETAINED;
++extern CVPixelBufferRef CMTaggedBufferGroupGetCVPixelBufferForTagCollection(CMTaggedBufferGroupRef group, CMTagCollectionRef tagCollection, CFIndex *indexOut) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0)) CF_RETURNS_NOT_RETAINED;
+@@ -301 +301 @@
+-extern CMTagCollectionRef CMTaggedBufferGroupGetTagCollectionAtIndex(CMTaggedBufferGroupRef group, CFIndex index) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0));
++extern CMTagCollectionRef CMTaggedBufferGroupGetTagCollectionAtIndex(CMTaggedBufferGroupRef group, CFIndex index) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0)) CF_RETURNS_NOT_RETAINED;
+@@ -328,2 +328,2 @@
+-extern CFDictionaryRef CMTimeMappingCopyAsDictionary(CMTimeMapping mapping, CFAllocatorRef allocator) API_AVAILABLE(ios(9.0), macCatalyst(13.1), macos(10.11), tvos(9.0), visionos(1.0), watchos(6.0));
+-extern CFStringRef CMTimeMappingCopyDescription(CFAllocatorRef allocator, CMTimeMapping mapping) API_AVAILABLE(ios(9.0), macCatalyst(13.1), macos(10.11), tvos(9.0), visionos(1.0), watchos(6.0));
++extern CFDictionaryRef CMTimeMappingCopyAsDictionary(CMTimeMapping mapping, CFAllocatorRef allocator) API_AVAILABLE(ios(9.0), macCatalyst(13.1), macos(10.11), tvos(9.0), visionos(1.0), watchos(6.0)) CF_RETURNS_RETAINED;
++extern CFStringRef CMTimeMappingCopyDescription(CFAllocatorRef allocator, CMTimeMapping mapping) API_AVAILABLE(ios(9.0), macCatalyst(13.1), macos(10.11), tvos(9.0), visionos(1.0), watchos(6.0)) CF_RETURNS_RETAINED;
+@@ -353,4 +353,4 @@
+-extern CMClockOrTimebaseRef CMTimebaseCopySource(CMTimebaseRef timebase) API_AVAILABLE(ios(9.0), macCatalyst(13.1), macos(10.11), tvos(9.0), visionos(1.0), watchos(6.0));
+-extern CMClockRef CMTimebaseCopySourceClock(CMTimebaseRef timebase) API_AVAILABLE(ios(9.0), macCatalyst(13.1), macos(10.11), tvos(9.0), visionos(1.0), watchos(6.0));
+-extern CMTimebaseRef CMTimebaseCopySourceTimebase(CMTimebaseRef timebase) API_AVAILABLE(ios(9.0), macCatalyst(13.1), macos(10.11), tvos(9.0), visionos(1.0), watchos(6.0));
+-extern CMClockRef CMTimebaseCopyUltimateSourceClock(CMTimebaseRef timebase) API_AVAILABLE(ios(9.0), macCatalyst(13.1), macos(10.11), tvos(9.0), visionos(1.0), watchos(6.0));
++extern CMClockOrTimebaseRef CMTimebaseCopySource(CMTimebaseRef timebase) API_AVAILABLE(ios(9.0), macCatalyst(13.1), macos(10.11), tvos(9.0), visionos(1.0), watchos(6.0)) CF_RETURNS_RETAINED;
++extern CMClockRef CMTimebaseCopySourceClock(CMTimebaseRef timebase) API_AVAILABLE(ios(9.0), macCatalyst(13.1), macos(10.11), tvos(9.0), visionos(1.0), watchos(6.0)) CF_RETURNS_RETAINED;
++extern CMTimebaseRef CMTimebaseCopySourceTimebase(CMTimebaseRef timebase) API_AVAILABLE(ios(9.0), macCatalyst(13.1), macos(10.11), tvos(9.0), visionos(1.0), watchos(6.0)) CF_RETURNS_RETAINED;
++extern CMClockRef CMTimebaseCopyUltimateSourceClock(CMTimebaseRef timebase) API_AVAILABLE(ios(9.0), macCatalyst(13.1), macos(10.11), tvos(9.0), visionos(1.0), watchos(6.0)) CF_RETURNS_RETAINED;

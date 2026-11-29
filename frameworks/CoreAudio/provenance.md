@@ -23,8 +23,9 @@ the types included by these headers.
 
 With `GENERATED_FRAMEWORKS` set, the CoreAudio umbrella also includes the
 18 C functions in [docc-externs.txt](docc-externs.txt), projected from the
-pinned Apple DocC snapshot. Four scalar typedefs support device and stream
-property access. The three host-clock queries and `AudioHardwareUnload`
+pinned Apple DocC snapshot. Three projected typedefs support device and stream
+property access. The local `AudioDeviceID` alias also supplies the type to
+CoreMedia's device-clock declarations. The three host-clock queries and `AudioHardwareUnload`
 take no arguments in DocC, so the projection emits C11 `(void)` prototypes.
 The existing generated audio stub supplies their exports alongside the local
 profile's exports.

@@ -6,6 +6,8 @@ extern "C" {
 #endif
 
 typedef UInt32 AudioObjectID;
+// https://developer.apple.com/documentation/coreaudio/audiodeviceid
+typedef AudioObjectID AudioDeviceID;
 typedef UInt32 AudioObjectPropertySelector;
 typedef UInt32 AudioObjectPropertyScope;
 typedef UInt32 AudioObjectPropertyElement;
