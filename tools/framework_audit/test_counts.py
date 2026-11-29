@@ -37,8 +37,9 @@ class CountReportTests(unittest.TestCase):
 
     def checks(self, name, path, *results):
         self.write(path, {"framework": name, "profile": {"language": "objective-c"},
-                          "results": [{"id": id_, "operation": operation, "status": status}
-                                      for id_, operation, status in results]})
+                          "results": [{"id": id_, "operation": operation, "status": status,
+                                       "outcomes": {"reference": reference}}
+                                      for id_, operation, status, reference in results]})
 
     def run_counts(self, *names, checks=False, routes=False):
         self.write("scope.json", {"jobs": [], "frameworks": [{"name": name} for name in names]})
@@ -95,11 +96,13 @@ class CountReportTests(unittest.TestCase):
     def test_nested_receipts_keep_route_and_semantic_evidence_separate(self):
         name = "CoreServices/FSEvents"
         self.inventory(name, languages={"c": section(2, 2)})
-        self.checks("CoreServices", "checks/CoreServices/checks.json", ("import", "import", "pass"))
-        self.checks(name, "checks/CoreServices/FSEvents/checks.json", ("import", "import", "pass"))
+        self.checks("CoreServices", "checks/CoreServices/checks.json", ("import", "import", "pass", "pass"))
+        self.checks(name, "checks/CoreServices/FSEvents/checks.json", ("import", "import", "pass", "pass"))
         self.checks(name, "checks/CoreServices/FSEvents/run.Pq3vT5/checks.json",
-                    ("import", "import", "pass"), ("type", "complete-type", "pass"),
-                    ("enum", "enum-value", "confirmed_gap"), ("layout", "layout", "unmeasured"))
+                    ("import", "import", "pass", "pass"), ("type", "complete-type", "pass", "pass"),
+                    ("enum", "enum-value", "confirmed_gap", "pass"),
+                    ("value", "enum-value", "unmeasured", "no_reference_value"),
+                    ("layout", "layout", "unmeasured", "pass"))
         (parent, nested), markdown = self.run_counts(name, "CoreServices", checks=True)
 
         self.assertIsNone(parent["inventory_evidence"])
@@ -109,9 +112,14 @@ class CountReportTests(unittest.TestCase):
         checks = nested["client_checks"]
         self.assertEqual(checks["receipt_count"], 2)
         self.assertEqual(checks["routes"], {"pass": 1, "confirmed_gap": 0, "unmeasured": 0})
-        self.assertEqual(checks["operations"], {"pass": 1, "confirmed_gap": 1, "unmeasured": 1})
+        self.assertEqual(checks["operations"], {"pass": 1, "confirmed_gap": 1, "unmeasured": 2})
+        self.assertEqual(checks["by_operation"]["enum-value"],
+                         {"reference_pass": 1, "composed_pass": 0, "confirmed_gaps": 1,
+                          "reference_declined": 0, "reference_unmeasured": 1, "composed_unmeasured": 0})
+        self.assertEqual(checks["by_operation"]["layout"]["composed_unmeasured"], 1)
         self.assertTrue(checks["has_semantic_evidence"])
         self.assertIn("no semantic checks", markdown)
+        self.assertIn("| CoreServices/FSEvents | enum-value | 0/1 observed", markdown)
         self.assertIn("../checks/CoreServices/FSEvents/run.Pq3vT5/checks.json", markdown)
         self.assertNotIn("run.Pq3vT5", (self.root / "output/counts.json").read_text())
 

@@ -38,5 +38,6 @@ appear in the Markdown links.
   passed on the reference SDK. Reference-declined candidates and unmeasured
   probes appear separately from confirmed gaps.
 - **Client imports** summarize import results. **Semantic checks** summarize
-  client operations separately and record whether any produced a reference-backed
-  pass or confirmed gap. Claims apply to the operations and profiles exercised.
+  client operations separately, with composed passes over reference passes
+  for each operation. Unknown reference outcomes appear outside the denominator.
+  Claims apply to the operations and profiles exercised.
