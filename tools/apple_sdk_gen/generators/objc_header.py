@@ -944,6 +944,10 @@ def _render_enum_definition(
         if opaque:
             return f"enum{suffix} {opaque[1]} : {opaque[2]};\ntypedef enum {opaque[1]}{alias}{suffix};"
         return None
+    if sym.framework == "Network" and placeholder and placeholder[1].rstrip() == "typedef enum":
+        # The Objective-C declaration uses a plain C enum. The Swift raw type
+        # is useful for forward declarations but changes C enumerator types.
+        header = "typedef enum"
     if native_options and tag and tag[2]:
         # Apple's CF_OPTIONS uses an integer typedef in C++ so callers can
         # assign the result of a bitwise operation to the option type.
