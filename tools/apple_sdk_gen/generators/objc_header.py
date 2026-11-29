@@ -11,6 +11,7 @@ from ..models.symbol import Declaration, Symbol
 from ..models.types import SymbolKind, TokenKind
 from ..supplements.enum_values import CORE_GRAPHICS_CONSTANT_INITIALIZERS, get_case_value, is_options_enum
 from ..supplements.inline_functions import INLINE_FUNCTIONS
+from ..supplements.metal import METAL_CONSTANT_INITIALIZERS, METAL_RECORDS
 
 logger = logging.getLogger(__name__)
 
@@ -381,7 +382,8 @@ def generate_umbrella_header(
     # Collect dependencies for cross-framework references.
     imports, external_classes = _collect_dependencies(symbols, framework_name)
     for header in sorted(imports):
-        if header == "objc/NSObject.h" or header in _FOUNDATION_COLLECTION_HEADERS.values():
+        if (header == "objc/NSObject.h" or header in _FOUNDATION_COLLECTION_HEADERS.values()
+                or (framework_name == "CoreImage" and header in {"Metal/Metal.h", "OpenGL/CGLTypes.h"})):
             lines.extend(("#ifdef __OBJC__", f"#import <{header}>", "#endif"))
         elif header == "xpc/_xpc_object.h":
             # An SDK with libxpc development headers can supply the same type.
@@ -581,6 +583,11 @@ def _collect_dependencies(
             if token.precise_identifier in {"c:objc(cs)NSObject", "c:objc(pl)NSObject"}:
                 imports.add("objc/NSObject.h")
                 continue
+            if framework_name == "CoreImage" and token.precise_identifier in {
+                "c:@T@CGLContextObj", "c:@T@CGLPixelFormatObj",
+            }:
+                imports.add("OpenGL/CGLTypes.h")
+                continue
             identifier = token.identifier or ""
             _, _, path = identifier.partition("/documentation/")
             module = path.split("/", 1)[0]
@@ -703,7 +710,8 @@ def _render_symbol_declaration(sym: Symbol, objc_string_types: set[str]) -> str 
 
     initializer = ""
     if sym.kind == SymbolKind.VAR and decl_text.startswith("static const ") and "=" not in decl_text:
-        value = CORE_GRAPHICS_CONSTANT_INITIALIZERS.get(sym.objc_name)
+        values = METAL_CONSTANT_INITIALIZERS if sym.framework == "Metal" else CORE_GRAPHICS_CONSTANT_INITIALIZERS
+        value = values.get(sym.objc_name)
         if value is not None:
             initializer = f" = {value}"
     declaration = f"{decl_text.removesuffix(';')}{suffix}{initializer};" if not decl_text.endswith("}") else f"{decl_text}{suffix}"
@@ -927,6 +935,9 @@ def render_struct_definition(
         if not decl_text.endswith(";"):
             decl_text += ";"
         return _with_record_packing(sym, f"{decl_text}{suffix}")
+
+    if sym.framework == "Metal" and sym.usr in METAL_RECORDS:
+        return f"{METAL_RECORDS[sym.usr]}{suffix};"
 
     # Try to build the struct body from child symbols
     children = _find_children(sym, all_framework_symbols, all_symbols)
