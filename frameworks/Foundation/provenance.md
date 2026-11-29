@@ -167,3 +167,12 @@ metadata, and explicit optional status comes from the documented member
 declaration. The selection keeps protocols whose required members and
 protocol parents can be represented together. Native protocol metadata
 serves as a check of the requirement kinds.
+
+The [member selection](docc-members.txt) adds selectors from the pinned
+Objective-C declarations to classes that Foundation already defines.
+The generated categories use the existing lightweight generic parameters.
+The selection preserves the published signatures and keeps out duplicate
+selectors, signatures with unresolved dependencies, and declarations
+whose type, ownership, or availability differs from the native
+comparison. Each selected method and property accessor resolves in the
+macOS Objective-C runtime.
