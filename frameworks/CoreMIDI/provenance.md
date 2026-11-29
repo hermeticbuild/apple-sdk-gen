@@ -8,3 +8,11 @@ header differs from its Xcode 26.5 counterpart. The
 two signatures from [exports.list](exports.list).
 [Device count documentation](https://developer.apple.com/documentation/coremidi/midigetnumberofdevices())
 · [Device lookup documentation](https://developer.apple.com/documentation/coremidi/midigetdevice(_:))
+
+When the generated CoreMIDI bundle and public CoreFoundation headers are
+available, the umbrella exposes the 75 C declarations in
+[docc-externs.txt](docc-externs.txt). The recipe projects them from the
+pinned Apple DocC snapshot. The local stub combines that selection with
+the two device discovery exports. The new declarations use the existing
+CoreFoundation C types and retain their DocC availability annotations.
+[CoreMIDI C documentation](https://developer.apple.com/documentation/coremidi?language=objc)
