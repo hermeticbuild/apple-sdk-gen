@@ -152,5 +152,10 @@ unit tests live in [its Python package](tools/apple_sdk_gen/tests). The manual
 See [SDK tests](tests/README.md) for the checks on each build output.
 The [consumer tests](e2e/README.md) show how to use the archives with Bazel.
 
+To compare the frameworks reached by your tests with the same official
+SDK, follow the [framework audit instructions](.agents/skills/audit-macos-frameworks/SKILL.md).
+The report shows separate x/y counts for headers, declarations, bindings,
+compilable imports and client operations.
+
 The [known limitations](tools/apple_sdk_gen/LIMITATIONS.md) describe
 framework APIs that need evidence beyond Apple’s documentation.
