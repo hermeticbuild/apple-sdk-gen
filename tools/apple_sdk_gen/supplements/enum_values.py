@@ -10,8 +10,11 @@ for regular enums and power-of-two (1, 2, 4, 8, ...) for NS_OPTIONS bitmasks.
 
 from __future__ import annotations
 
+from .cfnetwork import CFNETWORK_ENUM_VALUES
+
 # case_name -> numeric value (as a string for direct emission)
 KNOWN_ENUM_VALUES: dict[str, str] = {
+    **CFNETWORK_ENUM_VALUES,
     # AppKit event values corroborated by the GNUstep compatibility headers.
     # https://github.com/gnustep/libs-gui/blob/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit/NSEvent.h
     # https://github.com/gnustep/libs-gui/blob/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit/NSRunningApplication.h
