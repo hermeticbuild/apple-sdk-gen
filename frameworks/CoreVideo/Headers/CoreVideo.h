@@ -78,3 +78,21 @@ CF_EXTERN_C_END
 #if defined(__OBJC__) && __has_include(<CoreVideo/DocCMetalExtras.h>)
 #include <CoreVideo/DocCMetalExtras.h>
 #endif
+
+
+#if __has_include(<CoreVideo/DocCGraphicsInterop.h>) && __has_include(<CoreGraphics/CoreGraphics.h>)
+#include <CoreGraphics/CoreGraphics.h>
+#include <CoreVideo/DocCGraphicsInterop.h>
+#endif
+#if __has_include(<CoreVideo/DocCIOSurfaceInterop.h>) && __has_include(<IOSurface/IOSurface.h>)
+#include <IOSurface/IOSurface.h>
+#include <CoreVideo/DocCIOSurfaceInterop.h>
+#endif
+#if defined(__OBJC__) && __has_include(<CoreVideo/DocCMetalInterop.h>) && __has_include(<Metal/MTLPixelFormat.h>)
+#include <Metal/MTLPixelFormat.h>
+#include <CoreVideo/DocCMetalInterop.h>
+#endif
+#if __has_include(<CoreVideo/DocCOpenGLInterop.h>) && __has_include(<OpenGL/CGLTypes.h>)
+#include <OpenGL/CGLTypes.h>
+#include <CoreVideo/DocCOpenGLInterop.h>
+#endif
