@@ -17,6 +17,11 @@ int main(void) {
         if (tree == nil || tree.allParameters.count != 0) return 5;
         if (![AUAudioUnit instancesRespondToSelector:@selector(reset)]) return 1;
         if (![AUAudioUnit instancesRespondToSelector:@selector(allocateRenderResourcesAndReturnError:)]) return 2;
+#if __has_include(<AudioToolbox/DocCObjCEnums.h>)
+        if (![AUAudioUnit instancesRespondToSelector:@selector(transportStateBlock)] ||
+            ![AUAudioUnit instancesRespondToSelector:@selector(setTransportStateBlock:)])
+            return 7;
+#endif
 #if __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ >= 130000
         if ([AVSpeechSynthesisProviderAudioUnit superclass] != [AUAudioUnit class]) return 3;
 #endif

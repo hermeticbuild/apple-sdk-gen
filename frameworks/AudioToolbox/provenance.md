@@ -12,6 +12,8 @@ all prototypes share the same type in C.
 
 The transport state flags and render event cases use the pinned .NET audio
 bindings for their values. Both families are exposed in Objective-C modes.
+The `AUAudioUnit` transport-state property uses the pinned DocC block
+signature, including its nonblocking type attribute.
 [Transport flags](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/AudioUnit/AUEnums.cs)
 · [Render event cases](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/AudioUnit/AudioUnit.cs)
 

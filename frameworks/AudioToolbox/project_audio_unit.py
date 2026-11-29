@@ -21,6 +21,7 @@ def project(source):
               block("AUMIDIEventListBlock"), block("AUMIDIOutputEventBlock"), "#endif",
               "#if defined(__OBJC__) && __has_include(<Foundation/Foundation.h>)",
               "#import <Foundation/Foundation.h>", "#import <AudioToolbox/DocCBusType.h>",
+              "#import <AudioToolbox/DocCObjCEnums.h>",
               "@class AUParameter, AUParameterNode, AVAudioFormat;",
               "struct AUParameterAutomationEvent;", "struct AURecordedParameterEvent;"]
     for name in ("AUAudioObjectID", "AUAudioFrameCount", "AUAudioChannelCount", "AUParameterAddress",
@@ -31,6 +32,9 @@ def project(source):
                  "AUImplementorValueProvider", "AUParameterAutomationObserver",
                  "AUParameterObserver", "AUParameterRecordingObserver"):
         output.append(block(name))
+    # CF_OPTIONS exposes the enum's integer alias as the native C++ option type.
+    output.append(block("AUHostTransportStateBlock").replace(
+        "enum AUHostTransportStateFlags", "AUHostTransportStateFlags", 1))
     output.append("@class AUAudioUnit;")
     output.append(declaration(source, r"^(?:API_AVAILABLE\([^\n]*\)\n)?@protocol AUAudioUnitFactory [^\n]*\n"
                                       r"[\s\S]*?^@end$", "AUAudioUnitFactory"))
