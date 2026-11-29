@@ -35,3 +35,10 @@ Clang InstallAPI reads the staged public headers and
 stub includes `CFRetain` and `CFRelease` from the public headers. The
 [link probe](test.c) exercises both calls, a constant string, a typed
 error domain, and the compatibility macros.
+
+When the generated CoreFoundation bundle is present, the staged umbrella includes the 53 C
+declarations in [docc-externs.txt](docc-externs.txt), projected from the
+pinned Apple DocC snapshot. The same declarations feed InstallAPI, including
+the integer stream error domains and the string-valued URL resource keys.
+The versioned stub alias resolves to that InstallAPI output. The umbrella
+also exposes the existing declarations from the pinned public `CFMachPort.h`.

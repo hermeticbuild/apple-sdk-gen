@@ -1,0 +1,7 @@
+AudioConvertHostTimeToNanos
+AudioConvertNanosToHostTime
+AudioHardwareDestroyAggregateDevice
+AudioObjectGetPropertyData
+AudioObjectIsPropertySettable
+AudioObjectSetPropertyData
+AudioObjectShow

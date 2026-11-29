@@ -13,4 +13,19 @@ are the documented RGB bit depth and BGRA and YUV FourCC values.
 Clang InstallAPI generates the stub from the staged header. Its
 versioned name is the installed CoreVideo image's name. The runtime
 probe creates a BGRA buffer, checks its dimensions, row size and CPU
-address, then unlocks and releases it.
+address, then unlocks and releases it. It also reads the BGRA format
+description through its public header and checks for the bits-per-block key.
+
+The [extern selection](docc-externs.txt) projects 22 functions and 158
+`CFStringRef` constants from CoreVideo's generated umbrella in the
+[pinned Apple DocC snapshot](../../locks/macosx26.5.json). The declarations
+use the existing CoreVideo and CoreFoundation types. The generated header
+exposes C linkage from the umbrella and supplies public declarations to
+InstallAPI for the existing versioned stub. The DocC declarations omit
+Xcode's nullability annotations and the explicit Core Foundation retained
+result annotations on `CVPixelBufferCopyCreationAttributes` and
+`CVPixelFormatDescriptionCreateWithPixelFormatType`.
+
+The pixel format description functions and keys are also available through
+`<CoreVideo/CVPixelFormatDescription.h>`, a public include used by
+[MediaPipe](https://github.com/google-ai-edge/mediapipe/blob/2f787dbfe2cb65152d3be409aaff8484a4e8f21b/mediapipe/objc/util.cc#L29).

@@ -11,3 +11,7 @@ QuartzCore image's `Versions/A/QuartzCore` install name.
 - [CALayer.contents](https://developer.apple.com/documentation/quartzcore/calayer/contents)
 
 The runtime probe creates a layer and calls both content accessors.
+
+The Objective-C umbrella includes the string constants selected in
+`docc-externs.txt` from the pinned macOS DocC snapshot. InstallAPI
+emits those exports into the same stub. [QuartzCore](https://developer.apple.com/documentation/quartzcore?language=objc)

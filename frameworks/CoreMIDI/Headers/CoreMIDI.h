@@ -14,3 +14,9 @@ extern MIDIDeviceRef MIDIGetDevice(ItemCount index);
 #ifdef __cplusplus
 }
 #endif
+
+#if __has_include(<CoreMIDI/DocCExterns.h>) && __has_include(<CoreFoundation/CoreFoundation.h>)
+#include <Availability.h>
+#include <CoreFoundation/CoreFoundation.h>
+#include <CoreMIDI/DocCExterns.h>
+#endif

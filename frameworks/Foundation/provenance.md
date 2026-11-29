@@ -86,3 +86,20 @@ stub already provides all four classes.
 - [NSFileHandle](https://developer.apple.com/documentation/foundation/filehandle?language=objc)
 - [NSJSONSerialization](https://developer.apple.com/documentation/foundation/jsonserialization?language=objc)
 - [UNUserNotificationCenter](https://developer.apple.com/documentation/usernotifications/unusernotificationcenter?language=objc)
+
+## Objective-C extern declarations
+
+[docc-externs.txt](docc-externs.txt) selects 383 public functions and variables
+from the generated macOS Foundation umbrella. The [SDK lock](../../locks/macosx26.5.json)
+pins the public Foundation DocC snapshot at SHA-256
+`d0d3b32afe8eaad975fd63b3c6a270f6e224684480aeac5f4a105c7a2ae298d9`.
+The framework recipe requires one declaration per selected name and preserves
+the declaration's availability attributes. The umbrella includes the result
+in its Objective-C section and gives the symbols C linkage in Objective-C++.
+The generated Foundation stub supplies all 383 symbols.
+
+The selection was checked by taking the address of each symbol with the
+composed SDK and Xcode 26.5, then linking with the generated stub and loading
+the arm64 client on macOS 26.5.2. Xcode is used for comparison only. The
+declarations and the stub both come from SDK Gen's pinned public inputs.
+[Foundation DocC catalog](https://developer.apple.com/documentation/foundation?language=objc)

@@ -5,14 +5,12 @@
 #ifdef __OBJC__
 
 /* See provenance.md for the public sources of these supporting types. */
-@class NSCoder, NSImageSymbolConfiguration, NSLocale, NSPasteboard;
+@class NSCoder, NSImageSymbolConfiguration, NSLocale;
 @protocol NSImageDelegate;
 
 #if !__has_include(<CoreGraphics/CGGeometry.h>) || !__has_include(<CoreGraphics/CoreGraphics.h>)
 typedef struct CGImage *CGImageRef;
 #endif
-
-typedef NSString *NSImageName;
 
 typedef NS_ENUM(NSInteger, NSImageResizingMode) {
     NSImageResizingModeStretch = 0,

@@ -1,12 +1,20 @@
 # OpenAL
 
-Copy `al.h` and `alc.h` verbatim from Apple's OpenAL-71 public header
-selection. These files also match the Xcode 26.5 headers byte for byte.
-The recipe reads them from the pinned Apple OSS Git objects.
-[Apple OSS source](https://github.com/apple-oss-distributions/OpenAL/tree/f6f9a3c01868d07937a46425fe0ce555e3341bb2)
+Stage `al.h`, `alc.h`, `alut.h`, and `MacOSX_OALExtensions.h` verbatim from
+the pinned Apple OpenAL-71 Git objects. The first three carry GNU Library
+General Public License notices. `MacOSX_OALExtensions.h` carries a BSD
+3-Clause notice. The local umbrella uses the guard and public include
+list from OpenAL-71. A framework module map exposes that umbrella.
+[Apple OSS source](https://github.com/apple-oss-distributions/OpenAL/tree/f6f9a3c01868d07937a46425fe0ce555e3341bb2/Source/OpenAL)
 
-[exports.awk](exports.awk) extracts the declarations marked with
-`AL_API`/`AL_APIENTRY` and `ALC_API`/`ALC_APIENTRY`. The 93
-names reproduce the existing profile stub. The
-[ABI probe](test.c) compiles both public includes and links a typed reference
-to one function from each. The stub's symbols are inferred from the declarations.
+The pinned Xcode project sets `EXPORTED_SYMBOLS_FILE` to `OpenAL.exp`.
+Its 98 active entries include the 93 AL and ALC functions and five ALUT
+functions. The macOS extension header also declares procedure-pointer
+types for functions clients can look up dynamically. Commented entries
+in the export list remain excluded from the stub.
+[Xcode project settings](https://github.com/apple-oss-distributions/OpenAL/blob/f6f9a3c01868d07937a46425fe0ce555e3341bb2/OpenALOpenSource.xcodeproj/project.pbxproj#L583)
+· [Export list](https://github.com/apple-oss-distributions/OpenAL/blob/f6f9a3c01868d07937a46425fe0ce555e3341bb2/Source/OpenAL/OpenAL.exp)
+
+The [link probe](test.c) checks the umbrella in C and the framework module
+in Objective-C. It binds typed references to the five ALUT functions and
+one function from each of the AL and ALC headers.

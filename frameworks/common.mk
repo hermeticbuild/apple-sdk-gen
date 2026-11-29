@@ -45,6 +45,15 @@ define append-docc-records
 		>> "$(STAGE)/$(1).framework/Headers/$(1).h"
 endef
 
+# A selected DocC generation may omit frameworks staged as dependencies.
+generated-bundle = $(and $(GENERATED_FRAMEWORKS),$(wildcard $(GENERATED_FRAMEWORKS)/$(1).framework))
+
+define install-docc-externs
+	"$(PYTHON)" generate_docc_externs.py \
+		"$(GENERATED_FRAMEWORKS)/$(1).framework/Headers/$(1).h" \
+		"$(1)/docc-externs.txt" "$(STAGE)/$(1).framework/Headers/DocCExterns.h"
+endef
+
 # Keep the generated audio exports alongside the C header profile's exports.
 define merge-generated-stub
 @set -eu; \

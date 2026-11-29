@@ -3,9 +3,12 @@
 include ../../frameworks/common.mk
 
 FRAMEWORK_TESTS := test-foundation-macros test-coregraphics test-security test-network \
-	test-modelio test-modelio-modules test-objc-property test-autosync-reminder test-charconv
+	test-modelio test-modelio-modules test-objc-property test-autosync-reminder test-charconv test-docc-externs
 .PHONY: test $(FRAMEWORK_TESTS) test-avrouting test-metalkit
 test: $(FRAMEWORK_TESTS)
+
+test-docc-externs:
+	bash test-docc-externs.sh "$(CLANG)" "$(SDK)" "$(RUN)"
 
 test-foundation-macros:
 	$(call test-sdk-link,foundation-macros.m,-framework Foundation -lobjc,-fobjc-arc)

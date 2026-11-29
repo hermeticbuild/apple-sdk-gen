@@ -8,6 +8,8 @@ _Static_assert(sizeof(CMTimeRange) == 48, "CMTimeRange ABI");
 int main(void) {
     CMTime time = CMTimeMake(3, 30);
     CMTimeRange range = CMTimeRangeMake(kCMTimeZero, CMTimeMultiply(time, 2));
-    return range.start.value != 0 || range.duration.value != 6 ||
+    CMTime end = CMTimeRangeGetEnd(range);
+    return end.value != 6 || end.timescale != 30 || kCMTimeRangeZero.duration.value != 0 ||
+        range.start.value != 0 || range.duration.value != 6 ||
         range.duration.timescale != 30 || range.duration.epoch != 0;
 }

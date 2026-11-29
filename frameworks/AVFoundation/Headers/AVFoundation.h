@@ -3,6 +3,7 @@
 #include <CoreMedia/CoreMedia.h>
 
 #ifdef __OBJC__
+#include <CoreFoundation/CFDate.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <Foundation/Foundation.h>
 #include <dispatch/dispatch.h>
@@ -160,4 +161,6 @@ CF_EXTERN_C_END
 @property (readonly) AVAssetWriterStatus status;
 @property (readonly) NSError *error;
 @end
+
+#include <AVFoundation/DocCExterns.h>
 #endif

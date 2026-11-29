@@ -1,0 +1,19 @@
+Expose the pinned Mach port declarations and the selected DocC declarations
+in the staged macOS umbrella.
+
+--- a/Headers/CoreFoundation.h
++++ b/Headers/CoreFoundation.h
+@@ -103,7 +103,11 @@
++#include <CoreFoundation/CFMachPort.h>
+ #include <CoreFoundation/CFUserNotification.h>
+ #include <CoreFoundation/CFXMLNode.h>
+ #include <CoreFoundation/CFXMLParser.h>
+ #endif
+-
+-
++#if __has_include(<CoreFoundation/DocCExterns.h>)
++#include <mach/machine.h>
++#include <CoreFoundation/DocCExterns.h>
++#endif
++
+ #endif /* ! __COREFOUNDATION_COREFOUNDATION__ */

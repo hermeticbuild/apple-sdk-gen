@@ -95,3 +95,10 @@ checks a system symbol, property access, and the edge inset layout by value.
 - [GNUstep TIFF compression values](https://github.com/gnustep/libs-gui/blob/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit/NSBitmapImageRep.h#L56-L65)
 - [NSImageResizingMode](https://developer.apple.com/documentation/appkit/nsimage/resizingmode-swift.enum?language=objc)
 - [.NET resizing values](https://learn.microsoft.com/en-us/dotnet/api/appkit.nsimageresizingmode?view=net-macos-26.5-10.0)
+
+## DocC extern declarations
+
+`docc-externs.txt` selects public declarations from the pinned AppKit DocC
+snapshot. The AppKit umbrella exposes them in Objective-C and Objective-C++.
+InstallAPI reads the projected header as public input to add the corresponding
+exports to the versioned AppKit stub.

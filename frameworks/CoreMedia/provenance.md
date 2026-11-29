@@ -20,3 +20,11 @@ checks that they invoke both callbacks with the expected arguments.
 Clang InstallAPI generates the stub at the installed CoreMedia image's
 versioned name. The runtime probe passes a timestamp and a range by
 value and checks the returned fields.
+
+The [extern selection](docc-externs.txt) projects 354 declarations from
+CoreMedia's generated umbrella in the [pinned Apple DocC snapshot](../../locks/macosx26.5.json).
+These declarations use C linkage and are visible from the C, C++,
+Objective-C and Objective-C++ umbrella. InstallAPI reads the generated
+declaration header as a public input to the existing versioned stub.
+Address-taking clients import all 354 names from that stub and load against
+the installed macOS image.

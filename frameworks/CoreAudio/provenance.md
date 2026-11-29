@@ -16,3 +16,8 @@ The [ABI probe](test.c) checks all 23 driver slot offsets,
 the property structure layout, and the two signatures in
 [exports.list](exports.list). CoreAudioTypes and CoreFoundation supply
 the types included by these headers.
+
+With `GENERATED_FRAMEWORKS` set, the CoreAudio umbrella also includes the
+seven C functions in [docc-externs.txt](docc-externs.txt), projected from
+the pinned Apple DocC snapshot. The existing generated audio stub supplies
+their exports alongside the local profile's exports.
