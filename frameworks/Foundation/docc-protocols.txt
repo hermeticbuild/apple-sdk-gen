@@ -1,0 +1,21 @@
+NSCacheDelegate ?-cache:willEvictObject:
+NSDecimalNumberBehaviors !-exceptionDuringOperation:error:leftOperand:rightOperand: !-roundingMode !-scale
+NSDiscardableContent !-beginContentAccess !-discardContentIfPossible !-endContentAccess !-isContentDiscarded
+NSFileManagerDelegate
+NSItemProviderReading !+objectWithItemProviderData:typeIdentifier:error: !^readableTypeIdentifiersForItemProvider
+NSItemProviderWriting !-loadDataWithTypeIdentifier:forItemProviderCompletionHandler: !^writableTypeIdentifiersForItemProvider ?.writableTypeIdentifiersForItemProvider ?+itemProviderVisibilityForRepresentationWithTypeIdentifier: ?-itemProviderVisibilityForRepresentationWithTypeIdentifier:
+NSKeyedArchiverDelegate ?-archiver:didEncodeObject: ?-archiver:willEncodeObject: ?-archiver:willReplaceObject:withObject: ?-archiverDidFinish: ?-archiverWillFinish:
+NSKeyedUnarchiverDelegate ?-unarchiver:cannotDecodeObjectOfClassName:originalClasses: ?-unarchiver:willReplaceObject:withObject: ?-unarchiverDidFinish: ?-unarchiverWillFinish:
+NSLocking !-lock !-unlock
+NSPortDelegate
+NSStreamDelegate
+NSURLConnectionDataDelegate ?-connection:didReceiveData: ?-connection:didReceiveResponse: ?-connection:didSendBodyData:totalBytesWritten:totalBytesExpectedToWrite: ?-connection:needNewBodyStream: ?-connection:willCacheResponse: ?-connection:willSendRequest:redirectResponse: ?-connectionDidFinishLoading:
+NSURLConnectionDelegate ?-connection:canAuthenticateAgainstProtectionSpace: ?-connection:didCancelAuthenticationChallenge: ?-connection:didFailWithError: ?-connection:didReceiveAuthenticationChallenge: ?-connection:willSendRequestForAuthenticationChallenge: ?-connectionShouldUseCredentialStorage:
+NSURLSessionDataDelegate
+NSURLSessionDelegate
+NSURLSessionStreamDelegate
+NSURLSessionTaskDelegate
+NSUserActivityDelegate ?-userActivity:didReceiveInputStream:outputStream: ?-userActivityWasContinued: ?-userActivityWillSave:
+NSXMLParserDelegate
+NSXPCListenerDelegate ?-listener:shouldAcceptNewConnection:
+NSXPCProxyCreating !-remoteObjectProxy !-remoteObjectProxyWithErrorHandler: ?-synchronousRemoteObjectProxyWithErrorHandler:

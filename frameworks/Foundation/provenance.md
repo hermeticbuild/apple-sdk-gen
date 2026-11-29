@@ -159,3 +159,11 @@ Foundation's existing generated stub provides the class link symbols.
 
 - [Apple Foundation Objective-C documentation](https://developer.apple.com/documentation/foundation?language=objc)
 - [Pinned GNUstep Foundation headers](https://github.com/gnustep/libs-base/tree/085531c9ea5aa228f0e37ad96ee8fa5c8182004a/Headers/Foundation)
+
+The [protocol selection](docc-protocols.txt) preserves required and optional
+members from pinned DocC protocols. The member pages provide the
+Objective-C declarations. Required status comes from the DocC member
+metadata, and explicit optional status comes from the documented member
+declaration. The selection keeps protocols whose required members and
+protocol parents can be represented together. Native protocol metadata
+serves as a check of the requirement kinds.

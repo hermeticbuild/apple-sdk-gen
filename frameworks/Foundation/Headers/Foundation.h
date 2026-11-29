@@ -306,4 +306,5 @@ CF_EXTERN_C_END
 #import <Foundation/DocCEnums.h>
 #import <Foundation/DocCExterns.h>
 #import <Foundation/DocCClasses.h>
+#import <Foundation/DocCProtocols.h>
 #endif
