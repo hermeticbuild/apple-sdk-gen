@@ -37,11 +37,12 @@ endef
 CoreVideo: require-stage CoreFoundation-versioned-tbd
 	$(call stage-framework-headers,CoreVideo,CVBase CVBuffer CVImageBuffer CVPixelBuffer CVPixelBufferPool CVReturn \
 		$(if $(call generated-bundle,CoreVideo),CVDisplayLink CVMetalTexture CVMetalTextureCache CVPixelFormatDescription \
-			DocCBufferExtras DocCEnums DocCExterns DocCMetalExtras DocCPixelFormats DocCRecords DocCStatusCodes))
+			DocCBayerPatterns DocCBufferExtras DocCEnums DocCExterns DocCMetalExtras DocCPixelFormats DocCRecords DocCStatusCodes))
 	$(if $(call generated-bundle,CoreVideo),$(call install-docc-externs,CoreVideo,--c-typedefs $(CORE_VIDEO_DOCC_C_TYPES) --void-prototypes $(CORE_VIDEO_DOCC_NO_ARGS)))
 	$(if $(call generated-bundle,CoreVideo),patch -f -s -F 0 -V none "$(CORE_VIDEO_STAGE)/Headers/DocCExterns.h" CoreVideo/docc-externs.patch)
 	$(if $(call generated-bundle,CoreVideo),$(call install-core-video-docc-timing-and-buffers))
 	$(if $(call generated-bundle,CoreVideo),$(call install-core-video-docc-constants,docc-pixel-formats.txt,DocCPixelFormats))
+	$(if $(call generated-bundle,CoreVideo),$(call install-core-video-docc-constants,docc-bayer-patterns.txt,DocCBayerPatterns))
 	$(if $(call generated-bundle,CoreVideo),$(call install-core-video-docc-constants,docc-status-codes.txt,DocCStatusCodes))
 	$(if $(call generated-bundle,CoreVideo),$(call install-core-video-docc-enums))
 	$(call installapi,-F "$(STAGE)" -fblocks \

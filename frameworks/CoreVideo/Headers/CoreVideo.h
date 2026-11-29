@@ -26,6 +26,7 @@ enum { kCVReturnSuccess = 0 };
 
 #if __has_include(<CoreVideo/DocCPixelFormats.h>)
 #include <CoreVideo/DocCPixelFormats.h>
+#include <CoreVideo/DocCBayerPatterns.h>
 #else
 enum {
     kCVPixelFormatType_24RGB = 24,
