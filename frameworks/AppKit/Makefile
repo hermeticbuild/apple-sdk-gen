@@ -5,7 +5,7 @@ AppKit: require-stage Foundation QuartzCore
 AppKit: $(filter ApplicationServices CoreGraphics,$(FRAMEWORKS))
 	@test -f "$(OBJC4_INSTALL)/usr/include/objc/NSObject.h" || { echo "Set OBJC4_INSTALL to the pinned objc4 installation." >&2; exit 1; }
 	$(call stage-framework-headers,AppKit,NSColor NSResponder NSApplication NSEvent NSGraphicsContext NSScreen NSView NSCell NSControl NSSlider NSTextField NSAlert NSImage NSImageRep NSBitmapImageRep NSWindow DocCExterns)
-	$(call install-docc-externs,AppKit)
+	$(call install-docc-externs,AppKit,NSAccessibilityAttributeName NSBindingName)
 	@set -eu; \
 		declarations=$$(sed -n '/^@interface NSImage[[:space:]]*:/,/^@end$$/p' "$(APPKIT_DOCC_HEADER)"); \
 		test -n "$$declarations" || { echo "Missing NSImage declaration in $(APPKIT_DOCC_HEADER)." >&2; exit 1; }; \
