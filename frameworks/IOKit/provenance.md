@@ -22,7 +22,12 @@ source queries, and linking the power-assertion entry points.
 [IOPMLib.h](https://github.com/apple-oss-distributions/IOKitUser/blob/23a611d9d194b63465f6df2abfdda63d71c87e97/pwr_mgt.subproj/IOPMLib.h)
 · [IOPMAssertions.c](https://github.com/apple-oss-distributions/IOKitUser/blob/23a611d9d194b63465f6df2abfdda63d71c87e97/pwr_mgt.subproj/IOPMAssertions.c)
 
-The inherited SDK Gen entries `IORPCMessageFromMach` and
-`IOURLWriteDataAndPropertiesToResource` lack runtime bindings in the arm64
-macOS 26.5.2 IOKit image. The macOS 26.5 reference SDK also fails to link
-those names from IOKit.
+The macOS IOKit stub excludes two declarations that lack bindings in the
+arm64 IOKit image. DriverKit supplies `IORPCMessageFromMach`, declared in the
+shared XNU RPC interface. IOKitUser sets `HAVE_CFURLACCESS` when building the
+macOS framework. That source branch defines
+`IOCFURLWriteDataAndPropertiesToResource`, while the shipped header declares
+`IOURLWriteDataAndPropertiesToResource`.
+[XNU RPC interface](https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/iokit/IOKit/IORPC.h#L193-L203)
+· [IOKitUser macOS build flags](https://github.com/apple-oss-distributions/IOKitUser/blob/23a611d9d194b63465f6df2abfdda63d71c87e97/IOKitUser.xcodeproj/project.pbxproj#L7692-L7728)
+· [IOKitUser CFURLAccess implementation](https://github.com/apple-oss-distributions/IOKitUser/blob/23a611d9d194b63465f6df2abfdda63d71c87e97/IOCFURLAccess.c#L37-L57)
