@@ -50,3 +50,14 @@ typedef enum NewResult NewResult;
         self.selection.write_text("NewResult\n")
         with self.assertRaisesRegex(ValueError, "NewResult has an unverified case"):
             project(self.header, self.selection)
+
+    def test_preserves_a_pinned_case_introduced_after_its_enum(self):
+        self.header.write_text("""\
+enum NSControlSize : NSUInteger {
+    NSControlSizeExtraLarge = 0,
+};
+typedef enum NSControlSize NSControlSize;
+""")
+        self.selection.write_text("NSControlSize\n")
+        generated = project(self.header, self.selection)
+        self.assertIn("NSControlSizeExtraLarge API_AVAILABLE(macos(26.0)) =", generated)

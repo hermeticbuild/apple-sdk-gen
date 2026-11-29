@@ -300,5 +300,6 @@ CF_EXPORT void NSLog(NSString *format, ...);
 CF_EXTERN_C_END
 
 #import <Foundation/NSPathUtilities.h>
+#import <Foundation/DocCEnums.h>
 #import <Foundation/DocCExterns.h>
 #endif

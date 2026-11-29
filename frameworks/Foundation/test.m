@@ -6,6 +6,10 @@ _Static_assert(sizeof(NSRange) == 2 * sizeof(unsigned long), "NSRange ABI");
 _Static_assert(__builtin_offsetof(NSRange, length) == sizeof(unsigned long), "NSRange length offset");
 _Static_assert(NSDesktopDirectory == 12 && NSDownloadsDirectory == 15 && NSUserDomainMask == 1,
                "NSPathUtilities ABI");
+_Static_assert(NSKeyValueSetSetMutation == 4, "key-value set mutation ABI");
+
+static const NSKeyValueObservingOptions observationOptions =
+    NSKeyValueObservingOptionNew | NSKeyValueObservingOptionOld;
 
 int main(void) {
     @autoreleasepool {
@@ -22,7 +26,8 @@ int main(void) {
         if (range.location != 4 || range.length != 5 || NSMaxRange(NSMakeRange(4, 5)) != 9 ||
             items.count != 1 || ![items.firstObject isEqualToString:@"sdk probe"] ||
             ![desktop.firstObject isEqualToString:@"~/Desktop"] || nameKey.length == 0 ||
-            attributeKey.length == 0 || calendar.length == 0 || exceptionName.length == 0)
+            attributeKey.length == 0 || calendar.length == 0 || exceptionName.length == 0 ||
+            observationOptions != 3)
             return 1;
 
         const unsigned char byte = 42;
