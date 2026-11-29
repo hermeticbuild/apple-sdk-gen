@@ -166,6 +166,50 @@
       "url": "https://github.com/apple-oss-distributions/IOAudioFamily.git",
       "commit": "6fdf514055a9868fe20e4dc3845b78dfa5e27110"
     },
+    "IOBDStorageFamily": {
+      "url": "https://github.com/apple-oss-distributions/IOBDStorageFamily.git",
+      "commit": "3f6590c4538a62cd1146e86df83cf1b4cb55cf39"
+    },
+    "IOCDStorageFamily": {
+      "url": "https://github.com/apple-oss-distributions/IOCDStorageFamily.git",
+      "commit": "b948d139d0f916dbb1a28044870b8613fb845bcc"
+    },
+    "IODVDStorageFamily": {
+      "url": "https://github.com/apple-oss-distributions/IODVDStorageFamily.git",
+      "commit": "f79a43de1021d9b1aa6c9b774e2d2a8ff6739d43"
+    },
+    "IOFireWireAVC": {
+      "url": "https://github.com/apple-oss-distributions/IOFireWireAVC.git",
+      "commit": "fc4fb8ef578f9cb4d7ec74e32726d9b5bdb15425"
+    },
+    "IOFireWireFamily": {
+      "url": "https://github.com/apple-oss-distributions/IOFireWireFamily.git",
+      "commit": "ad9f879946570c786a80c731c8e9baaa490994ed"
+    },
+    "IOFireWireSBP2": {
+      "url": "https://github.com/apple-oss-distributions/IOFireWireSBP2.git",
+      "commit": "59d58748a2b33ec35610d33c135bca8d29936300"
+    },
+    "IOFireWireSerialBusProtocolTransport": {
+      "url": "https://github.com/apple-oss-distributions/IOFireWireSerialBusProtocolTransport.git",
+      "commit": "57ac56b044862bdc54dba75d0e9ccf437749427e"
+    },
+    "IOGraphics": {
+      "url": "https://github.com/apple-oss-distributions/IOGraphics.git",
+      "commit": "76285384ff0ce63965a21b8023bf6d7e447fcc19"
+    },
+    "IOHIDFamily": {
+      "url": "https://github.com/apple-oss-distributions/IOHIDFamily.git",
+      "commit": "e31e90a24c27ad6cbe981650d12a1a4124065b03"
+    },
+    "IONetworkingFamily": {
+      "url": "https://github.com/apple-oss-distributions/IONetworkingFamily.git",
+      "commit": "bb910e2b458939f6b1f53c0fa6907f258b431ea4"
+    },
+    "IOStorageFamily": {
+      "url": "https://github.com/apple-oss-distributions/IOStorageFamily.git",
+      "commit": "7edb88fbae296fb7c8ce2f64e115e116e566d51c"
+    },
     "OpenAL": {
       "url": "https://github.com/apple-oss-distributions/OpenAL.git",
       "commit": "f6f9a3c01868d07937a46425fe0ce555e3341bb2"
