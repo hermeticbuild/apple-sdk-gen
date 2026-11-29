@@ -48,6 +48,7 @@ class FrameworkLayoutTest(unittest.TestCase):
             self.assertIn('umbrella header "LocationEssentials.h"',
                           (essentials / "Modules/module.modulemap").read_text())
             self.assertIn("/Versions/A/_LocationEssentials", (core / "CoreLocation.tbd").read_text())
+            self.assertIn("$1$11.0$26.0$$", (essentials / "_LocationEssentials.tbd").read_text())
 
         with TemporaryDirectory() as directory:
             sdk = assemble_sdk(Path(directory), "macos", "15.5", {"CoreLocation": [distance]})
