@@ -284,7 +284,13 @@ def main():
         parser.error(f"public frameworks absent from the local reference SDK: {', '.join(missing)}")
     if any(not tool.is_file() for tool in (args.clang, args.reader)):
         parser.error("--llvm must contain clang and llvm-readtapi")
-    composition = json.loads((roots[1] / "composition.json").read_text())
+    receipt = roots[1] / "composition.json"
+    if receipt.is_file():
+        composition = json.loads(receipt.read_text())
+    elif roots[0] == roots[1]:
+        composition = {}  # A reference-against-itself control has no composition step.
+    else:
+        parser.error(f"composed SDK lacks its composition receipt: {receipt}")
     args.output.mkdir(parents=True, exist_ok=False)
     output = args.output / "frameworks"
     output.mkdir()

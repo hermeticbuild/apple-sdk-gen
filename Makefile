@@ -48,6 +48,7 @@ prepare-python:
 .PHONY: test-python
 test-python:
 	"$(PYTHON)" -m unittest discover -s tools.apple_sdk_gen.tests -t .
+	"$(PYTHON)" -m unittest discover -s tools.framework_audit -t .
 	"$(PYTHON)" -m unittest discover -s tests/sdk_archives
 
 .PHONY: generate-sdk compose-sdk test-composed-sdk

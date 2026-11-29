@@ -1,6 +1,8 @@
 # Audit macOS frameworks
 
-Start with the [measured findings](investigation.md), the [two-SDK comparison procedure](procedure.md), and the [instructions for a consumer CI job](consumer-capture.md). The per-entry-point command in the procedure produces replayable client tests and TSV differences. The command below is the broader inventory for exploring all installed bundles.
+To get **x/y per framework**, follow the [audit skill](../../.agents/skills/audit-macos-frameworks/SKILL.md). The [count definitions and commands](counts.md) explain each denominator. The [investigation](investigation.md) records the original experiments. Its links under `build/` refer to local pilot output.
+
+Use the [two-SDK comparison procedure](procedure.md) to dig into one import or [capture instructions](consumer-capture.md) to extend the scope. The command below runs the inventory stage on its own.
 
 Run the audit after generating and composing an SDK. It reads the three
 SDK trees locally and writes reports to a new directory. The official
