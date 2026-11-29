@@ -17,6 +17,17 @@ logger = logging.getLogger(__name__)
 _OS_OBJECT_POINTER = re.compile(r"NSObject\s*<OS_((?:nw|dispatch|sec)_\w+)>\s*\*")
 _OBJC_SUPERCLASS = re.compile(r"@interface\s+\w+(?:\s*<[^>]+>)?\s*:\s*(\w+)")
 
+# DocC's parameterized types can carry a class USR without a documentation
+# link. A forward declaration alone cannot introduce lightweight generics.
+_FOUNDATION_COLLECTION_HEADERS = {
+    "NSArray": "Foundation/NSArray.h",
+    "NSMutableArray": "Foundation/NSArray.h",
+    "NSDictionary": "Foundation/NSDictionary.h",
+    "NSMutableDictionary": "Foundation/NSDictionary.h",
+    "NSSet": "Foundation/NSSet.h",
+    "NSMutableSet": "Foundation/NSSet.h",
+}
+
 # DocC can attribute these SIMD types to Kernel even though the SDK declares
 # them in <simd/simd.h>.
 _KERNEL_SIMD_TYPES = {
@@ -370,7 +381,7 @@ def generate_umbrella_header(
     # Collect dependencies for cross-framework references.
     imports, external_classes = _collect_dependencies(symbols, framework_name)
     for header in sorted(imports):
-        if header == "objc/NSObject.h":
+        if header == "objc/NSObject.h" or header in _FOUNDATION_COLLECTION_HEADERS.values():
             lines.extend(("#ifdef __OBJC__", f"#import <{header}>", "#endif"))
         else:
             lines.append(f"#import <{header}>")
@@ -582,8 +593,14 @@ def _collect_dependencies(
             if module.casefold() == "objectivec" and token.precise_identifier in _OBJC_PREAMBLE_TYPES:
                 continue
             framework = FRAMEWORK_NAME_MAPPINGS.get(module, module)
-            if not framework or framework.casefold() == framework_name.casefold():
+            if framework.casefold() == framework_name.casefold():
                 continue
+
+            if not framework and framework_name != "Foundation":
+                generic = re.fullmatch(r"c:Q\$objc\(cs\)(\w+)", token.precise_identifier or "")
+                if generic and generic[1] in _FOUNDATION_COLLECTION_HEADERS:
+                    imports.add(_FOUNDATION_COLLECTION_HEADERS[generic[1]])
+                    continue
 
             # A pointer to an Objective-C class does not require its definition.
             class_usr = re.fullmatch(r"c:objc\(cs\)([A-Za-z_]\w*)", token.precise_identifier or "")
@@ -595,6 +612,8 @@ def _collect_dependencies(
                 if following.startswith("*"):
                     external_classes.add(class_usr[1])
                     continue
+            if not framework:
+                continue
             if module.casefold() == "kernel":
                 unresolved_kernel_types.add(token.precise_identifier or token.text)
                 continue

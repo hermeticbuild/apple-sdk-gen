@@ -497,6 +497,25 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
         )
         self.assertIn("@interface NSString : NSObject\n", header)
 
+    async def test_unlinked_objc_collection_and_pointer_types(self):
+        # Token shapes from UTType's supertypes and referenceURL DocC pages.
+        parameters = {"languages": ["occ"], "tokens": [
+            {"kind": "text", "text": "void Inspect("},
+            {"kind": "typeIdentifier", "text": "NSSet<NSURL *>",
+             "preciseIdentifier": "c:Q$objc(cs)NSSet"},
+            {"kind": "text", "text": " *items, "},
+            {"kind": "typeIdentifier", "text": "NSURL", "preciseIdentifier": "c:objc(cs)NSURL"},
+            {"kind": "text", "text": " *url);"},
+        ]}
+        docc = DocC({"/documentation/sample/inspect": page("Inspect", "func", parameters)})
+        symbols = await docc.symbols()
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.5", {"Sample": symbols})
+            header = (sdk / "System/Library/Frameworks/Sample.framework/Headers/Sample.h").read_text()
+        self.assertIn("#ifdef __OBJC__\n#import <Foundation/NSSet.h>\n#endif", header)
+        self.assertIn("@class NSURL;", header)
+        self.assertNotIn("@class NSSet;", header)
+
     async def test_forward_declarations_use_selected_objc_symbols(self):
         docc = DocC({
             "/documentation/foundation/nsdictionary/iterator": page(
