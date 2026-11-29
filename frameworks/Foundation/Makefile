@@ -32,9 +32,20 @@ Foundation: require-stage CoreFoundation-versioned-tbd
 	mkdir -p "$(FOUNDATION_STAGE)/Versions/C"
 	ln -s ../../Foundation.tbd "$(FOUNDATION_STAGE)/Versions/C/Foundation.tbd"
 
-.PHONY: test-Foundation-members
-test-Foundation: test-Foundation-members
+.PHONY: test-Foundation-literals test-Foundation-members
+test-Foundation: test-Foundation-literals test-Foundation-members
 	$(call test-sdk-link,Foundation/test.m,-fobjc-arc -framework Foundation -lobjc)
+
+# The pinned LLVM compiler does not yet emit constant Objective-C literals.
+test-Foundation-literals: check-test-tools
+	@set -eu; \
+		work=$$(mktemp -d "$${TMPDIR:-/tmp}/foundation-literals.XXXXXX"); \
+		trap 'rm -rf -- "$$work"' EXIT; \
+		xcrun clang -target arm64-apple-macos15.0 -isysroot "$(SDK)" -fobjc-arc -Werror \
+			--ld-path="$(dir $(CLANG))ld64.lld" \
+			-nostdlib Foundation/test-literals.m -framework Foundation -lobjc -lSystem -o "$$work/test"; \
+		if test "$(RUN)" = 1; then "$$work/test"; fi; \
+		echo "arm64 $(@:test-%=%) link probe passed"
 
 test-Foundation-modules:
 	$(call test-objc-modules,Foundation,c++20)

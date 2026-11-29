@@ -30,6 +30,15 @@ versioned install name. The staged patch adds the CoreFoundation
 reexport to resolve Clang's Objective-C constant string symbol. Xcode
 26.5 was used as a comparison.
 
+Clang's constant-number literals refer to the Objective-C classes
+`NSConstantDoubleNumber`, `NSConstantFloatNumber`, and
+`NSConstantIntegerNumber`. The macOS Foundation stub supplies these
+classes in addition to the DocC exports. Apple's macOS 26.5.2 Foundation
+image exports all three class and metaclass pairs. The Apple Clang
+literal probe links boxed numbers, Booleans, strings, arrays, and
+dictionaries with `-framework Foundation` as the only framework flag.
+[Clang class references](https://github.com/llvm/llvm-project/blob/llvmorg-23.1.0/clang/lib/CodeGen/CGObjCMac.cpp#L2197-L2238)
+
 ```sh
 dyld_info -dependents /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation
 ```
