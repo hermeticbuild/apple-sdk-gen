@@ -4,9 +4,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 
-from .client_checks import source_errors
+from .client_checks import compile_client, run_batch, setup_replay, source_errors
 
 
 class DiagnosticTests(unittest.TestCase):
@@ -135,6 +136,38 @@ __attribute__((objc_root_class))
         self.assertEqual(route["status"], "confirmed_gap")
         self.assertEqual(value["outcomes"]["composed"], "blocked_import")
         self.assertEqual(value["status"], "unmeasured")
+
+    def test_missing_submodule_diagnostic_does_not_expose_it_to_later_clients(self):
+        bundle = self.frameworks["reference"] / "Audit.framework"
+        (bundle / "Headers/Extra.h").write_text(
+            "int HiddenFirst(void);\nint HiddenSecond(void);\n"
+        )
+        (bundle / "Headers/Audit.h").write_text("#include <Audit/Extra.h>\n")
+        (bundle / "Modules/module.modulemap").write_text(
+            'framework module Audit { header "Audit.h" '
+            'explicit module Extra { header "Extra.h" export * } }\n'
+        )
+        out = self.root / "module-recovery"
+        for path in (out, out / "work", out / "evidence"):
+            path.mkdir()
+        args = SimpleNamespace(output=out, framework="Audit", module="Audit",
+                               language="objective-c", target="arm64-apple-macos15.0",
+                               llvm=self.clang.parent.parent)
+        sdk = self.root / "reference SDK"
+        setup_replay(args, (sdk, sdk, sdk))
+
+        clients = {
+            "first.m": "_Static_assert(sizeof(&HiddenFirst) > 0, \"first\");\n",
+            "second.m": "_Static_assert(sizeof(&HiddenSecond) > 0, \"second\");\n",
+        }
+        result = run_batch(out, "reference", 0, "@import Audit;\n", clients)
+        self.assertEqual({name: status for name, (status, _, _) in result.items()},
+                         dict.fromkeys(clients, "compile_error"),
+                         (out / "evidence/batch-0.reference.log").read_text())
+
+        (out / "named.m").write_text("@import Audit.Extra;\n" + "".join(clients.values()))
+        replay = compile_client(out, "reference", "named.m")
+        self.assertEqual(replay.returncode, 0, replay.stderr)
 
     def test_the_same_sdk_has_no_client_differences(self):
         output = self.root / "same SDK"

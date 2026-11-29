@@ -89,6 +89,11 @@ ordinary typedef names (`type-name`), integer enum values with sign preserved
 The report gives explicit coverage counts for declarations outside these
 checks. A failed import leaves its member checks unmeasured.
 
+Module client checks and their replays disable Clang's automatic module
+imports during error recovery. Each witness can use the declarations visible
+through its recorded import. A declaration requiring a named submodule needs
+its own route. Textual checks already disable modules.
+
 Generated trials substitute the raw bundle in the composed SDK's explicit
 framework search directory. The import dependencies must show that Clang
 read the raw bundle. Each generated client has a replay command for each
