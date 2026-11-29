@@ -11,5 +11,7 @@
 @property (strong) NSArray<NSEntityDescription *> *entities;
 @end
 
+#if __has_include(<CoreData/DocCExterns.h>)
 #include <CoreData/DocCExterns.h>
+#endif
 #endif

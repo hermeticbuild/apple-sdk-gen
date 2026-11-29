@@ -8,5 +8,7 @@
 @property (strong) id contents;
 @end
 
+#if __has_include(<QuartzCore/DocCExterns.h>)
 #include <QuartzCore/DocCExterns.h>
+#endif
 #endif

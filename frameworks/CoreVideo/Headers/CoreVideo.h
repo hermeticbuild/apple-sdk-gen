@@ -52,4 +52,6 @@ CF_EXPORT OSType CVPixelBufferGetPixelFormatType(CVPixelBufferRef buffer);
 CF_EXPORT Boolean CVPixelBufferIsPlanar(CVPixelBufferRef buffer);
 CF_EXTERN_C_END
 
+#if __has_include(<CoreVideo/DocCExterns.h>)
 #include <CoreVideo/DocCExterns.h>
+#endif
