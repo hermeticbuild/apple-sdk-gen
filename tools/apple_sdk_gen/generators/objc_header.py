@@ -9,6 +9,7 @@ from ..config import FRAMEWORK_NAME_MAPPINGS
 from ..models.availability import availability_macro, deprecated_macro
 from ..models.symbol import Declaration, Symbol
 from ..models.types import SymbolKind, TokenKind
+from ..supplements.coretext_font_values import CORE_TEXT_FONT_VALUES
 from ..supplements.coreimage_enum_values import CORE_IMAGE_ENUM_VALUES
 from ..supplements.enum_values import CORE_GRAPHICS_CONSTANT_INITIALIZERS, get_case_value, is_options_enum
 from ..supplements.inline_functions import INLINE_FUNCTIONS
@@ -457,6 +458,19 @@ def generate_umbrella_header(
             lines.append(f"@protocol {proto};")
     if forward_classes or forward_protocols:
         lines.extend(("#endif", ""))
+
+    if framework_name == "CoreText":
+        # DocC gives an anonymous enum group in the C USR but no parent
+        # declaration for these cases. Preserve each group in C and C++.
+        font_enums = defaultdict(dict)
+        for sym in symbols:
+            case = re.fullmatch(r"c:@Ea@(\w+)@(\w+)", sym.usr or "")
+            if case and sym.is_objc and case[2] in CORE_TEXT_FONT_VALUES:
+                font_enums[case[1]][case[2]] = CORE_TEXT_FONT_VALUES[case[2]]
+        for group in sorted(font_enums):
+            lines.append("enum {")
+            lines.extend(f"    {name} = {value}," for name, value in sorted(font_enums[group].items()))
+            lines.extend(("};", ""))
 
     # Emit complete C types before clients that use them by value.
     for sym in _ordered_c_types(groups, symbols, all_symbols):

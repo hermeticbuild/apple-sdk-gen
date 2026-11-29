@@ -1009,6 +1009,10 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
         for _, name, fields in members:
             add_record("struct", name, fields, [tuple(field for field, _, _ in fields)])
 
+        for name in ("kAbbrevSquaredLigaturesOnSelector", "kAbbrevSquaredLigaturesOffSelector"):
+            case = page(name, "case", declaration(name, "macOS"))
+            case["metadata"]["externalID"] = f"c:@Ea@kRequiredLigaturesOnSelector@{name}"
+            pages[f"{root}/{name.lower()}"] = case
         docc = DocC(pages)
         symbols = [await parse_symbol(docc, path, "CoreText") for path in pages]
         with tempfile.TemporaryDirectory() as directory:
@@ -1019,6 +1023,8 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
                  "-fsyntax-only", "-Werror", "-F", str(frameworks), "-x", "c", "-"],
                 input=(
                     '#include <CoreText/SFNTLayoutTypes.h>\n'
+                    '_Static_assert(kAbbrevSquaredLigaturesOnSelector == 14, "feature enabled");\n'
+                    '_Static_assert(kAbbrevSquaredLigaturesOffSelector == 15, "feature disabled");\n'
                     'KerxFormatSpecificHeader pairCount = {{.nPairs = 1}};\n'
                     '_Static_assert(sizeof(KerxControlPointHeader) == 6, "member size");\n'
                     '_Static_assert(sizeof(KerxFormatSpecificHeader) == 6, "union size");\n'
