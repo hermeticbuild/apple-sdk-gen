@@ -271,6 +271,9 @@ def frameworks(plan, sdk_gen, args):
         if not root.is_dir():
             raise ValueError(f"missing SDK Gen framework directory: {root}")
         names.update(path.stem for path in root.glob("*.framework") if path.is_dir())
+    # SDK Gen splits CoreLocation's shared declarations and exports in macOS 26.
+    if "CoreLocation" in names and (sdk_gen / FRAMEWORKS / "_LocationEssentials.framework").is_dir():
+        names.add("_LocationEssentials")
     names.difference_update(prepared)
     if overlays.keys() - names:
         raise ValueError("framework overlays require a selected SDK Gen base bundle: " +

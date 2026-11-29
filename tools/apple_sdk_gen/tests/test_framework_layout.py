@@ -5,8 +5,8 @@ import unittest
 import yaml
 
 from tools.apple_sdk_gen.assembler.sdk_layout import assemble_sdk
-from tools.apple_sdk_gen.models.symbol import Symbol
-from tools.apple_sdk_gen.models.types import SymbolKind
+from tools.apple_sdk_gen.models.symbol import Declaration, Symbol, Token
+from tools.apple_sdk_gen.models.types import SymbolKind, TokenKind
 
 
 class FrameworkLayoutTest(unittest.TestCase):
@@ -25,6 +25,36 @@ class FrameworkLayoutTest(unittest.TestCase):
                 stubs[name] = stub
             self.assertIn(stubs["Foundation"]["install-name"],
                           stubs["AppKit"]["reexported-libraries"][0]["libraries"])
+
+    def test_macos_core_location_splits_shared_declarations_in_26(self):
+        distance = Symbol(
+            identifier="doc://test/documentation/corelocation/cllocationdistance",
+            title="CLLocationDistance",
+            kind=SymbolKind.TYPEALIAS,
+            usr="c:@T@CLLocationDistance",
+            objc_declaration=Declaration([
+                Token(TokenKind.TEXT, "typedef double CLLocationDistance;"),
+            ], ["occ"], []),
+        )
+        with TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.5", {"CoreLocation": [distance]})
+            frameworks = sdk / "System/Library/Frameworks"
+            core = frameworks / "CoreLocation.framework"
+            essentials = frameworks / "_LocationEssentials.framework"
+            core_header = (core / "Headers/CoreLocation.h").read_text()
+            self.assertIn("<_LocationEssentials/LocationEssentials.h>", core_header)
+            self.assertNotIn("typedef double CLLocationDistance;", core_header)
+            self.assertIn("typedef double CLLocationDistance;", (essentials / "Headers/LocationEssentials.h").read_text())
+            self.assertIn('umbrella header "LocationEssentials.h"',
+                          (essentials / "Modules/module.modulemap").read_text())
+            self.assertIn("/Versions/A/_LocationEssentials", (core / "CoreLocation.tbd").read_text())
+
+        with TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "15.5", {"CoreLocation": [distance]})
+            frameworks = sdk / "System/Library/Frameworks"
+            self.assertFalse((frameworks / "_LocationEssentials.framework").exists())
+            self.assertIn("typedef double CLLocationDistance;",
+                          (frameworks / "CoreLocation.framework/Headers/CoreLocation.h").read_text())
 
     def test_umbrella_and_forwarding_headers_have_unique_casefolded_names(self):
         names = ["foundation", "NSString", "nsstring"]
