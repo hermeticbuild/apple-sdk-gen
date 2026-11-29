@@ -1,0 +1,10 @@
+--- DocCExterns.h
++++ DocCExterns.h
+@@ -72,2 +72,2 @@
+-extern CFDictionaryRef CVPixelBufferPoolGetAttributes(CVPixelBufferPoolRef pool) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.4), tvos(9.0), visionos(1.0), watchos(2.0));
+-extern CFDictionaryRef CVPixelBufferPoolGetPixelBufferAttributes(CVPixelBufferPoolRef pool) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.4), tvos(9.0), visionos(1.0), watchos(2.0));
++extern CFDictionaryRef CVPixelBufferPoolGetAttributes(CVPixelBufferPoolRef pool) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.4), tvos(9.0), visionos(1.0), watchos(2.0)) CF_RETURNS_NOT_RETAINED;
++extern CFDictionaryRef CVPixelBufferPoolGetPixelBufferAttributes(CVPixelBufferPoolRef pool) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.4), tvos(9.0), visionos(1.0), watchos(2.0)) CF_RETURNS_NOT_RETAINED;
+@@ -80 +80 @@
+-extern CFStringRef CVPixelFormatTypeCopyFourCharCodeString(OSType pixelFormat) API_AVAILABLE(ios(26.0), macCatalyst(26.0), macos(26.0), tvos(26.0), visionos(26.0), watchos(26.0));
++extern CFStringRef CVPixelFormatTypeCopyFourCharCodeString(OSType pixelFormat) API_AVAILABLE(ios(26.0), macCatalyst(26.0), macos(26.0), tvos(26.0), visionos(26.0), watchos(26.0)) CF_RETURNS_RETAINED;

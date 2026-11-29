@@ -29,3 +29,13 @@ result annotations on `CVPixelBufferCopyCreationAttributes` and
 The pixel format description functions and keys are also available through
 `<CoreVideo/CVPixelFormatDescription.h>`, a public include used by
 [MediaPipe](https://github.com/google-ai-edge/mediapipe/blob/2f787dbfe2cb65152d3be409aaff8484a4e8f21b/mediapipe/objc/util.cc#L29).
+
+The next selection adds 46 C functions, 12 data declarations and eight
+opaque reference typedefs. No-argument C functions use `(void)` prototypes.
+The pool attribute getters return borrowed dictionaries. The FourCC
+formatter creates a retained string. The filtered build still uses the
+local pixel-buffer profile when the generated CoreVideo bundle is absent.
+
+- [Pixel-buffer pool attributes](https://developer.apple.com/documentation/corevideo/cvpixelbufferpoolgetattributes(_:)?language=objc)
+- [Attributes of buffers created by a pool](https://developer.apple.com/documentation/corevideo/cvpixelbufferpoolgetpixelbufferattributes(_:)?language=objc)
+- [FourCC formatter](https://developer.apple.com/documentation/corevideo/cvpixelformattypecopyfourcharcodestring(_:)?language=objc)
