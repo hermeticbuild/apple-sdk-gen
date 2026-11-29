@@ -13,8 +13,12 @@ from ..supplements.enum_values import CORE_GRAPHICS_CONSTANT_INITIALIZERS, get_c
 from ..supplements.inline_functions import INLINE_FUNCTIONS
 from ..supplements.metal import METAL_CONSTANT_INITIALIZERS, METAL_RECORDS
 from ..supplements.metal_enum_values import METAL_ENUM_VALUES, METAL_OPTIONS_ENUMS
+from ..supplements.modelio_enum_values import MODEL_IO_ENUM_VALUES
 
 logger = logging.getLogger(__name__)
+
+# These sources supply values independently of DocC's case ordering.
+_VERIFIED_ENUM_VALUES = {"Metal": METAL_ENUM_VALUES, "ModelIO": MODEL_IO_ENUM_VALUES}
 
 _OS_OBJECT_POINTER = re.compile(r"NSObject\s*<OS_((?:nw|dispatch|sec)_\w+)>\s*\*")
 _OBJC_SUPERCLASS = re.compile(r"@interface\s+\w+(?:\s*<[^>]+>)?\s*:\s*(\w+)")
@@ -819,6 +823,7 @@ def _render_enum_definition(
     bitmap_flags = bool(tag and tag[1] == "CGBitmapInfo")
     metal = sym.framework == "Metal"
     metal_options = bool(tag and metal and tag[1] in METAL_OPTIONS_ENUMS)
+    verified_values = _VERIFIED_ENUM_VALUES.get(sym.framework)
     if bitmap_flags:
         # The public type is a uint32_t bitmask, with separately named flags.
         # In C++, combining flags with | must produce a usable CGBitmapInfo.
@@ -863,13 +868,13 @@ def _render_enum_definition(
             case_sym.objc_declaration.render().strip() if case_sym.objc_declaration else "",
         )
         known_val = explicit[1] if explicit else (
-            METAL_ENUM_VALUES.get(case_name) if metal else get_case_value(case_name)
+            verified_values.get(case_name) if verified_values is not None else get_case_value(case_name)
         )
         if known_val is not None:
-            case_availability = availability_macro(case_sym) if metal else None
+            case_availability = availability_macro(case_sym) if verified_values is not None else None
             case_suffix = f" {case_availability}" if case_availability and case_availability != avail else ""
             case_lines.append(f"    {case_name}{case_suffix} = {known_val},")
-        elif placeholder or metal:
+        elif placeholder or verified_values is not None:
             # A documented name and its ordering do not establish its value.
             continue
         elif options:
@@ -880,7 +885,7 @@ def _render_enum_definition(
             case_lines.append(f"    {case_name} = {i},")
 
     if not case_lines:
-        if metal and tag:
+        if verified_values is not None and tag:
             return f"{header}{suffix};{typedef}"
         opaque = re.fullmatch(r"typedef\s+enum\s+([A-Za-z_]\w*)\s*:\s*(.+)", header)
         if opaque:
