@@ -4,11 +4,14 @@ CORE_DATA_PUBLIC_HEADERS = NSAttributeDescription NSEntityMapping NSManagedObjec
 
 CoreData: require-stage Foundation
 	@test -f "$(OBJC4_INSTALL)/usr/include/objc/NSObject.h" || { echo "Set OBJC4_INSTALL to the pinned objc4 installation." >&2; exit 1; }
-	$(call stage-framework-headers,CoreData,NSEntityDescription NSManagedObjectModel $(if $(call generated-bundle,CoreData),$(CORE_DATA_PUBLIC_HEADERS) DocCExterns DocCEnums DocCInterfaces))
+	$(call stage-framework-headers,CoreData,NSEntityDescription NSManagedObjectModel $(if $(call generated-bundle,CoreData),$(CORE_DATA_PUBLIC_HEADERS) DocCExterns DocCEnums DocCErrorCodes DocCInterfaces))
 	$(if $(call generated-bundle,CoreData),$(call install-docc-externs,CoreData))
 	$(if $(call generated-bundle,CoreData),PYTHONPATH="$(abspath ..)" "$(PYTHON)" generate_docc_enums.py \
 		"$(GENERATED_FRAMEWORKS)/CoreData.framework/Headers/CoreData.h" CoreData/docc-enums.txt \
 		"$(CORE_DATA_STAGE)/Headers/DocCEnums.h")
+	$(if $(call generated-bundle,CoreData),PYTHONPATH="$(abspath ..)" "$(INPUTS)/python/bin/python" generate_docc_constants.py \
+		"$(INPUTS)/docc" CoreData "$(patsubst macosx%,%,$(SDK))" CoreData/docc-error-codes.txt \
+		"$(CORE_DATA_STAGE)/Headers/DocCErrorCodes.h" --enum-bases CoreData/docc-enum-bases.txt)
 	$(if $(call generated-bundle,CoreData),"$(PYTHON)" CoreData/project_interfaces.py \
 		"$(GENERATED_FRAMEWORKS)/CoreData.framework/Headers/CoreData.h" "$(CORE_DATA_STAGE)/Headers/DocCInterfaces.h")
 	$(call installapi,$(objc-installapi) -fblocks -fapplication-extension $(if $(GENERATED_FRAMEWORKS),-iframework"$(GENERATED_FRAMEWORKS)") \

@@ -5,6 +5,7 @@
 #ifdef __OBJC__
 #if __has_include(<CoreData/DocCInterfaces.h>)
 #include <CoreData/DocCEnums.h>
+#include <CoreData/DocCErrorCodes.h>
 #include <CoreData/DocCInterfaces.h>
 #else
 @interface NSEntityDescription : NSObject

@@ -1,0 +1,2 @@
+# https://developer.apple.com/documentation/coredata/1535452-validation-error-codes
+NSManagedObjectValidationError NSInteger
