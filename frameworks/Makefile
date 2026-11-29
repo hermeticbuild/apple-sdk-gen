@@ -1,7 +1,8 @@
 .DEFAULT_GOAL := install
 
 SOURCE_LOCK ?= $(abspath ../locks/$(SDK).json)
-SOURCE_ROOT ?= $(abspath ../build/inputs/sources/$(SDK)-full)
+INPUTS ?= $(abspath ../build/inputs)
+SOURCE_ROOT ?= $(INPUTS)/sources/$(SDK)-full
 OUT ?= $(abspath ../build/frameworks)
 C_FRAMEWORKS := CoreFoundation AudioToolbox AudioUnit CoreAudio CoreAudioTypes CoreMIDI IOKit OpenAL Security SystemConfiguration
 OBJC_FRAMEWORKS := Foundation AppKit CoreData Cocoa

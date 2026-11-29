@@ -1,5 +1,3 @@
-INPUTS ?= $(abspath ../build/inputs)
-
 CoreAudioTypes: require-stage
 	$(call stage-local-framework,CoreAudioTypes)
 	bash ../tools/fetch_docc_snapshot.sh "$(SOURCE_LOCK)" "$(INPUTS)/docc" "$(INPUTS)/downloads" --verify
