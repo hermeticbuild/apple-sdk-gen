@@ -943,3 +943,69 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
             header = assemble_header(Path(directory), "macos", await docc.symbols()).read_text()
         self.assertIn("typedef struct Address Address;", header)
         self.assertNotIn("struct Address {", header)
+
+    @unittest.skipUnless(CLANG, "requires Clang")
+    async def test_metal_records_and_stride_constants_have_public_abi(self):
+        pages = {}
+        for name, tag in (
+            ("MTLPackedFloat3", "_MTLPackedFloat3"),
+            ("MTLPackedFloat4x3", "_MTLPackedFloat4x3"),
+            ("MTLResourceID", "MTLResourceID"),
+        ):
+            symbol_page = page(name, "struct", declaration(f"typedef struct {tag} {{ ... }} {name};", "macOS"))
+            symbol_page["metadata"]["externalID"] = f"c:@S@{tag}"
+            pages[f"/documentation/metal/{name.lower()}"] = symbol_page
+        for name in ("MTLAttributeStrideStatic", "MTLBufferLayoutStrideDynamic"):
+            pages[f"/documentation/metal/{name.lower()}"] = page(
+                name, "var", declaration(f"static const NSUInteger {name};", "macOS"),
+            )
+
+        docc = DocC(pages)
+        symbols = [await parse_symbol(docc, path, "Metal") for path in pages]
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.5", {"Metal": symbols})
+            header = sdk / "System/Library/Frameworks/Metal.framework/Headers/Metal.h"
+            result = subprocess.run(
+                [CLANG, "-target", "arm64-apple-macos15", "-ffreestanding", "-std=c++20",
+                 "-fsyntax-only", "-Werror", "-include", str(header), "-x", "c++", "-"],
+                input=(
+                    "static_assert(sizeof(MTLPackedFloat3) == 12 && alignof(MTLPackedFloat3) == 4);\n"
+                    "static_assert(__builtin_offsetof(MTLPackedFloat3, y) == 4);\n"
+                    "static_assert(__builtin_offsetof(MTLPackedFloat3, elements) == 0);\n"
+                    "static_assert(sizeof(MTLPackedFloat4x3) == 48 && alignof(MTLPackedFloat4x3) == 4);\n"
+                    "static_assert(__builtin_offsetof(MTLPackedFloat4x3, columns[3]) == 36);\n"
+                    "static_assert(sizeof(MTLResourceID) == 8 && alignof(MTLResourceID) == 8);\n"
+                    "static_assert(MTLAttributeStrideStatic == UINTPTR_MAX);\n"
+                    "static_assert(MTLBufferLayoutStrideDynamic == UINTPTR_MAX);\n"
+                ), text=True, capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    async def test_coreimage_imports_opengl_types_and_guards_metal(self):
+        path = "/documentation/coreimage/cicontext"
+        cgl = page("contextWithCGLContext:pixelFormat:options:", "method", {
+            "languages": ["occ"], "platforms": ["macOS"], "tokens": [
+                {"kind": "text", "text": "+ (id) contextWithCGLContext:("},
+                {"kind": "typeIdentifier", "text": "CGLContextObj", "preciseIdentifier": "c:@T@CGLContextObj"},
+                {"kind": "text", "text": ") context pixelFormat:("},
+                {"kind": "typeIdentifier", "text": "CGLPixelFormatObj", "preciseIdentifier": "c:@T@CGLPixelFormatObj"},
+                {"kind": "text", "text": ") format options:(id) options;"},
+            ],
+        })
+        metal = page("contextWithMTLDevice:", "method", {
+            "languages": ["occ"], "platforms": ["macOS"], "tokens": [
+                {"kind": "text", "text": "+ (id) contextWithMTLDevice:(id<"},
+                {"kind": "typeIdentifier", "text": "MTLDevice", "preciseIdentifier": "c:objc(pl)MTLDevice",
+                 "identifier": "doc://com.apple.documentation/documentation/Metal/MTLDevice"},
+                {"kind": "text", "text": ">) device;"},
+            ],
+        })
+        pages = {f"{path}/contextwithcglcontext:pixelformat:options:": cgl, f"{path}/contextwithmtldevice:": metal}
+        docc = DocC(pages)
+        symbols = [await parse_symbol(docc, key, "CoreImage") for key in pages]
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.5", {"CoreImage": symbols})
+            header = sdk / "System/Library/Frameworks/CoreImage.framework/Headers/CoreImage.h"
+            contents = header.read_text()
+            for dependency in ("OpenGL/CGLTypes.h", "Metal/Metal.h"):
+                self.assertIn(f"#ifdef __OBJC__\n#import <{dependency}>\n#endif", contents)
