@@ -13,7 +13,7 @@ FOUNDATION_DOCC_STRING_TYPES = \
 
 Foundation: require-stage CoreFoundation-versioned-tbd
 	@test -f "$(FOUNDATION_TBD)" || { echo "Set FOUNDATION_TBD to the freshly generated Foundation stub." >&2; exit 1; }
-	$(call stage-framework-headers,Foundation,NSObjCRuntime NSRange NSObject NSString NSPathUtilities NSArray NSSet NSDictionary NSEnumerator NSData NSError NSURL NSFileHandle NSJSONSerialization NSValue NSNumber NSDate NSCalendar NSRunLoop NSThread NSAutoreleasePool NSLock NSBundle NSUserDefaults NSUserNotification NSOperation NSSortDescriptor NSPersonNameComponents DocCInterfaces DocCEnums DocCExterns DocCClasses DocCProtocols)
+	$(call stage-framework-headers,Foundation,NSObjCRuntime NSRange NSObject NSString NSPathUtilities NSArray NSSet NSDictionary NSEnumerator NSData NSError NSURL NSFileHandle NSJSONSerialization NSValue NSNumber NSDate NSCalendar NSRunLoop NSThread NSAutoreleasePool NSLock NSBundle NSUserDefaults NSUserNotification NSOperation NSSortDescriptor NSPersonNameComponents DocCInterfaces DocCEnums DocCExterns DocCClasses DocCProtocols DocCMembers)
 	PYTHONPATH="$(abspath ..)" "$(PYTHON)" Foundation/project-docc-interfaces.py \
 		"$(GENERATED_FRAMEWORKS)/Foundation.framework/Headers/Foundation.h" \
 		"$(FOUNDATION_STAGE)/Headers/DocCInterfaces.h"
@@ -23,13 +23,19 @@ Foundation: require-stage CoreFoundation-versioned-tbd
 	$(call install-docc-externs,Foundation,$(FOUNDATION_DOCC_STRING_TYPES))
 	$(call install-docc-classes,Foundation,DocCClasses)
 	$(call install-docc-protocols,Foundation)
+	$(call install-docc-members,Foundation)
 	install -m 644 "$(FOUNDATION_TBD)" "$(FOUNDATION_STAGE)/Foundation.tbd"
 	patch -s -f -F 0 -V none -p1 -d "$(FOUNDATION_STAGE)" < Foundation/reexport-corefoundation.patch
 	mkdir -p "$(FOUNDATION_STAGE)/Versions/C"
 	ln -s ../../Foundation.tbd "$(FOUNDATION_STAGE)/Versions/C/Foundation.tbd"
 
-test-Foundation:
+.PHONY: test-Foundation-members
+test-Foundation: test-Foundation-members
 	$(call test-sdk-link,Foundation/test.m,-fobjc-arc -framework Foundation -lobjc)
 
 test-Foundation-modules:
 	$(call test-objc-modules,Foundation,c++20)
+
+test-Foundation-members:
+	$(call test-sdk-link,Foundation/test-members.m,-framework Foundation -lobjc -lc++ -lc++abi, \
+		-fobjc-arc -x objective-c++ -std=c++17 -fmodules -fcxx-modules -fmodules-cache-path="$$work/modules")
