@@ -13,8 +13,13 @@ typedef struct CGImage *CGImageRef;
 #endif
 
 typedef NS_ENUM(NSInteger, NSImageResizingMode) {
+#if TARGET_ABI_USES_IOS_VALUES
+    NSImageResizingModeTile = 0,
+    NSImageResizingModeStretch = 1,
+#else
     NSImageResizingModeStretch = 0,
     NSImageResizingModeTile = 1,
+#endif
 };
 
 typedef NS_ENUM(NSUInteger, NSImageCacheMode) {

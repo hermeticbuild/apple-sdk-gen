@@ -83,8 +83,8 @@ also gets the property syntax.
 DocC lists cache and TIFF compression case names without their numeric
 values. The generated enum fallback assigns values by topic order.
 The recipe uses the values corroborated by pinned GNUstep headers.
-Apple documents the integer backing types. Microsoft's public macOS
-bindings corroborate the two resizing values. The runtime fixture
+Apple documents the integer backing types. PyObjC tests corroborate the
+architecture-specific resizing values. The runtime fixture
 checks a system symbol, property access, and the edge inset layout by value.
 
 - [NSImage declarations](https://developer.apple.com/documentation/appkit/nsimage?language=objc)
@@ -94,7 +94,7 @@ checks a system symbol, property access, and the edge inset layout by value.
 - [GNUstep cache values](https://github.com/gnustep/libs-gui/blob/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit/NSImage.h#L79-L84)
 - [GNUstep TIFF compression values](https://github.com/gnustep/libs-gui/blob/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit/NSBitmapImageRep.h#L56-L65)
 - [NSImageResizingMode](https://developer.apple.com/documentation/appkit/nsimage/resizingmode-swift.enum?language=objc)
-- [.NET resizing values](https://learn.microsoft.com/en-us/dotnet/api/appkit.nsimageresizingmode?view=net-macos-26.5-10.0)
+- [Pinned PyObjC resizing values](https://github.com/ronaldoussoren/pyobjc/blob/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-Cocoa/PyObjCTest/test_nsimage.py)
 
 ## DocC extern declarations
 
