@@ -1,9 +1,10 @@
 """Project selected fixed-width DocC enums with verified case values."""
 
+import argparse
 from pathlib import Path
 import re
-import sys
 
+from frameworks.generate_docc_externs import ATTRIBUTES, C_TYPEDEF
 from tools.apple_sdk_gen.supplements.enum_values import ENUM_CASE_MACOS_INTRODUCTIONS, get_case_value
 
 
@@ -15,16 +16,28 @@ DEFINITION = re.compile(
 CASE = re.compile(r"^\s*(\w+) = .+,$")
 
 
-def project(header: Path, selection: Path) -> str:
+def render_case(name: str) -> str:
+    value = get_case_value(name)
+    if value is None:
+        raise ValueError(f"unverified case: {name}")
+    introduction = ENUM_CASE_MACOS_INTRODUCTIONS.get(name)
+    availability = f" API_AVAILABLE(macos({introduction}))" if introduction else ""
+    return f"    {name}{availability} = {value},\n"
+
+
+def project(header: Path, selection: Path, *, anonymous: Path | None = None,
+            options_macro: str = "NS_OPTIONS", type_aliases=()) -> str:
     modes = {}
     for entry in selection.read_text().splitlines():
         name, space, mode = entry.partition(" ")
-        if not name.isidentifier() or (space and mode != "options") or name in modes:
+        if not name.isidentifier() or (space and mode not in ("options", "objc")) or name in modes:
             raise ValueError(f"{selection}: invalid enum selection {entry!r}")
         modes[name] = mode
 
     selected = {}
-    for match in DEFINITION.finditer(header.read_text()):
+    seen = set()
+    source = header.read_text()
+    for match in DEFINITION.finditer(source):
         name = match["name"]
         if name not in modes:
             continue
@@ -33,32 +46,64 @@ def project(header: Path, selection: Path) -> str:
         lines = []
         for line in match["cases"].splitlines():
             case = CASE.fullmatch(line)
-            value = get_case_value(case[1]) if case else None
-            if value is None:
+            if not case or case[1] in seen:
                 raise ValueError(f"{header}: {name} has an unverified case: {line.strip()}")
-            introduction = ENUM_CASE_MACOS_INTRODUCTIONS.get(case[1])
-            availability = f" API_AVAILABLE(macos({introduction}))" if introduction else ""
-            lines.append(f"    {case[1]}{availability} = {value},\n")
+            seen.add(case[1])
+            try:
+                lines.append(render_case(case[1]))
+            except ValueError as error:
+                raise ValueError(f"{header}: {name} has an {error}") from error
         if not lines:
             raise ValueError(f"{header}: {name} has no cases")
         body = "".join(lines)
         if modes[name] == "options":
-            selected[name] = f'typedef NS_OPTIONS({match["base"]}, {name}) {{\n{body}}}{match["availability"]};'
+            selected[name] = f'typedef {options_macro}({match["base"]}, {name}) {{\n{body}}}{match["availability"]};'
         else:
             start, end = match.span("cases")
             offset = match.start()
             selected[name] = match[0][:start - offset] + body + match[0][end - offset:]
+            if modes[name] == "objc":
+                selected[name] = f"#ifdef __OBJC__\n{selected[name]}\n#endif"
 
     missing = modes.keys() - selected.keys()
     if missing:
         raise ValueError(f"{header}: missing enum definitions: {', '.join(sorted(missing))}")
-    return "\n\n".join(["/* Generated from the pinned DocC snapshot. */\n#pragma once",
-                       *(selected[name] for name in modes)]) + "\n"
+    declarations = ["/* Generated from the pinned DocC snapshot. */\n#pragma once"]
+    if options_macro == "CF_OPTIONS":
+        declarations.append("#include <CoreFoundation/CFAvailability.h>\n#include <os/availability.h>\n#include <stdint.h>")
+    if type_aliases:
+        aliases = {name: [] for name in type_aliases}
+        for line in source.splitlines():
+            if line.startswith("typedef ") and line.endswith(";"):
+                match = C_TYPEDEF.fullmatch(ATTRIBUTES.split(line[:-1], maxsplit=1)[0])
+                if match and match[1] in aliases:
+                    aliases[match[1]].append(line)
+        for name, lines in aliases.items():
+            if len(lines) != 1:
+                raise ValueError(f"{header}: expected one typedef for {name}, found {len(lines)}")
+            declarations.extend(lines)
+    declarations.extend(selected[name] for name in modes)
+    if anonymous is not None:
+        for group in anonymous.read_text().strip().split("\n\n"):
+            cases = group.splitlines()
+            if not cases or any(not case.isidentifier() or case in seen for case in cases) or len(set(cases)) != len(cases):
+                raise ValueError(f"{anonymous}: expected unique identifiers in each enum group")
+            seen.update(cases)
+            declarations.append("enum {\n" + "".join(map(render_case, cases)) + "};")
+    return "\n\n".join(declarations) + "\n"
 
 
 if __name__ == "__main__":
-    header, selection, output = map(Path, sys.argv[1:])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("header", type=Path)
+    parser.add_argument("selection", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--anonymous", type=Path, help="selected anonymous enum groups separated by blank lines")
+    parser.add_argument("--options-macro", choices=("CF_OPTIONS", "NS_OPTIONS"), default="NS_OPTIONS")
+    parser.add_argument("--type-aliases", nargs="+", default=())
+    args = parser.parse_args()
     try:
-        output.write_text(project(header, selection))
+        args.output.write_text(project(args.header, args.selection, anonymous=args.anonymous,
+                                       options_macro=args.options_macro, type_aliases=args.type_aliases))
     except (OSError, ValueError) as error:
         raise SystemExit(str(error)) from error
