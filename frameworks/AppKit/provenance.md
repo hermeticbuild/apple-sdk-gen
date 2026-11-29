@@ -177,6 +177,32 @@ whose parent protocols or required members cannot be represented stay
 outside the projection. Native protocol metadata corroborates the
 selected requirement kinds.
 
+The [complete protocol selection](docc-complete-protocols.txt) includes
+required siblings and supports typed calls to the selected callbacks. The
+Objective-C variants supply C-family declarations, and their paired Swift
+variants establish optional requirements, pointer nullability and block
+escaping. The projector checks owner-qualified symbol identifiers and
+the corresponding Objective-C declarations before applying Swift's
+documented import rules. `NSTextLocation`'s `compare:` declaration uses the
+Foundation comparison enum. Its remaining DocC entries are inherited from
+`NSObject`. The public DocC typedef supplies `NSAccessibilityLoadingToken`.
+The PyObjC tests corroborate the `NSDragOperation` option values.
+
+AppKit preserves the published availability for the scrubber layout
+callback (macOS 10.12.2) and `preferredTextAccessoryPlacement` (macOS 14).
+The macOS 26.5 reference accepts unguarded calls before those versions.
+At macOS 15.0 both are callable, and Writing Tools callbacks remain
+available from macOS 15.2.
+
+- [Apple's nullability import rules](https://developer.apple.com/documentation/swift/designating-nullability-in-objective-c-apis)
+- [Text location protocol](https://developer.apple.com/documentation/appkit/nstextlocation)
+- [Accessibility loading token](https://developer.apple.com/documentation/appkit/nsaccessibilityloadingtoken)
+- [Pinned PyObjC NSDragOperation checks](https://github.com/ronaldoussoren/pyobjc/blob/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-Cocoa/PyObjCTest/test_nsdragging.py)
+- [Scrubber sizing callback](https://developer.apple.com/documentation/appkit/nsscrubberflowlayoutdelegate/scrubber(_:layout:sizeforitemat:))
+- [Preferred text accessory placement](https://developer.apple.com/documentation/appkit/nstextinputclient/preferredtextaccessoryplacement())
+- [Pinned GNUstep AppKit header paths](https://github.com/gnustep/libs-gui/tree/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit)
+- [Pinned Darling TextKit 2 header imports](https://github.com/darlinghq/darling/blob/f38f92bf585316984f62e44c3dbea5ee49a275b5/src/private-frameworks/UIFoundation/src/NSTextKit2.m#L29-L31)
+
 The [member selection](docc-members.txt) adds pinned Objective-C
 declarations to the existing class interfaces through categories. The
 selection checks the C-family signatures and the native Objective-C
