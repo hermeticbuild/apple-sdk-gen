@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from frameworks.generate_docc_interfaces import project, project_protocols
+from frameworks.generate_docc_interfaces import project, project_members, project_protocols
 
 
 class DocCInterfacesTest(TestCase):
@@ -65,3 +65,17 @@ Proxy root <NSObject>
         self.assertNotIn("- (void)stop;", output)
         with self.assertRaisesRegex(ValueError, "missing source members of Delegate: -unknown"):
             project_protocols(source, "Delegate ?-unknown\n")
+
+    def test_projects_members_of_existing_parameterized_classes(self):
+        source = """@interface List : NSObject
+@property (readonly) Item firstObject API_AVAILABLE(macos(15.0));
+- (void)unselected;
+@end
+"""
+        output = project_members(source, "List params=Item\n    .firstObject\n")
+        self.assertIn("@interface List<Item> (SDKGenDocCMembers)", output)
+        self.assertIn("@property (readonly) Item firstObject API_AVAILABLE(macos(15.0));", output)
+        self.assertNotIn(": NSObject", output)
+        self.assertNotIn("unselected", output)
+        with self.assertRaisesRegex(ValueError, "missing source members of List: -unknown"):
+            project_members(source, "List\n    -unknown\n")
