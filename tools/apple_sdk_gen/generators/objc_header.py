@@ -827,13 +827,24 @@ _NOTIFICATION_RESPONSE_USR = (
     _NOTIFICATION_DELEGATE_USR
     + "(im)userNotificationCenter:didReceiveNotificationResponse:withCompletionHandler:"
 )
+# These complete requirement sets were checked against the native protocols.
+_REVIEWED_PROTOCOL_REQUIREMENTS = {
+    "c:objc(pl)AVAudioPlayerDelegate",
+    "c:objc(pl)AVAudioRecorderDelegate",
+    "c:objc(pl)AVSpeechSynthesizerDelegate",
+    "c:objc(pl)CIFilter",
+    "c:objc(pl)CLLocationManagerDelegate",
+    "c:objc(pl)MDLLightProbeIrradianceDataSource",
+    "c:objc(pl)MDLTransformComponent",
+    _NOTIFICATION_DELEGATE_USR,
+}
 
 
-def _is_optional_protocol_method(protocol: Symbol, member: Symbol) -> bool:
-    """The Swift overlay retains optionality for imported Objective-C methods."""
+def _is_optional_protocol_member(protocol: Symbol, member: Symbol) -> bool:
+    """The Swift overlay retains optionality for imported Objective-C members."""
     if not protocol.usr or not member.usr or not member.swift_declaration:
         return False
-    if not member.usr.startswith((f"{protocol.usr}(im)", f"{protocol.usr}(cm)")):
+    if not member.usr.startswith((f"{protocol.usr}(im)", f"{protocol.usr}(cm)", f"{protocol.usr}(py)")):
         return False
     tokens = member.swift_declaration.tokens
     return bool(tokens and tokens[0].kind == TokenKind.KEYWORD and tokens[0].text == "optional")
@@ -853,7 +864,7 @@ def _render_interface_block(
     avail = availability_macro(sym)
     lines = [avail, heading] if avail else [heading]
 
-    reviewed_requirements = sym.kind == SymbolKind.PROTOCOL and sym.usr == _NOTIFICATION_DELEGATE_USR
+    reviewed_requirements = sym.kind == SymbolKind.PROTOCOL and sym.usr in _REVIEWED_PROTOCOL_REQUIREMENTS
     optional = False
     # Find child members
     children = _find_children(sym, all_framework_symbols, all_symbols)
@@ -865,14 +876,14 @@ def _render_interface_block(
         if not child_decl.startswith(("-", "+", "@property")):
             continue
         if reviewed_requirements:
-            next_optional = _is_optional_protocol_method(sym, child)
+            next_optional = _is_optional_protocol_member(sym, child)
             if next_optional != optional:
                 lines.append("@optional" if next_optional else "@required")
                 optional = next_optional
         child_avail = availability_macro(child)
         child_suffix = f" {child_avail}" if child_avail else ""
         declaration = child_decl.removesuffix(";")
-        if reviewed_requirements and child.usr == _NOTIFICATION_RESPONSE_USR:
+        if sym.usr == _NOTIFICATION_DELEGATE_USR and child.usr == _NOTIFICATION_RESPONSE_USR:
             # The ObjC DocC parameter description explicitly specifies no arguments.
             declaration = re.sub(
                 r"(withCompletionHandler:\s*\(\s*void\s*\(\s*\^\s*\)\s*)\(\s*\)",
