@@ -73,6 +73,7 @@ MusicSequenceSaveMIDIFile
 MusicSequenceSetSequenceType
 MusicTrackNewAUPresetEvent
 MusicTrackNewExtendedControlEvent
+MusicTrackNewExtendedNoteEvent
 MusicTrackNewMIDIChannelEvent
 MusicTrackNewMIDINoteEvent
 MusicTrackNewMIDIRawDataEvent
