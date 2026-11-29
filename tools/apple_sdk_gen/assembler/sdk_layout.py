@@ -23,6 +23,7 @@ from ..generators.sdk_metadata import generate_info_plist, generate_sdk_settings
 from ..generators.render_tbd import generate_tbd
 from ..models.symbol import Symbol
 from ..models.types import PlatformName
+from ..supplements.cfnetwork import CFNETWORK_LEGACY_HEADER_NAMES, legacy_stream_keys, supplement_legacy_enums
 from .cocoa import COCOA_IMPORTS, assemble_cocoa
 
 logger = logging.getLogger(__name__)
@@ -205,6 +206,9 @@ def _assemble_framework(
     platform_config: PlatformConfig,
 ) -> None:
     fw_dir = sdk_root / "System" / "Library" / "Frameworks" / f"{framework_name}.framework"
+    macos_cfnetwork = framework_name == "CFNetwork" and platform_config.name is PlatformName.MACOS
+    if macos_cfnetwork:
+        symbols = [*symbols, *legacy_stream_keys(symbols)]
 
     # Headers
     headers_dir = fw_dir / "Headers"
@@ -221,6 +225,8 @@ def _assemble_framework(
     header_content = generate_umbrella_header(
         framework_name, symbols, all_symbols=all_symbols
     )
+    if macos_cfnetwork:
+        header_content = supplement_legacy_enums(header_content)
     (headers_dir / f"{framework_name}.h").write_text(header_content)
 
     # Generate per-symbol stub headers for import compatibility
@@ -244,6 +250,10 @@ def _assemble_framework(
             f"#import <{framework_name}/{framework_name}.h>\n"
         )
         (headers_dir / f"{name}.h").write_text(stub)
+    if macos_cfnetwork:
+        for name in CFNETWORK_LEGACY_HEADER_NAMES:
+            if name.casefold() not in seen_names:
+                (headers_dir / f"{name}.h").write_text("#pragma once\n#include <CFNetwork/CFNetwork.h>\n")
 
     # Modules
     modules_dir = fw_dir / "Modules"

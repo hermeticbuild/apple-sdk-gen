@@ -41,10 +41,21 @@ umbrella header exposes the qualified LaunchServices subset. The
 unmodified generated stub remains an input with its original coverage
 limits.
 
-The other CoreServices subframeworks and the rest of LaunchServices remain
-open, including direct includes of the original `UTCoreTypes.h` and
-`LSOpen.h` headers. The separate CLI diagnostic already verified selected
-FSEvents stub entries.
+The `CoreServices.LaunchServices` module and the `UTCoreTypes.h` and `LSOpen.h`
+header routes expose the same qualified declarations. The remaining
+CoreServices subframeworks and the rest of LaunchServices need additional
+source coverage.
+
+## CarbonCore
+
+The pinned Apple OSS CarbonHeaders project supplies `MacErrors.h` and
+`Endian.h` for CarbonCore. The recipe exposes them from `<CoreServices/CoreServices.h>`
+and `CoreServices.CarbonCore`. The 2,196 initialized error values supplied by
+the pinned source all agree with the macOS 26.5 reference headers. InstallAPI
+projects the three CoreEndian export declarations under CarbonCore's versioned
+install name. The installed CoreServices image reexports these functions.
+[MacErrors.h](https://github.com/apple-oss-distributions/CarbonHeaders/blob/214a9ae7ab3c0c78ddb50328ca226e6313c4c782/MacErrors.h)
+· [Endian.h](https://github.com/apple-oss-distributions/CarbonHeaders/blob/214a9ae7ab3c0c78ddb50328ca226e6313c4c782/Endian.h)
 
 ## File system events
 
@@ -53,9 +64,10 @@ fsmonitor. Apple's DocC declarations give the function and callback
 types, and the individual context member pages give the field names and
 types. Git's GCC compatibility header supplies independent evidence for
 the record order, event IDs and flag values. The layout and types were
-checked against Xcode 26.5. The existing CoreServices stub already
-supplies these functions, and the arm64 C fixture exercises creating,
-starting and stopping a stream through that stub.
+checked against Xcode 26.5. The recipe installs the header in the versioned
+FSEvents child and keeps the CoreServices header route. The arm64 fixtures
+create, start and stop a stream through the CoreServices reexport, using both
+textual inclusion and `CoreServices.FSEvents`.
 
 - [Apple File System Events API](https://developer.apple.com/documentation/coreservices/file_system_events)
 - [C context and member declarations](https://developer.apple.com/documentation/coreservices/fseventstreamcontext?language=objc)

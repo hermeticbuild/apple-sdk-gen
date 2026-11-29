@@ -12,8 +12,13 @@ from ..models.types import SymbolKind, TokenKind
 from ..supplements.enum_values import CORE_GRAPHICS_CONSTANT_INITIALIZERS, get_case_value, is_options_enum
 from ..supplements.inline_functions import INLINE_FUNCTIONS
 from ..supplements.metal import METAL_CONSTANT_INITIALIZERS, METAL_RECORDS
+from ..supplements.metal_enum_values import METAL_ENUM_VALUES, METAL_OPTIONS_ENUMS
+from ..supplements.modelio_enum_values import MODEL_IO_ENUM_VALUES
 
 logger = logging.getLogger(__name__)
+
+# These sources supply values independently of DocC's case ordering.
+_VERIFIED_ENUM_VALUES = {"Metal": METAL_ENUM_VALUES, "ModelIO": MODEL_IO_ENUM_VALUES}
 
 _OS_OBJECT_POINTER = re.compile(r"NSObject\s*<OS_((?:nw|dispatch|sec)_\w+)>\s*\*")
 _OBJC_SUPERCLASS = re.compile(r"@interface\s+\w+(?:\s*<[^>]+>)?\s*:\s*(\w+)")
@@ -816,6 +821,9 @@ def _render_enum_definition(
     tag = re.fullmatch(r"enum\s+([A-Za-z_]\w*)(?:\s*:[^{}]+)?", header)
     typedef = f"\ntypedef enum {tag[1]} {tag[1]}{suffix};" if tag else ""
     bitmap_flags = bool(tag and tag[1] == "CGBitmapInfo")
+    metal = sym.framework == "Metal"
+    metal_options = bool(tag and metal and tag[1] in METAL_OPTIONS_ENUMS)
+    verified_values = _VERIFIED_ENUM_VALUES.get(sym.framework)
     if bitmap_flags:
         # The public type is a uint32_t bitmask, with separately named flags.
         # In C++, combining flags with | must produce a usable CGBitmapInfo.
@@ -859,11 +867,15 @@ def _render_enum_definition(
             rf"{re.escape(case_name)}\s*=\s*([+-]?(?:0[xX][0-9a-fA-F]+|\d+)[uUlL]*)\s*[,;]?",
             case_sym.objc_declaration.render().strip() if case_sym.objc_declaration else "",
         )
-        known_val = explicit[1] if explicit else get_case_value(case_name)
+        known_val = explicit[1] if explicit else (
+            verified_values.get(case_name) if verified_values is not None else get_case_value(case_name)
+        )
         if known_val is not None:
-            case_lines.append(f"    {case_name} = {known_val},")
-        elif placeholder:
-            # The placeholder contains no values. A named constant needs evidence.
+            case_availability = availability_macro(case_sym) if verified_values is not None else None
+            case_suffix = f" {case_availability}" if case_availability and case_availability != avail else ""
+            case_lines.append(f"    {case_name}{case_suffix} = {known_val},")
+        elif placeholder or verified_values is not None:
+            # A documented name and its ordering do not establish its value.
             continue
         elif options:
             # Power-of-two fallback for bitmask enums
@@ -873,11 +885,30 @@ def _render_enum_definition(
             case_lines.append(f"    {case_name} = {i},")
 
     if not case_lines:
+        if verified_values is not None and tag:
+            return f"{header}{suffix};{typedef}"
         opaque = re.fullmatch(r"typedef\s+enum\s+([A-Za-z_]\w*)\s*:\s*(.+)", header)
         if opaque:
             return f"enum{suffix} {opaque[1]} : {opaque[2]};\ntypedef enum {opaque[1]}{alias}{suffix};"
         return None
-    lines = [f"{header} {{"]
+    if metal_options and tag:
+        # Apple's CF_OPTIONS uses an integer typedef in C++ so callers can
+        # assign the result of a bitwise operation to the option type.
+        # https://github.com/apple-oss-distributions/CF/blob/dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3/CFAvailability.h
+        name = tag[1]
+        base = header.split(":", 1)[1].strip()
+        enum_availability = f" {avail}" if avail else ""
+        lines = [
+            "#ifdef __cplusplus",
+            f"typedef {base} {name};",
+            f"enum{enum_availability} : {base} {{",
+            "#else",
+            f"{header} {{",
+            "#endif",
+        ]
+        typedef = f"\n#ifndef __cplusplus{typedef}\n#endif"
+    else:
+        lines = [f"{header} {{"]
     lines.extend(case_lines)
     lines.append(f"}}{alias}{suffix};{typedef}")
     return "\n".join(lines)

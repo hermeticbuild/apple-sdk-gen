@@ -268,6 +268,38 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
             self.assertIn(f"    {case_name} =", header)
         self.assertNotIn(f"    {enum_name} =", header)
 
+    async def test_metal_options_use_verified_values_and_preserve_case_availability(self):
+        path = "/documentation/metal/mtltextureusage"
+        cases = {
+            "shaderAtomic": ("MTLTextureUsageShaderAtomic", "14.0"),
+            "shaderRead": ("MTLTextureUsageShaderRead", "10.11"),
+            "unverified": ("MTLTextureUsageUnverified", "10.11"),
+        }
+        docc = DocC({
+            path: {
+                **page("MTLTextureUsage", "enum", declaration("enum MTLTextureUsage : NSUInteger")),
+                "topicSections": [{"identifiers": list(cases)}],
+                "references": {key: {"kind": "symbol", "role": "symbol", "url": f"{path}/{key}"}
+                               for key in cases},
+            },
+            **{
+                f"{path}/{key}": {"metadata": {
+                    "title": name, "role": "symbol", "symbolKind": "case",
+                    "externalID": f"c:@E@MTLTextureUsage@{name}",
+                    "platforms": [{"name": "macOS", "introducedAt": version}],
+                }}
+                for key, (name, version) in cases.items()
+            },
+        })
+        symbols = [await parse_symbol(docc, key, "Metal") for key in docc.pages]
+        with tempfile.TemporaryDirectory() as directory:
+            header = assemble_header(Path(directory), "macos", symbols).read_text()
+
+        self.assertIn("#ifdef __cplusplus\ntypedef NSUInteger MTLTextureUsage;\nenum : NSUInteger", header)
+        self.assertIn("MTLTextureUsageShaderAtomic API_AVAILABLE(macos(14.0)) = 32,", header)
+        self.assertIn("MTLTextureUsageShaderRead API_AVAILABLE(macos(10.11)) = 1,", header)
+        self.assertNotIn("MTLTextureUsageUnverified", header)
+
     async def test_uses_objc_symbol_kinds_and_children(self):
         root = "/documentation/foundation"
         alias = page("Color", "class", declaration("typedef struct Color * ColorRef;"))
