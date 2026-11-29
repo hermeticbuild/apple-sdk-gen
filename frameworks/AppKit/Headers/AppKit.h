@@ -71,6 +71,10 @@ enum {
 };
 static const NSEventMask NSAnyEventMask = ~(NSEventMask)0;
 
+static inline NSEventMask NSEventMaskFromType(NSEventType type) {
+    return (NSEventMask)1 << type;
+}
+
 CF_EXTERN_C_BEGIN
 CF_EXPORT NSApplication *NSApp;
 CF_EXPORT const double NSAppKitVersionNumber;

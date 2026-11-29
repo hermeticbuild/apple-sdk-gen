@@ -204,3 +204,8 @@ AppKit class member or complete protocol. Typed direct-include probes
 compare the generated and native routes.
 
 - [Pinned GNUstep AppKit header paths](https://github.com/gnustep/libs-gui/tree/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit)
+
+GNUstep corroborates the DocC signature and bit-position semantics for
+`NSEventMaskFromType`. The shift uses the full width of `NSEventMask`.
+
+- [GNUstep NSEvent.h](https://github.com/gnustep/libs-gui/blob/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit/NSEvent.h#L290-L300)
