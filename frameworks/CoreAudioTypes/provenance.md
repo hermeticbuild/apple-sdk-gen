@@ -24,6 +24,12 @@ including audio format and channel-layout FourCC values. `AudioChannelBitmap`,
 `AudioChannelFlags`, `AudioTimeStampFlags` and `SMPTETimeFlags` support
 combinable masks in C++.
 
+The native-endian and canonical masks form a separate anonymous
+`AudioFormatFlags` group in DocC. The pinned PyObjC cases establish their
+expressions, including the host byte order. Apple documents the two
+canonical cases as deprecated.
+[Format flags](https://developer.apple.com/documentation/coreaudiotypes/audio-format-flags?language=objc)
+
 - [Pinned PyObjC CoreAudio tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-CoreAudio/PyObjCTest)
 - [Pinned .NET CoreAudio types](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/AudioToolbox/AudioType.cs)
 
