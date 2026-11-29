@@ -51,7 +51,7 @@ generated-bundle = $(and $(GENERATED_FRAMEWORKS),$(wildcard $(GENERATED_FRAMEWOR
 define install-docc-externs
 	"$(PYTHON)" generate_docc_externs.py \
 		"$(GENERATED_FRAMEWORKS)/$(1).framework/Headers/$(1).h" \
-		"$(1)/docc-externs.txt" "$(STAGE)/$(1).framework/Headers/DocCExterns.h"
+		"$(1)/docc-externs.txt" "$(STAGE)/$(1).framework/Headers/DocCExterns.h" $(2)
 endef
 
 # Keep the generated audio exports alongside the C header profile's exports.
