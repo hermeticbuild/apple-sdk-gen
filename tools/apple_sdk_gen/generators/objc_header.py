@@ -13,7 +13,7 @@ from ..supplements.cloudkit_enum_values import CLOUDKIT_ENUM_VALUES, CLOUDKIT_OP
 from ..supplements.coregraphics_enum_values import CORE_GRAPHICS_OPTIONS_ENUMS
 from ..supplements.coretext_font_values import CORE_TEXT_FONT_VALUES
 from ..supplements.coreimage_enum_values import CORE_IMAGE_ENUM_VALUES
-from ..supplements.enum_values import CORE_GRAPHICS_CONSTANT_INITIALIZERS, get_case_value, is_options_enum
+from ..supplements.enum_values import CORE_GRAPHICS_CONSTANT_INITIALIZERS, get_case_value, guard_shared_enum, is_options_enum
 from ..supplements.imageio_enum_values import IMAGE_IO_ENUM_VALUES
 from ..supplements.native_framework_enum_values import (
     MEDIA_TOOLBOX_ANONYMOUS_ENUM_VALUES,
@@ -497,6 +497,8 @@ def generate_umbrella_header(
     for sym in _ordered_c_types(groups, symbols, all_symbols):
         if sym.kind == SymbolKind.ENUM:
             decl = _render_enum_definition(sym, symbols, all_symbols)
+            if decl:
+                decl = guard_shared_enum(sym.objc_name, decl)
             if decl and sym.framework == "CoreImage":
                 decl = f"#ifdef __OBJC__\n{decl}\n#endif"
         elif sym.kind in (SymbolKind.STRUCT, SymbolKind.UNION):
