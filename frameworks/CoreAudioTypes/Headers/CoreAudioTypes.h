@@ -42,4 +42,13 @@ enum {
 };
 
 #include <CoreAudioTypes/DocCAudioRecords.h>
+#elif !defined(__cplusplus) && __has_feature(objc_fixed_enum)
+// The channel records also need their fixed-width types in a narrow staging run.
+enum AudioChannelBitmap : UInt32;
+enum AudioChannelFlags : UInt32;
+typedef enum AudioChannelBitmap AudioChannelBitmap;
+typedef enum AudioChannelFlags AudioChannelFlags;
+#else
+typedef UInt32 AudioChannelBitmap;
+typedef UInt32 AudioChannelFlags;
 #endif

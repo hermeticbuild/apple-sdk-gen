@@ -1,7 +1,9 @@
 #pragma once
 
-#include <CoreFoundation/CFBase.h>
+#include <CoreAudio/CoreAudio.h>
+#include <CoreFoundation/CFRunLoop.h>
 #include <CoreVideo/CoreVideo.h>
+#include <dispatch/dispatch.h>
 
 // https://developer.apple.com/documentation/coremedia/cmtagcollectionref
 typedef const struct OpaqueCMTagCollection *CMTagCollectionRef API_AVAILABLE(macos(14.0));
@@ -53,10 +55,29 @@ typedef const struct opaqueCMFormatDescription *CMFormatDescriptionRef;
 typedef CMFormatDescriptionRef CMVideoFormatDescriptionRef;
 typedef struct opaqueCMSampleBuffer *CMSampleBufferRef;
 
+// https://developer.apple.com/documentation/coremedia/cmbuffercallbacks
+typedef CFComparisonResult (*CMBufferCompareCallback)(CFTypeRef buffer1, CFTypeRef buffer2, void *refcon);
+typedef Boolean (*CMBufferGetBooleanCallback)(CFTypeRef buffer, void *refcon);
+typedef size_t (*CMBufferGetSizeCallback)(CFTypeRef buffer, void *refcon);
+typedef CMTime (*CMBufferGetTimeCallback)(CFTypeRef buffer, void *refcon);
+
+// Field types are documented by DocC. Xamarin's native binding gives their order.
+// https://github.com/dotnet/macios/blob/3009694c636914dfae3893a8bc34f1d88d98532e/src/CoreMedia/CMTag.cs
+typedef uint64_t CMTagValue API_AVAILABLE(macos(14.0));
+typedef struct API_AVAILABLE(macos(14.0)) CMTag {
+    CMTagCategory category;
+    CMTagDataType dataType;
+    CMTagValue value;
+} CMTag API_AVAILABLE(macos(14.0));
+
 CF_EXTERN_C_BEGIN
 CF_EXPORT const CMTime kCMTimeZero;
 CF_EXPORT const CMTime kCMTimePositiveInfinity;
 CF_EXPORT CMTime CMTimeMake(CMTimeValue value, CMTimeScale timescale);
+// Apple DocC documents both as external entry points.
+// https://developer.apple.com/documentation/coremedia/cmtime-api?language=objc
+CF_EXPORT Float64 CMTimeGetSeconds(CMTime time) API_AVAILABLE(macos(10.7));
+CF_EXPORT CMTime CMTimeMakeWithSeconds(Float64 seconds, int32_t preferredTimescale) API_AVAILABLE(macos(10.7));
 CF_EXPORT CMTime CMTimeMultiply(CMTime time, int32_t multiplier);
 CF_EXPORT CMTimeRange CMTimeRangeMake(CMTime start, CMTime duration);
 CF_EXPORT CMVideoDimensions CMVideoFormatDescriptionGetDimensions(CMVideoFormatDescriptionRef description);
