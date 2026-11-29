@@ -61,3 +61,20 @@ typedef enum NSControlSize NSControlSize;
         self.selection.write_text("NSControlSize\n")
         generated = project(self.header, self.selection)
         self.assertIn("NSControlSizeExtraLarge API_AVAILABLE(macos(26.0)) =", generated)
+
+    def test_projects_anonymous_groups_and_objective_c_only_enums(self):
+        self.header.write_text("""\
+enum NSComparisonResult : NSInteger {
+    NSOrderedSame = 3,
+};
+typedef enum NSComparisonResult NSComparisonResult;
+""")
+        self.selection.write_text("NSComparisonResult objc\n")
+        anonymous = self.header.with_name("anonymous.txt")
+        anonymous.write_text("NSOrderedAscending\nNSOrderedDescending\n")
+
+        generated = project(self.header, self.selection, anonymous=anonymous, options_macro="CF_OPTIONS")
+
+        self.assertIn("#include <CoreFoundation/CFAvailability.h>", generated)
+        self.assertIn("#ifdef __OBJC__\nenum NSComparisonResult", generated)
+        self.assertIn("enum {\n    NSOrderedAscending = -1,\n    NSOrderedDescending = 1,\n};", generated)

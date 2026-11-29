@@ -10,6 +10,7 @@ for regular enums and power-of-two (1, 2, 4, 8, ...) for NS_OPTIONS bitmasks.
 
 from __future__ import annotations
 
+from .audio_enum_values import AUDIO_ENUM_CASE_MACOS_INTRODUCTIONS, AUDIO_ENUM_VALUES
 from .foundation_appkit_enum_values import FOUNDATION_APPKIT_ENUM_VALUES
 
 # case_name -> numeric value (as a string for direct emission)
@@ -513,6 +514,7 @@ CORE_GRAPHICS_CONSTANT_INITIALIZERS = {
 # macOS introductions of cases added after their enum type, from the
 # Objective-C variants of the respective pinned DocC pages.
 ENUM_CASE_MACOS_INTRODUCTIONS = {
+    **AUDIO_ENUM_CASE_MACOS_INTRODUCTIONS,
     "NSBezelStyleAutomatic": "14.0",  # AppKit NSButton/BezelStyle/automatic
     "NSBezelStyleGlass": "26.0",  # AppKit NSButton/BezelStyle/glass
     "NSCompositeAttributeType": "14.0",  # CoreData NSAttributeType/compositeAttributeType
@@ -522,7 +524,8 @@ ENUM_CASE_MACOS_INTRODUCTIONS = {
 
 def get_case_value(case_name: str) -> str | None:
     """Look up the numeric value for a known enum case."""
-    return KNOWN_ENUM_VALUES.get(case_name) or FOUNDATION_APPKIT_ENUM_VALUES.get(case_name)
+    return (KNOWN_ENUM_VALUES.get(case_name) or FOUNDATION_APPKIT_ENUM_VALUES.get(case_name)
+            or AUDIO_ENUM_VALUES.get(case_name))
 
 
 def is_options_enum(enum_name: str) -> bool:
