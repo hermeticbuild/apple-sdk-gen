@@ -7,15 +7,17 @@ run=$3
 work=$(mktemp -d "${TMPDIR:-/tmp}/framework-externs.XXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 
-for fw in Foundation AppKit CoreMedia AVFoundation; do
-  names="../../frameworks/$fw/docc-externs.txt"
+for names in ../../frameworks/*/docc-externs.txt; do
+  fw=$(basename "$(dirname "$names")")
   {
     printf '#include <%s/%s.h>\n' "$fw" "$fw"
     awk '{print "__attribute__((used)) static __typeof__(&" $1 ") const use_" $1 " = &" $1 ";"}' "$names"
     printf 'int main(void) { return 0; }\n'
   } > "$work/client"
-  language=objective-c
-  if [[ $fw == CoreMedia ]]; then language=c; fi
+  case "$fw" in
+    CoreAudio|CoreFoundation|CoreMedia|CoreVideo) language=c ;;
+    *) language=objective-c ;;
+  esac
   "$clang" --no-default-config -target arm64-apple-macos15.0 -isysroot "$sdk" \
     -x "$language" -fno-modules -fblocks -std=c11 -Werror -Wno-deprecated-declarations \
     -fuse-ld=lld "$work/client" -framework "$fw" -o "$work/client-bin"

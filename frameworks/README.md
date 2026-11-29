@@ -21,8 +21,11 @@ make -C frameworks install SDK=macosx26.5 FRAMEWORKS=CoreAudioTypes OUT="$PWD/bu
 and configd revisions from `full_projects` in `locks/macosx26.5.json`.
 `install` reads those checkouts and writes into a new output directory. To stage a subset, pass `FRAMEWORKS="CoreFoundation OpenAL"`,
 for example. SystemConfiguration also stages CoreFoundation and Security.
-AppKit reads its generated `NSImage` declaration from `GENERATED_FRAMEWORKS`.
-The release driver passes that directory after `make generate-sdk`.
+The release driver passes `GENERATED_FRAMEWORKS` after `make generate-sdk`.
+AppKit reads its generated `NSImage` declaration there. Each package with a
+`docc-externs.txt` selects declarations from its generated umbrella. The Full
+SDK suite links a client that takes the address of every selected name through
+its owning framework.
 CoreAudioTypes reads its record and field pages from the pinned offline DocC
 snapshot using the prepared Python environment. Set `INPUTS` to use a
 different prepared input directory.
@@ -54,8 +57,7 @@ Stage Cocoa and its dependency profiles by adding `Cocoa` to `FRAMEWORKS`.
 Pass `OBJC4_INSTALL` as the pinned Objective-C runtime header installation,
 `FOUNDATION_TBD` as the generated Foundation stub, and `COCOA_FRAMEWORK`
 as the generated Cocoa bundle from the same SDK tree.
-Set `GENERATED_FRAMEWORKS` to that tree's `System/Library/Frameworks`
-directory for Foundation's selected extern declarations.
+Set `GENERATED_FRAMEWORKS` to that tree's `System/Library/Frameworks` directory.
 The package notes describe the selected public declarations and provenance.
 
 The Foundation probe exercises strings, an `NSRange` return value,
