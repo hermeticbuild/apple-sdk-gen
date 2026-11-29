@@ -4,6 +4,12 @@ The [C record selection](docc-records.txt) uses the pinned macOS DocC
 field declarations and order. It imports the public CoreAudioTypes profile
 for shared audio layouts. [Audio Toolbox documentation](https://developer.apple.com/documentation/audiotoolbox?language=objc)
 
+The [post-record function selection](docc-record-functions.txt) takes typed C
+declarations from the same snapshot and uses the existing generated exports.
+The legacy graph and file APIs use the documented opaque struct tags in their
+parameter lists. The local header declares those tags at file scope so that
+all prototypes share the same type in C.
+
 The local C header carries forward the handwritten macOS audio profile
 from the SDK Gen prototype based on `0828b2e9`. The profile records
 Apple's documentation for the Audio Component descriptor and functions

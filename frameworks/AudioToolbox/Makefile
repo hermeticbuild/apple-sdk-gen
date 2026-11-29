@@ -14,7 +14,7 @@ AUDIO_TOOLBOX_C_TYPES = AudioCodec AudioCodecPropertyID AudioConverterPropertyID
 	NoteInstanceID SystemSoundID
 
 AudioToolbox: require-stage
-	$(call stage-framework-headers,AudioToolbox,$(if $(call generated-bundle,AudioToolbox),DocCEnums DocCExterns DocCRecords DocCAudioUnit DocCBusType DocCInterfaces AUAudioUnit AUParameters))
+	$(call stage-framework-headers,AudioToolbox,$(if $(call generated-bundle,AudioToolbox),DocCEnums DocCExterns DocCRecords DocCRecordFunctions DocCAudioUnit DocCBusType DocCInterfaces AUAudioUnit AUParameters))
 	$(if $(call generated-bundle,AudioToolbox),$(call install-audio-docc-enums,AudioToolbox))
 	$(call write-tbd,AudioToolbox,AudioToolbox/exports.list)
 	$(if $(call generated-bundle,AudioToolbox),$(call install-docc-externs,AudioToolbox,--c-typedefs $(AUDIO_TOOLBOX_C_TYPES) \
@@ -22,6 +22,9 @@ AudioToolbox: require-stage
 	$(if $(call generated-bundle,AudioToolbox),PYTHONPATH="$(abspath ..)" "$(INPUTS)/python/bin/python" generate_docc_records.py \
 		"$(INPUTS)/docc" AudioToolbox $(shell cat AudioToolbox/docc-records.txt) \
 		> "$(STAGE)/AudioToolbox.framework/Headers/DocCRecords.h")
+	$(if $(call generated-bundle,AudioToolbox),"$(PYTHON)" generate_docc_externs.py \
+		"$(GENERATED_FRAMEWORKS)/AudioToolbox.framework/Headers/AudioToolbox.h" \
+		AudioToolbox/docc-record-functions.txt "$(STAGE)/AudioToolbox.framework/Headers/DocCRecordFunctions.h")
 	$(if $(call generated-bundle,AudioToolbox),PYTHONPATH="$(abspath ..)" "$(PYTHON)" generate_docc_enums.py \
 		"$(GENERATED_FRAMEWORKS)/AudioToolbox.framework/Headers/AudioToolbox.h" AudioToolbox/docc-bus-type.txt "$(STAGE)/AudioToolbox.framework/Headers/DocCBusType.h")
 	$(if $(call generated-bundle,AudioToolbox),"$(PYTHON)" generate_docc_interfaces.py \

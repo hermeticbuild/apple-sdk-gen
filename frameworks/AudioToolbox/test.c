@@ -29,6 +29,15 @@ int main(void) {
     if (AudioComponentCount(&wildcard) == 0)
         return 1;
 
+#if __has_include(<AudioToolbox/DocCRecordFunctions.h>) && __has_include(<CoreAudio/CoreAudio.h>)
+    AUGraph graph = NULL;
+    UInt32 nodeCount = 1;
+    if (NewAUGraph(&graph) != noErr ||
+        AUGraphGetNodeCount(graph, &nodeCount) != noErr || nodeCount != 0 ||
+        DisposeAUGraph(graph) != noErr)
+        return 4;
+#endif
+
 #if __has_include(<AudioToolbox/DocCExterns.h>) && __has_include(<CoreFoundation/CFURL.h>)
     UInt32 readableTypesSize = 0;
     if (AudioFileGetGlobalInfoSize(kAudioFileGlobalInfo_ReadableTypes, 0, NULL,
