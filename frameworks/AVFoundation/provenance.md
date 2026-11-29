@@ -16,3 +16,10 @@ Clang InstallAPI emits the client-facing entries under AVFoundation's
 versioned public install name. The installed image resolves those entries
 through its AVFCore and AVFCapture reexports. The test creates a capture
 session and writer input on arm64 without accessing a camera.
+
+The [extern selection](docc-externs.txt) projects 200 declarations from
+AVFoundation's generated umbrella in the [pinned Apple DocC snapshot](../../locks/macosx26.5.json).
+The umbrella exposes them inside its Objective-C section with C linkage.
+InstallAPI reads the generated declaration header as a public input to the
+existing versioned stub. Address-taking clients import all 200 names from
+that stub and load against the installed macOS image.

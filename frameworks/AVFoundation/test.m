@@ -7,6 +7,10 @@ int main(void) {
         session.sessionPreset = AVCaptureSessionPresetMedium;
         AVAssetWriterInput *input = [AVAssetWriterInput assetWriterInputWithMediaType:AVMediaTypeVideo
                                                                       outputSettings:nil];
-        return input == nil || ![session.sessionPreset isEqualToString:AVCaptureSessionPresetMedium];
+        CGRect rect = AVMakeRectWithAspectRatioInsideRect(
+            CGSizeMake(2, 1), CGRectMake(0, 0, 8, 8));
+        return input == nil || !AVMediaTypeAudio || rect.size.width != 8 ||
+            rect.size.height != 4 ||
+            ![session.sessionPreset isEqualToString:AVCaptureSessionPresetMedium];
     }
 }
