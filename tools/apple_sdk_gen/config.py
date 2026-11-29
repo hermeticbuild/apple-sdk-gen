@@ -141,6 +141,7 @@ COMPANION_FRAMEWORKS: dict[str, list[str]] = {
 SUPPLEMENTARY_FRAMEWORKS: list[str] = [
     "MobileCoreServices",   # Deprecated, re-exports CoreServices
     "OpenAL",               # Deprecated audio API
+    "OpenGL",               # The macOS CGL interfaces are built from pinned OSS sources.
     "BusinessChat",         # Deprecated
     "Twitter",              # Deprecated
     "CoreMediaIO",          # Camera extensions (iOS 17+)

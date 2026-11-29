@@ -28,7 +28,7 @@ bash tools/fetch_docc_snapshot.sh "$lock" "$inputs/docc" "$inputs/downloads" --v
 python3 -m components.simd.generate_headers --cache-dir "$inputs/docc" --out "$simd_install"
 
 framework_inputs=()
-selected_recipes="Cocoa AVFoundation CoreGraphics QuartzCore ApplicationServices IOKit DiskArbitration Security SystemConfiguration AudioToolbox AudioUnit CoreAudio CoreAudioTypes CoreMIDI OpenAL"
+selected_recipes="Cocoa AVFoundation CoreGraphics QuartzCore ApplicationServices IOKit DiskArbitration Security SystemConfiguration AudioToolbox AudioUnit CoreAudio CoreAudioTypes CoreMIDI OpenAL OpenGL"
 requested=
 if [[ -n ${FRAMEWORKS:-} ]]; then
   read -r -a names <<< "${FRAMEWORKS//,/ }"

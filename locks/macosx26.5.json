@@ -158,6 +158,14 @@
     }
   },
   "full_projects": {
+    "apitrace": {
+      "url": "https://github.com/apitrace/apitrace.git",
+      "commit": "28bb3aba57f3f9df4932867496308f4fc0a2b423"
+    },
+    "cgl-rs": {
+      "url": "https://github.com/servo/cgl-rs.git",
+      "commit": "d97cc08f93bfbf5b5f6520cfa0f49ac3fa01e07c"
+    },
     "CF": {
       "url": "https://github.com/apple-oss-distributions/CF.git",
       "commit": "dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3"
