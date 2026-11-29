@@ -1,0 +1,26 @@
+MIDICICategoryOptions options
+MIDICIDeviceType
+MIDICIManagementMessageType
+MIDICIProcessInquiryMessageType
+MIDICIProfileMessageType
+MIDICIProfileType
+MIDICIPropertyExchangeMessageType
+MIDICVStatus
+MIDIMessageType
+MIDINoteAttribute
+MIDINotificationMessageID
+MIDIObjectType
+MIDIPerNoteManagementOptions options
+MIDIProgramChangeOptions options
+MIDIProtocolID
+MIDISysExStatus
+MIDISystemStatus
+MIDITransformControlType
+MIDITransformType
+MIDIUMPCIObjectBackingType
+MIDIUMPFunctionBlockDirection
+MIDIUMPFunctionBlockMIDI1Info
+MIDIUMPFunctionBlockUIHint
+MIDIUtilityStatus
+UMPStreamMessageFormat
+UMPStreamMessageStatus
