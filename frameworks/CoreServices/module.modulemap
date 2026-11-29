@@ -1,0 +1,11 @@
+framework module CoreServices [system] {
+  umbrella header "CoreServices.h"
+  export *
+  module * { export * }
+
+  framework module CarbonCore [system] {
+    umbrella header "CarbonCore.h"
+    export *
+    module * { export * }
+  }
+}

@@ -41,10 +41,20 @@ umbrella header exposes the qualified LaunchServices subset. The
 unmodified generated stub remains an input with its original coverage
 limits.
 
-The other CoreServices subframeworks and the rest of LaunchServices remain
-open, including direct includes of the original `UTCoreTypes.h` and
-`LSOpen.h` headers. The separate CLI diagnostic already verified selected
-FSEvents stub entries.
+The remaining CoreServices subframeworks and the rest of LaunchServices
+remain open, including direct includes of the original `UTCoreTypes.h` and
+`LSOpen.h` headers.
+
+## CarbonCore
+
+The pinned Apple OSS CarbonHeaders project supplies `MacErrors.h` and
+`Endian.h` for CarbonCore. The recipe exposes them from `<CoreServices/CoreServices.h>`
+and `CoreServices.CarbonCore`. The 2,196 initialized error values supplied by
+the pinned source all agree with the macOS 26.5 reference headers. InstallAPI
+projects the three CoreEndian export declarations under CarbonCore's versioned
+install name. The installed CoreServices image reexports these functions.
+[MacErrors.h](https://github.com/apple-oss-distributions/CarbonHeaders/blob/214a9ae7ab3c0c78ddb50328ca226e6313c4c782/MacErrors.h)
+· [Endian.h](https://github.com/apple-oss-distributions/CarbonHeaders/blob/214a9ae7ab3c0c78ddb50328ca226e6313c4c782/Endian.h)
 
 ## File system events
 
