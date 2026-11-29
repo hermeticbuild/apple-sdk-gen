@@ -590,6 +590,25 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
              "#import <simd/simd.h>", "#import <stddef.h>", "#import <stdint.h>", "#import <sys/types.h>"],
         )
 
+    async def test_kernel_topic_uses_public_c_headers_and_reports_unknown_types(self):
+        names = ("Float64", "uintptr_t", "mach_vm_address_t", "CDMSF")
+        tokens = [{"kind": "text", "text": "void UseTypes("}]
+        for i, name in enumerate(names):
+            tokens.extend((
+                {"kind": "typeIdentifier", "text": name,
+                 "identifier": f"doc://com.apple.documentation/documentation/kernel/{name.lower()}",
+                 "preciseIdentifier": f"c:@T@{name}"},
+                {"kind": "text", "text": f" arg{i}" + (", " if i + 1 < len(names) else ");")},
+            ))
+        docc = DocC({"/documentation/foundation/usetypes":
+                     page("UseTypes", "func", {"languages": ["occ"], "tokens": tokens})})
+        with tempfile.TemporaryDirectory() as directory, self.assertLogs(level="WARNING") as logs:
+            header = assemble_header(Path(directory), "macos", await docc.symbols()).read_text()
+        self.assertEqual([line for line in header.splitlines() if line.startswith("#import <")],
+                         ["#import <MacTypes.h>", "#import <mach/vm_types.h>", "#import <stdint.h>"])
+        self.assertIn("CDMSF arg3", header)
+        self.assertTrue(any("CDMSF" in message for message in logs.output), logs.output)
+
     async def test_c_function_availability_precedes_the_semicolon(self):
         docc = DocC({
             "/documentation/foundation/lookup": {
