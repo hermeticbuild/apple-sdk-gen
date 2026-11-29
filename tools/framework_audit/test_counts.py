@@ -1,0 +1,143 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+def section(reference, composed, *differences, reference_status="ok", composed_status="ok"):
+    return {"counts": {"reference": reference, "composed": composed},
+            "reference": {"status": reference_status}, "composed": {"status": composed_status},
+            "differences": [{"name": name, "reference": left, "composed": right}
+                            for name, left, right in differences]}
+
+
+class CountReportTests(unittest.TestCase):
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.root = Path(work.name)
+        (self.root / "inventory/frameworks").mkdir(parents=True)
+        self.write("inventory/inputs.json", {"reference": {"version": "26.5", "path": str(self.root)}})
+
+    def write(self, path, data):
+        path = self.root / path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data), encoding="utf-8")
+
+    def inventory(self, name, *, languages, linkage=None):
+        self.write(f"inventory/frameworks/{name}.json", {
+            "framework": name, "bundles": [True, True, True],
+            "headers": {"reference_count": 2, "reference_only": ["Detail.h"],
+                        "composed_count": 2, "composed_only": ["Other.h"]},
+            "languages": languages,
+            "linkage": linkage or section(0, 0, reference_status="missing stub", composed_status="missing stub"),
+        })
+
+    def checks(self, name, path, *results):
+        self.write(path, {"framework": name, "profile": {"language": "objective-c"},
+                          "results": [{"id": id_, "operation": operation, "status": status}
+                                      for id_, operation, status in results]})
+
+    def run_counts(self, *names, checks=False, routes=False):
+        self.write("scope.json", {"jobs": [], "frameworks": [{"name": name} for name in names]})
+        command = [sys.executable, "-m", "tools.framework_audit.counts",
+                   "--inventory", self.root / "inventory", "--scope", self.root / "scope.json",
+                   "--output", self.root / "output"]
+        if checks:
+            command.extend(["--checks", self.root / "checks"])
+        if routes:
+            command.extend(["--routes", self.root / "routes"])
+        subprocess.run(command, text=True, check=True)
+        encoded = (self.root / "output/counts.json").read_text(encoding="utf-8")
+        self.assertNotIn(str(self.root), encoded)
+        markdown = (self.root / "output/counts.md").read_text(encoding="utf-8")
+        return json.loads(encoded)["frameworks"], markdown
+
+    def test_counts_reference_intersection_and_changed_details_separately(self):
+        self.inventory("Example", languages={"c": section(3, 3,
+            ("added", None, {"type": "int"}),
+            ("missing", {"type": "int"}, None),
+            ("changed", {"type": "int"}, {"type": "short"}),
+        )}, linkage=section(2, 2,
+            ("global _missing", [{"role": "export"}], None),
+            ("global _bind", [{"role": "export"}], [{"role": "reexport"}]),
+            ("global _added", None, [{"role": "export"}]),
+        ))
+        (row,), markdown = self.run_counts("Example")
+
+        c = row["declarations"]["c"]
+        self.assertEqual((c["matching_observed"], c["reference_observed"], c["matching_details_observed"]),
+                         (2, 3, 1))
+        self.assertEqual(row["headers"]["matching_observed"], 1)
+        self.assertEqual(row["bindings"]["matching_observed"], 1)
+        self.assertEqual(row["declarations"]["objective-c"]["status"], "unmeasured")
+        self.assertIn("| Example | 1/2 | 2/3 (1 same details) |", markdown)
+
+    def test_blocked_composed_and_partial_reference_keep_denominators_visible(self):
+        self.inventory("Example", languages={
+            "c": section(1, 0, ("missing", {"type": "int"}, None), composed_status="blocked"),
+            "objective-c": section(0, 0, reference_status="blocked", composed_status="blocked"),
+            "objective-c++": section(1, 1, reference_status="partial"),
+        })
+        (row,), markdown = self.run_counts("Example")
+
+        c, objc, objcpp = (row["declarations"][lang] for lang in ("c", "objective-c", "objective-c++"))
+        self.assertEqual((c["status"], c["reference_observed"], c["matching_observed"]), ("unmeasured", 1, None))
+        self.assertEqual((objc["reference_observed"], objc["matching_observed"]), (None, None))
+        self.assertEqual((objcpp["status"], objcpp["reference_observed"], objcpp["matching_observed"]),
+                         ("lower bound", 1, 1))
+        self.assertIn("— / 1 (composed blocked)", markdown)
+        self.assertIn("1/1 observed (1 same details, reference partial)", markdown)
+        self.assertNotIn("0/0", markdown)
+
+    def test_nested_receipts_keep_route_and_semantic_evidence_separate(self):
+        name = "CoreServices/FSEvents"
+        self.inventory(name, languages={"c": section(2, 2)})
+        self.checks("CoreServices", "checks/CoreServices/checks.json", ("import", "import", "pass"))
+        self.checks(name, "checks/CoreServices/FSEvents/checks.json", ("import", "import", "pass"))
+        self.checks(name, "checks/CoreServices/FSEvents/run.Pq3vT5/checks.json",
+                    ("import", "import", "pass"), ("type", "complete-type", "pass"),
+                    ("enum", "enum-value", "confirmed_gap"), ("layout", "layout", "unmeasured"))
+        (parent, nested), markdown = self.run_counts(name, "CoreServices", checks=True)
+
+        self.assertIsNone(parent["inventory_evidence"])
+        self.assertFalse(parent["client_checks"]["has_semantic_evidence"])
+        self.assertEqual(parent["client_checks"]["receipt_count"], 1)
+        self.assertEqual(nested["inventory_evidence"], "frameworks/CoreServices/FSEvents.json")
+        checks = nested["client_checks"]
+        self.assertEqual(checks["receipt_count"], 2)
+        self.assertEqual(checks["routes"], {"pass": 1, "confirmed_gap": 0, "unmeasured": 0})
+        self.assertEqual(checks["operations"], {"pass": 1, "confirmed_gap": 1, "unmeasured": 1})
+        self.assertTrue(checks["has_semantic_evidence"])
+        self.assertIn("no semantic checks", markdown)
+        self.assertIn("../checks/CoreServices/FSEvents/run.Pq3vT5/checks.json", markdown)
+        self.assertNotIn("run.Pq3vT5", (self.root / "output/counts.json").read_text())
+
+    def test_standalone_routes_use_reference_passes_as_denominators(self):
+        candidates = [
+            ("Public.h", "header", "pass", "pass", "pass"),
+            ("Detail.h", "header", "confirmed_gap", "pass", "fail"),
+            ("Unused.h", "header", "unmeasured", "fail", "pass"),
+            ("Blocked.h", "header", "unmeasured", "unmeasured", "unmeasured"),
+            ("Example.Submodule", "module", "unmeasured", "pass", "unmeasured"),
+        ]
+        self.write("routes/Example/routes.json", {"framework": "Example", "results": [
+            {"id": route, "kind": kind, "status": status, "outcomes": {"reference": ref, "composed": comp}}
+            for route, kind, status, ref, comp in candidates
+        ]})
+        (row,), markdown = self.run_counts("Example", routes=True)
+
+        routes = row["public_routes"]
+        self.assertEqual(routes["header"], {"reference_pass": 2, "composed_pass": 1, "confirmed_gaps": 1,
+                                           "reference_declined": 1, "reference_unmeasured": 1,
+                                           "composed_unmeasured": 0})
+        self.assertEqual(routes["module"]["composed_unmeasured"], 1)
+        self.assertEqual(row["client_checks"]["routes"]["pass"], 0)
+        self.assertIn("1/2 observed (1 gaps, 1 reference declined, 1 reference unmeasured)", markdown)
+        self.assertIn("../routes/Example/routes.json", markdown)
+
+
+if __name__ == "__main__":
+    unittest.main()
