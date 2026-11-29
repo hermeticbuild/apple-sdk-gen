@@ -30,19 +30,28 @@ Foundation: require-stage CoreFoundation-versioned-tbd
 		"$(GENERATED_FRAMEWORKS)/Foundation.framework/Headers/Foundation.h" \
 		Foundation/docc-complete-protocols.txt "$(FOUNDATION_STAGE)/Headers/DocCCompleteProtocols.h" \
 		--cache "$(INPUTS)/docc/cache.db" --framework foundation --sdk-version "$(patsubst macosx%,%,$(SDK))" \
+		--owner-path NSFileManagerDelegate=/documentation/foundation/filemanagerdelegate \
 		--owner-path NSNetServiceBrowserDelegate=/documentation/foundation/netservicebrowserdelegate \
 		--owner-path NSNetServiceDelegate=/documentation/foundation/netservicedelegate \
+		--owner-path NSPortDelegate=/documentation/foundation/portdelegate \
+		--owner-path NSStreamDelegate=/documentation/foundation/streamdelegate \
 		--owner-path NSURLAuthenticationChallengeSender=/documentation/foundation/urlauthenticationchallengesender \
+		--owner-path NSURLSessionDataDelegate=/documentation/foundation/urlsessiondatadelegate \
+		--owner-path NSURLSessionDelegate=/documentation/foundation/urlsessiondelegate \
 		--owner-path NSURLSessionDownloadDelegate=/documentation/foundation/urlsessiondownloaddelegate \
-		--owner-path NSURLSessionWebSocketDelegate=/documentation/foundation/urlsessionwebsocketdelegate
+		--owner-path NSURLSessionStreamDelegate=/documentation/foundation/urlsessionstreamdelegate \
+		--owner-path NSURLSessionTaskDelegate=/documentation/foundation/urlsessiontaskdelegate \
+		--owner-path NSURLSessionWebSocketDelegate=/documentation/foundation/urlsessionwebsocketdelegate \
+		--owner-path NSXMLParserDelegate=/documentation/foundation/xmlparserdelegate
+	patch -f -s -F 0 -V none "$(FOUNDATION_STAGE)/Headers/DocCCompleteProtocols.h" Foundation/docc-complete-protocols.patch
 	$(call install-docc-members,Foundation)
 	install -m 644 "$(FOUNDATION_TBD)" "$(FOUNDATION_STAGE)/Foundation.tbd"
 	patch -s -f -F 0 -V none -p1 -d "$(FOUNDATION_STAGE)" < Foundation/reexport-corefoundation.patch
 	mkdir -p "$(FOUNDATION_STAGE)/Versions/C"
 	ln -s ../../Foundation.tbd "$(FOUNDATION_STAGE)/Versions/C/Foundation.tbd"
 
-.PHONY: test-Foundation-literals test-Foundation-members
-test-Foundation: test-Foundation-literals test-Foundation-members
+.PHONY: test-Foundation-literals test-Foundation-members test-Foundation-protocols
+test-Foundation: test-Foundation-literals test-Foundation-members test-Foundation-protocols
 	$(call test-sdk-link,Foundation/test.m,-fobjc-arc -framework Foundation -lobjc)
 
 # The pinned LLVM compiler does not yet emit constant Objective-C literals.
@@ -62,3 +71,6 @@ test-Foundation-modules:
 test-Foundation-members:
 	$(call test-sdk-link,Foundation/test-members.m,-framework Foundation -lobjc -lc++ -lc++abi, \
 		-fobjc-arc -x objective-c++ -std=c++17 -fmodules -fcxx-modules -fmodules-cache-path="$$work/modules")
+
+test-Foundation-protocols: check-test-tools
+	$(call test-objc-protocols,Foundation/test-protocols.m)
