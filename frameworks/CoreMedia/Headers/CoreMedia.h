@@ -3,6 +3,9 @@
 #include <CoreFoundation/CFBase.h>
 #include <CoreVideo/CoreVideo.h>
 
+// https://developer.apple.com/documentation/coremedia/cmtagcollectionref
+typedef const struct OpaqueCMTagCollection *CMTagCollectionRef API_AVAILABLE(macos(14.0));
+
 typedef int64_t CMTimeValue;
 typedef int32_t CMTimeScale;
 #include <CoreMedia/DocCEnums.h>
