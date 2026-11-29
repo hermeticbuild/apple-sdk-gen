@@ -26,6 +26,10 @@ extern OSStatus AudioObjectGetPropertyDataSize(
 }
 #endif
 
+#if __has_include(<CoreAudio/DocCEnums.h>) && __has_include(<CoreFoundation/CFAvailability.h>)
+#include <CoreAudio/DocCEnums.h>
+#endif
+
 #if __has_include(<CoreAudio/DocCExterns.h>)
 #include <CoreAudio/DocCExterns.h>
 #endif

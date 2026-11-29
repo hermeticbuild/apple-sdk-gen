@@ -26,3 +26,10 @@ The existing generated audio stub supplies their exports alongside the local
 profile's exports.
 [AudioDeviceID](https://developer.apple.com/documentation/coreaudio/audiodeviceid)
 · [Host clock](https://developer.apple.com/documentation/coreaudio/audiogetcurrenthosttime())
+
+The enum selection exposes 361 values from 73 complete families. The pinned
+Apple DocC pages establish the case spellings and grouping. Authored PyObjC
+API tests supply the numeric values, including FourCC property selectors.
+The projection retains the newer macOS introductions recorded in DocC.
+
+- [Pinned PyObjC CoreAudio tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-CoreAudio/PyObjCTest)
