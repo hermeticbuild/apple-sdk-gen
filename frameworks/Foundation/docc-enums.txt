@@ -29,6 +29,7 @@ NSDirectoryEnumerationOptions options
 NSDistributedNotificationOptions options
 NSEnergyFormatterUnit
 NSEnumerationOptions options
+NSExpressionType
 NSFileCoordinatorReadingOptions options
 NSFileCoordinatorWritingOptions options
 NSFileManagerItemReplacementOptions options
