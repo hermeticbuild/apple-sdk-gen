@@ -12,6 +12,7 @@ CoreFoundation: require-stage
 	install -m 644 "$(SOURCE_ROOT)/swift-corelibs-foundation/LICENSE" "$(CF_STAGE)/Resources/swift-corelibs-foundation-LICENSE"
 	patch -s -f -F 0 -V none -p1 -d "$(CF_STAGE)" < CoreFoundation/modern-c-api.patch
 	patch -s -f -F 0 -V none -p1 -d "$(CF_STAGE)" < CoreFoundation/modern-framework-macros.patch
+	patch -s -f -F 0 -V none -p1 -d "$(CF_STAGE)" < CoreFoundation/modern-enums.patch
 	patch -s -f -F 0 -V none -p1 -d "$(CF_STAGE)" < CoreFoundation/managed-preferences.patch
 	$(if $(call generated-bundle,CoreFoundation),$(call install-docc-externs,CoreFoundation))
 	patch -s -f -F 0 -V none -p1 -d "$(CF_STAGE)" < CoreFoundation/docc-externs.patch

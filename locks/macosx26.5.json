@@ -166,6 +166,10 @@
       "url": "https://github.com/apple-oss-distributions/DiskArbitration.git",
       "commit": "df2d364d7f30bca46e584a55f860dfda7eb40e3d"
     },
+    "IOATABlockStorage": {
+      "url": "https://github.com/apple-oss-distributions/IOATABlockStorage.git",
+      "commit": "b737516b51b5331d314164576cafe67010b80868"
+    },
     "IOAudioFamily": {
       "url": "https://github.com/apple-oss-distributions/IOAudioFamily.git",
       "commit": "6fdf514055a9868fe20e4dc3845b78dfa5e27110"
@@ -214,9 +218,21 @@
       "url": "https://github.com/apple-oss-distributions/IONetworkingFamily.git",
       "commit": "bb910e2b458939f6b1f53c0fa6907f258b431ea4"
     },
+    "IOSCSIArchitectureModelFamily": {
+      "url": "https://github.com/apple-oss-distributions/IOSCSIArchitectureModelFamily.git",
+      "commit": "7bfaab14df58ab758e0e1a30da8c603563ee0aa2"
+    },
+    "IOSerialFamily": {
+      "url": "https://github.com/apple-oss-distributions/IOSerialFamily.git",
+      "commit": "1c12ee3d9ec665bb53d0151644408d25e54fe012"
+    },
     "IOStorageFamily": {
       "url": "https://github.com/apple-oss-distributions/IOStorageFamily.git",
       "commit": "7edb88fbae296fb7c8ce2f64e115e116e566d51c"
+    },
+    "IOUSBFamily": {
+      "url": "https://github.com/apple-oss-distributions/IOUSBFamily.git",
+      "commit": "1398331b04a6bb9ea9b9f76248b8b584811ebcd0"
     },
     "OpenAL": {
       "url": "https://github.com/apple-oss-distributions/OpenAL.git",

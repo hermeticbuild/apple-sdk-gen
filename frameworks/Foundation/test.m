@@ -1,3 +1,4 @@
+#import <Foundation/NSPathUtilities.h>
 #import <Foundation/NSRange.h>
 #import <Foundation/NSString.h>
 #import <Foundation/NSOperation.h>

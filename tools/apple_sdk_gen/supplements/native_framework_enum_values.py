@@ -117,6 +117,9 @@ NATIVE_FRAMEWORK_ENUM_VALUES = {
 
     # Network.
     # https://github.com/dotnet/macios/blob/3009694c636914dfae3893a8bc34f1d88d98532e/src/Network/NWEnums.cs
+    # https://github.com/dotnet/macios/blob/3009694c636914dfae3893a8bc34f1d88d98532e/src/network.cs
+    # https://github.com/yury/cidre/blob/9a8994f1543a5c39cdb54650595005440077b471/cidre/src/nw/browser.rs
+    # https://github.com/yury/cidre/blob/9a8994f1543a5c39cdb54650595005440077b471/cidre/src/nw/path.rs
     "nw_browse_result_change_identical": "1",
     "nw_browse_result_change_interface_added": "8",
     "nw_browse_result_change_interface_removed": "16",
@@ -128,6 +131,7 @@ NATIVE_FRAMEWORK_ENUM_VALUES = {
     "nw_browser_state_failed": "2",
     "nw_browser_state_invalid": "0",
     "nw_browser_state_ready": "1",
+    "nw_browser_state_waiting": "4",
     "nw_connection_group_state_cancelled": "4",
     "nw_connection_group_state_failed": "3",
     "nw_connection_group_state_invalid": "0",
@@ -146,6 +150,11 @@ NATIVE_FRAMEWORK_ENUM_VALUES = {
     "nw_endpoint_type_host": "2",
     "nw_endpoint_type_invalid": "0",
     "nw_endpoint_type_url": "4",
+    "nw_error_domain_dns": "2",
+    "nw_error_domain_invalid": "0",
+    "nw_error_domain_posix": "1",
+    "nw_error_domain_tls": "3",
+    "nw_error_domain_wifi_aware": "4",
     "nw_ethernet_channel_state_cancelled": "5",
     "nw_ethernet_channel_state_failed": "4",
     "nw_ethernet_channel_state_invalid": "0",
@@ -154,6 +163,22 @@ NATIVE_FRAMEWORK_ENUM_VALUES = {
     "nw_ethernet_channel_state_waiting": "1",
     "nw_framer_start_result_ready": "1",
     "nw_framer_start_result_will_mark_ready": "2",
+    "nw_interface_radio_type_cell_cdma": "135",
+    "nw_interface_radio_type_cell_endc_mmw": "130",
+    "nw_interface_radio_type_cell_endc_sub6": "129",
+    "nw_interface_radio_type_cell_evdo": "136",
+    "nw_interface_radio_type_cell_gsm": "134",
+    "nw_interface_radio_type_cell_lte": "128",
+    "nw_interface_radio_type_cell_nr_sa_mmw": "132",
+    "nw_interface_radio_type_cell_nr_sa_sub6": "131",
+    "nw_interface_radio_type_cell_wcdma": "133",
+    "nw_interface_radio_type_unknown": "0",
+    "nw_interface_radio_type_wifi_a": "2",
+    "nw_interface_radio_type_wifi_ac": "5",
+    "nw_interface_radio_type_wifi_ax": "6",
+    "nw_interface_radio_type_wifi_b": "1",
+    "nw_interface_radio_type_wifi_g": "3",
+    "nw_interface_radio_type_wifi_n": "4",
     "nw_interface_type_cellular": "2",
     "nw_interface_type_loopback": "4",
     "nw_interface_type_other": "0",
@@ -180,15 +205,28 @@ NATIVE_FRAMEWORK_ENUM_VALUES = {
     "nw_multipath_service_disabled": "0",
     "nw_multipath_service_handover": "1",
     "nw_multipath_service_interactive": "2",
+    "nw_multipath_version_0": "0",
+    "nw_multipath_version_1": "1",
+    "nw_multipath_version_unspecified": "-1",
     "nw_parameters_attribution_developer": "1",
     "nw_parameters_attribution_user": "2",
     "nw_parameters_expired_dns_behavior_allow": "1",
     "nw_parameters_expired_dns_behavior_default": "0",
+    "nw_parameters_expired_dns_behavior_persistent": "3",
     "nw_parameters_expired_dns_behavior_prohibit": "2",
     "nw_path_status_invalid": "0",
     "nw_path_status_satisfiable": "3",
     "nw_path_status_satisfied": "1",
     "nw_path_status_unsatisfied": "2",
+    "nw_path_unsatisfied_reason_cellular_denied": "1",
+    "nw_path_unsatisfied_reason_local_network_denied": "3",
+    "nw_path_unsatisfied_reason_not_available": "0",
+    "nw_path_unsatisfied_reason_vpn_inactive": "4",
+    "nw_path_unsatisfied_reason_wifi_denied": "2",
+    "nw_quic_stream_type_bidirectional": "1",
+    "nw_quic_stream_type_datagram": "3",
+    "nw_quic_stream_type_unidirectional": "2",
+    "nw_quic_stream_type_unknown": "0",
     "nw_report_resolution_protocol_https": "4",
     "nw_report_resolution_protocol_tcp": "2",
     "nw_report_resolution_protocol_tls": "3",
@@ -232,6 +270,24 @@ NATIVE_FRAMEWORK_ENUM_VALUES = {
     "nw_ws_response_status_reject": "2",
     "nw_ws_version_13": "1",
     "nw_ws_version_invalid": "0",
+}
+
+
+# Objective-C availability from the corresponding Network DocC case pages.
+NETWORK_NEWER_ENUM_CASES = {
+    "nw_error_domain_wifi_aware",
+    "nw_parameters_expired_dns_behavior_persistent",
+    "nw_path_unsatisfied_reason_vpn_inactive",
+}
+
+
+# https://github.com/dotnet/macios/blob/3009694c636914dfae3893a8bc34f1d88d98532e/src/MediaToolbox/MTAudioProcessingTap.cs
+MEDIA_TOOLBOX_ANONYMOUS_ENUM_VALUES = {
+    "kMTAudioProcessingTapCallbacksVersion_0": "0",
+    "kMTAudioProcessingTapCreationFlag_PostEffects": "2",
+    "kMTAudioProcessingTapCreationFlag_PreEffects": "1",
+    "kMTAudioProcessingTapFlag_EndOfStream": "512",
+    "kMTAudioProcessingTapFlag_StartOfStream": "256",
 }
 
 

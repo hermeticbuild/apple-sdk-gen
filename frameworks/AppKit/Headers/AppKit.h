@@ -13,8 +13,10 @@
 #if !__has_include(<CoreGraphics/CGGeometry.h>) || !__has_include(<CoreGraphics/CoreGraphics.h>)
 /* Public CoreGraphics scalar and opaque pointer types used by the standalone profile. */
 typedef unsigned short CGGlyph;
+typedef uint32_t CGDirectDisplayID;
 typedef struct CGColorSpace *CGColorSpaceRef;
 typedef struct CGContext *CGContextRef;
+typedef struct __CGEvent *CGEventRef;
 typedef const struct CGPath *CGPathRef;
 #endif
 
@@ -220,7 +222,18 @@ enum {
 - (NSModalResponse)runModal;
 @end
 
-#import <AppKit/NSImage.h>
+typedef NS_ENUM(NSUInteger, NSTIFFCompression) {
+    NSTIFFCompressionNone = 1,
+    NSTIFFCompressionCCITTFAX3 = 3,
+    NSTIFFCompressionCCITTFAX4 = 4,
+    NSTIFFCompressionLZW = 5,
+    NSTIFFCompressionJPEG = 6,
+    NSTIFFCompressionNEXT = 32766,
+    NSTIFFCompressionPackBits = 32773,
+    NSTIFFCompressionOldJPEG = 32865,
+};
+
+#import <AppKit/DocCImage.h>
 
 @interface NSImageRep : NSObject
 @end
@@ -273,4 +286,5 @@ enum {
 #include <AppKit/DocCExterns.h>
 #include <AppKit/DocCInterfaces.h>
 #include <AppKit/DocCProtocols.h>
+#include <AppKit/DocCMembers.h>
 #endif

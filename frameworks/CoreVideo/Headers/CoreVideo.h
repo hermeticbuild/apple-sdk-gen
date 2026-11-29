@@ -9,18 +9,32 @@ typedef CVBufferRef CVImageBufferRef;
 typedef CVImageBufferRef CVPixelBufferRef;
 typedef int32_t CVReturn;
 typedef uint64_t CVOptionFlags;
-typedef CVOptionFlags CVPixelBufferLockFlags;
 typedef void (*CVPixelBufferReleaseBytesCallback)(void *context, const void *baseAddress);
 
+#if __has_include(<CoreVideo/DocCEnums.h>)
+#include <CoreVideo/DocCEnums.h>
+#else
+typedef CVOptionFlags CVPixelBufferLockFlags;
+enum { kCVPixelBufferLock_ReadOnly = 1 };
+#endif
+
+#if __has_include(<CoreVideo/DocCStatusCodes.h>)
+#include <CoreVideo/DocCStatusCodes.h>
+#else
+enum { kCVReturnSuccess = 0 };
+#endif
+
+#if __has_include(<CoreVideo/DocCPixelFormats.h>)
+#include <CoreVideo/DocCPixelFormats.h>
+#else
 enum {
-    kCVReturnSuccess = 0,
     kCVPixelFormatType_24RGB = 24,
     kCVPixelFormatType_32BGRA = 0x42475241,
     kCVPixelFormatType_422YpCbCr8 = 0x32767579,
     kCVPixelFormatType_420YpCbCr8BiPlanarFullRange = 0x34323066,
     kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange = 0x34323076,
-    kCVPixelBufferLock_ReadOnly = 1,
 };
+#endif
 
 CF_EXTERN_C_BEGIN
 CF_EXPORT CFStringRef const kCVPixelBufferWidthKey;
@@ -55,4 +69,11 @@ CF_EXTERN_C_END
 
 #if __has_include(<CoreVideo/DocCExterns.h>)
 #include <CoreVideo/DocCExterns.h>
+#endif
+#if __has_include(<CoreVideo/DocCBufferExtras.h>)
+#include <CoreVideo/DocCRecords.h>
+#include <CoreVideo/DocCBufferExtras.h>
+#endif
+#if defined(__OBJC__) && __has_include(<CoreVideo/DocCMetalExtras.h>)
+#include <CoreVideo/DocCMetalExtras.h>
 #endif
