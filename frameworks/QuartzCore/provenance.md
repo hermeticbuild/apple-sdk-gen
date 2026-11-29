@@ -42,3 +42,27 @@ collects that symbol even when filtered generation omits QuartzCore.
 - [Pinned macios CAFrameRateRange layout](https://github.com/dotnet/macios/blob/8beb6f846feb340ab68a1ee3684651f3389fdf31/src/CoreAnimation/CAFrameRateRange.cs#L7-L13)
 - [Apple Core Animation Function Reference, page 6](https://leopard-adc.pepas.com/documentation/Cocoa/Reference/CoreAnimation_functions/CoreAnimation_functions.pdf#page=6)
 - [Pinned Apple OSS CFDate.h](https://github.com/apple-oss-distributions/CF/blob/dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3/CFDate.h#L36-L37)
+
+## Objective-C interfaces and enums
+
+[docc-interfaces.txt](docc-interfaces.txt) selects the QuartzCore classes and
+protocols from the pinned Objective-C DocC snapshot. The protocol conformances
+and required methods are reviewed against the public macios bindings. The
+projection keeps SceneKit extensions with SceneKit and omits a renderer
+factory whose DocC parameter loses the CGL context type.
+
+[docc-enums.txt](docc-enums.txt) selects the four layer and constraint enums.
+The same pinned bindings establish the values of the 23 cases and the integer
+semantics of the layer masks. Foundation provides the coding and copying
+protocols, CoreVideo provides `CVTimeStamp`, and OpenGL provides the CGL types.
+When filtered generation omits these companion frameworks, the layer
+factory and contents property remain available.
+
+The layout-manager factory comes from the standalone public DocC page
+that the pinned snapshot omits. The downloaded JSON has SHA-256
+`f3c634b0ea68f509069dae9f6f8d41a49210130fdf4893ce88b7d725ac9fddfa`.
+
+- [Apple's QuartzCore catalog](https://developer.apple.com/documentation/quartzcore?language=objc)
+- [Pinned macios Core Animation bindings](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/coreanimation.cs)
+- [Pinned macios Core Animation values](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/CoreAnimation/CAEnums.cs)
+- [Apple's standalone layout-manager factory JSON](https://developer.apple.com/tutorials/data/documentation/quartzcore/caconstraintlayoutmanager/layoutmanager.json)

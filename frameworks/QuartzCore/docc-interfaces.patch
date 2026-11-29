@@ -1,0 +1,6 @@
+--- DocCInterfaces.h
++++ DocCInterfaces.h
+@@ -151,2 +151,3 @@
+ @interface CAConstraintLayoutManager : NSObject <CALayoutManager>
+++ (instancetype)layoutManager API_AVAILABLE(macCatalyst(13.1), macos(10.5));
+ @end

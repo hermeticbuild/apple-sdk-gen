@@ -1,0 +1,38 @@
+@CAAction
+@CAAnimationDelegate @optional
+@CALayerDelegate @optional
+@CALayoutManager @optional
+@CAMediaTiming
+@CAMetalDisplayLinkDelegate
+@CAMetalDrawable
+CAAnimation <CAAction> <CAMediaTiming> <NSSecureCoding> <NSCopying> +animationWithSCNAnimation: .animationEvents .fadeInDuration .fadeOutDuration .usesSceneTimeBase
+CAAnimationGroup
+CABasicAnimation
+CAConstraint <NSSecureCoding>
+CAConstraintLayoutManager <CALayoutManager>
+CADisplayLink
+CAEDRMetadata <NSCopying> <NSSecureCoding>
+CAEmitterCell <CAMediaTiming> <NSSecureCoding>
+CAEmitterLayer
+CAGradientLayer
+CAKeyframeAnimation
+CALayer <CAMediaTiming> <NSSecureCoding>
+CAMediaTimingFunction <NSSecureCoding>
+CAMetalDisplayLink
+CAMetalDisplayLinkUpdate
+CAMetalLayer
+CAOpenGLLayer
+CAPropertyAnimation
+CARemoteLayerClient
+CARemoteLayerServer
+CARenderer +rendererWithCGLContext:options:
+CAReplicatorLayer
+CAScrollLayer
+CAShapeLayer
+CASpringAnimation
+CATextLayer
+CATiledLayer
+CATransaction
+CATransformLayer
+CATransition
+CAValueFunction <NSSecureCoding>
