@@ -140,6 +140,33 @@ void deliver(id<{protocol}> delegate, void (^completion)(void)) {{
         contents = generate_umbrella_header("UserNotifications", await docc.symbols())
         self.assertRegex(contents, r"@optional\n- \(void\)userNotificationCenter:[^\n]+\n@required\n- \(void\)requiredProbe;")
 
+    async def test_modelio_protocol_keeps_required_members_after_an_optional_property(self):
+        protocol = "MDLLightProbeIrradianceDataSource"
+        path = f"/documentation/modelio/{protocol.lower()}"
+        owner = f"c:objc(pl){protocol}"
+        names = ("sphericalHarmonicsLevel", "boundingBox")
+        pages = {
+            path: {
+                **page(protocol, "protocol", declaration(f"@protocol {protocol}")),
+                "topicSections": [{"identifiers": list(names)}],
+                "references": {
+                    name: {"kind": "symbol", "role": "symbol", "url": f"{path}/{name.lower()}"}
+                    for name in names
+                },
+            },
+        }
+        pages[path]["metadata"]["externalID"] = owner
+        for name in names:
+            swift = ({"kind": "keyword", "text": "optional"} if name == names[0] else
+                     {"kind": "keyword", "text": "var"})
+            member = page(name, "property", {"languages": ["swift"], "tokens": [swift]},
+                          declaration(f"@property unsigned {name};"))
+            member["metadata"]["externalID"] = f"{owner}(py){name}"
+            pages[f"{path}/{name.lower()}"] = member
+        header = generate_umbrella_header("ModelIO", await DocC(pages).symbols())
+        self.assertIn("@optional\n@property unsigned sphericalHarmonicsLevel;\n"
+                      "@required\n@property unsigned boundingBox;", header)
+
     @unittest.skipUnless(CLANG, "requires Clang")
     async def test_objc_interface_omits_related_top_level_declarations(self):
         path = "/documentation/foundation/application"
