@@ -48,10 +48,12 @@ def linker_inputs(path):
         pos = end + 1
 
 
-def collect(args):
+def collect(args, *, sdk_root=None):
     rows = set()
 
     def add(kind, path, marker):
+        if marker and sdk_root is not None and not path.startswith(f"{sdk_root}/"):
+            return
         identity = framework(path, marker)
         if identity:
             rows.add((kind, *identity))
