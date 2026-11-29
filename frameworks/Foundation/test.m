@@ -43,12 +43,16 @@ int main(void) {
         NSSortDescriptor *sort = [NSSortDescriptor sortDescriptorWithKey:@"name" ascending:YES];
         NSPersonNameComponents *person = [[NSPersonNameComponents alloc] init];
         person.givenName = @"Test";
+        NSCache<NSString *, NSNumber *> *cache = [[NSCache alloc] init];
+        [cache setObject:[NSNumber numberWithInt:42] forKey:@"answer"];
+        NSNumber *answer = [cache objectForKey:@"answer"];
         return data.length != 1 || ((const unsigned char *)data.bytes)[0] != byte ||
                error.code != 7 || ![error.domain isEqualToString:@"sdk.probe"] ||
                !url.isFileURL || ![url.path isEqualToString:@"/tmp/sdk-probe"] ||
                operation.qualityOfService != NSQualityOfServiceUtility ||
                operation.queuePriority != NSOperationQueuePriorityHigh || !sort.ascending ||
                ![person.givenName isEqualToString:@"Test"] ||
+               answer.integerValue != 42 ||
                [NSNumber numberWithInt:7].integerValue != 7 ||
                [NSDate dateWithTimeIntervalSince1970:42.5].timeIntervalSince1970 != 42.5;
     }

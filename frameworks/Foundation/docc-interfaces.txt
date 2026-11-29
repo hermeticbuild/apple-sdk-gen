@@ -1,0 +1,241 @@
+NSAffineTransform <NSCopying> <NSSecureCoding> -concat -set -transformBezierPath: .transformStruct
+NSAppleEventDescriptor <NSCopying> <NSSecureCoding> +appleEventWithEventClass:eventID:targetDescriptor:returnID:transactionID: +descriptorWithDescriptorType:bytes:length: +descriptorWithDescriptorType:data: -attributeDescriptorForKeyword: -coerceToDescriptorType: -descriptorForKeyword: -initWithAEDescNoCopy: -initWithDescriptorType:bytes:length: -initWithDescriptorType:data: -initWithEventClass:eventID:targetDescriptor:returnID:transactionID: -keywordForDescriptorAtIndex: -paramDescriptorForKeyword: -removeDescriptorWithKeyword: -removeParamDescriptorWithKeyword: -sendEventWithOptions:timeout:error: -setAttributeDescriptor:forKeyword: -setDescriptor:forKeyword: -setParamDescriptor:forKeyword: .aeDesc .descriptorType .eventClass .eventID .returnID .transactionID
+NSAppleEventManager -appleEventForSuspensionID: -dispatchRawAppleEvent:withRawReply:handlerRefCon: -removeEventHandlerForEventClass:andEventID: -replyAppleEventForSuspensionID: -resumeWithSuspensionID: -setCurrentAppleEventAndReplyEventWithSuspensionID: -setEventHandler:andSelector:forEventClass:andEventID: -suspendCurrentAppleEvent
+NSAppleScript <NSCopying> .richTextSource
+NSArchiver
+NSAssertionHandler -handleFailureInFunction:file:lineNumber:description: -handleFailureInMethod:object:file:lineNumber:description:
+NSAttributedString <NSCopying> <NSMutableCopying> <NSSecureCoding> -RTFDFileWrapperFromRange:documentAttributes: -RTFDFromRange:documentAttributes: -RTFFromRange:documentAttributes: -boundingRectWithSize:options:context: -containsAttachmentsInRange: -dataFromRange:documentAttributes:error: -docFormatFromRange:documentAttributes: -doubleClickAtIndex: -drawAtPoint: -drawInRect: -drawWithRect:options:context: -enumerateAttribute:inRange:options:usingBlock: -enumerateAttributesInRange:options:usingBlock: -fileWrapperFromRange:documentAttributes:error: -fontAttributesInRange: -itemNumberInTextList:atIndex: -lineBreakBeforeIndex:withinRange: -lineBreakByHyphenatingBeforeIndex:withinRange: -nextWordFromIndex:forward: -prefersRTFDInRange: -rangeOfTextBlock:atIndex: -rangeOfTextList:atIndex: -rangeOfTextTable:atIndex: -rulerAttributesInRange: -size .textTypes .textUnfilteredTypes
+NSAttributedStringMarkdownParsingOptions <NSCopying> .failurePolicy
+NSAttributedStringMarkdownSourcePosition <NSCopying> <NSSecureCoding>
+NSBackgroundActivityScheduler -scheduleWithBlock:
+NSBlockOperation +blockOperationWithBlock: -addExecutionBlock:
+NSByteCountFormatter +stringFromMeasurement:countStyle: -stringFromMeasurement:
+NSCache params=KeyType,ObjectType
+NSCachedURLResponse <NSCopying> <NSSecureCoding>
+NSCalendar <NSCopying> <NSSecureCoding> -compareDate:toDate:toUnitGranularity: -component:fromDate: -components:fromDate: -components:fromDate:toDate:options: -components:fromDateComponents:toDateComponents:options: -dateByAddingUnit:value:toDate:options: -dateBySettingUnit:value:ofDate:options: -isDate:equalToDate:toUnitGranularity: -maximumRangeOfUnit: -minimumRangeOfUnit: -nextDateAfterDate:matchingUnit:value:options: -ordinalityOfUnit:inUnit:forDate: -rangeOfUnit:inUnit:forDate: -rangeOfUnit:startDate:interval:forDate:
+NSCalendarDate
+NSCharacterSet <NSCopying> <NSMutableCopying> <NSSecureCoding>
+NSClassDescription
+NSCloneCommand
+NSCloseCommand .saveOptions
+NSCoder -decodeCMTimeForKey: -decodeCMTimeMappingForKey: -decodeCMTimeRangeForKey: -decodeNXColor -decodeValuesOfObjCTypes: -encodeCMTime:forKey: -encodeCMTimeMapping:forKey: -encodeCMTimeRange:forKey: -encodeValuesOfObjCTypes: -objectZone -setObjectZone: .decodingFailurePolicy
+NSComparisonPredicate +predicateWithLeftExpression:rightExpression:modifier:type:options: -initWithLeftExpression:rightExpression:modifier:type:options: .options
+NSCompoundPredicate
+NSConditionLock
+NSConnection
+NSConstantString
+NSCountCommand
+NSCountedSet params=ObjectType parent=ObjectType -initWithArray: -initWithSet: -objectEnumerator
+NSCreateCommand
+NSDataDetector +dataDetectorWithTypes:error: -initWithTypes:error: .checkingTypes
+NSDateComponentsFormatter .allowedUnits
+NSDateFormatter
+NSDateInterval <NSCopying> <NSSecureCoding> -compare:
+NSDateIntervalFormatter
+NSDecimalNumber +decimalNumberWithDecimal: -compare: -initWithDecimal: .decimalValue
+NSDecimalNumberHandler <NSCoding>
+NSDeleteCommand
+NSDimension <NSSecureCoding>
+NSDistantObject <NSCoding>
+NSDistantObjectRequest
+NSDistributedLock
+NSDistributedNotificationCenter -postNotificationName:object:userInfo:options:
+NSEnergyFormatter
+NSEnumerator params=ObjectType <NSFastEnumeration> .allObjects
+NSException <NSCopying> <NSSecureCoding> +raise:format:
+NSExistsCommand
+NSExpression <NSCopying> <NSSecureCoding> +expressionWithFormat: -initWithExpressionType: .expressionType
+NSExtensionContext -completeRequestWithBroadcastURL:setupInfo: -dismissNotificationContentExtension -loadBroadcastingApplicationInfoWithCompletion: -mediaPlayingPaused -mediaPlayingStarted -performNotificationDefaultAction .notificationActions
+NSExtensionItem <NSCopying> <NSSecureCoding>
+NSFileAccessIntent
+NSFileCoordinator -itemAtURL:didChangeUbiquityAttributes: -prepareForReadingItemsAtURLs:options:writingItemsAtURLs:options:error:byAccessor:
+NSFileManager +fileManagerWithAuthorization: -contentsOfDirectoryAtURL:includingPropertiesForKeys:options:error: -enumeratorAtPath: -enumeratorAtURL:includingPropertiesForKeys:options:errorHandler: -getFileProviderServicesForItemAtURL:completionHandler: -getRelationship:ofDirectory:inDomain:toItemAtURL:error: -getRelationship:ofDirectoryAtURL:toItemAtURL:error: -mountedVolumeURLsIncludingResourceValuesForKeys:options: -replaceItemAtURL:withItemAtURL:backupItemName:options:resultingItemURL:error: -resumeSyncForUbiquitousItemAtURL:withBehavior:completionHandler: -unmountVolumeAtURL:options:completionHandler: -uploadLocalVersionOfUbiquitousItemAtURL:withConflictResolutionPolicy:completionHandler: .ubiquityIdentityToken
+NSFileProviderService
+NSFileSecurity <NSCopying> <NSSecureCoding>
+NSFileVersion
+NSFileWrapper <NSSecureCoding> .icon
+NSFormatter <NSCoding> <NSCopying>
+NSGetCommand
+NSHTTPCookie +cookieWithProperties: -initWithProperties: .properties
+NSHTTPCookieStorage
+NSHTTPURLResponse
+NSHashTable params=ObjectType <NSCopying> <NSFastEnumeration> <NSSecureCoding> +hashTableWithOptions: +weakObjectsHashTable -intersectHashTable: -intersectsHashTable: -isEqualToHashTable: -isSubsetOfHashTable: -minusHashTable: -objectEnumerator -unionHashTable: .allObjects .setRepresentation
+NSHost
+NSISO8601DateFormatter <NSSecureCoding> +stringFromDate:timeZone:formatOptions: .formatOptions
+NSIndexPath <NSCopying> <NSSecureCoding> +indexPathForItem:inSection: -compare: .item .section
+NSIndexSet <NSCopying> <NSMutableCopying> <NSSecureCoding>
+NSIndexSpecifier
+NSInflectionRule <NSCopying> <NSSecureCoding>
+NSInflectionRuleExplicit
+NSInputStream
+NSInvocation
+NSInvocationOperation
+NSItemProvider <NSCopying> -canLoadObjectOfClass: -initWithContentsOfURL:contentType:openInPlace:coordinated:visibility: -loadDataRepresentationForContentType:completionHandler: -loadFileRepresentationForContentType:openInPlace:completionHandler: -loadItemForTypeIdentifier:options:completionHandler: -loadObjectOfClass:completionHandler: -loadPreviewImageWithOptions:completionHandler: -registerCKShare:container:allowedSharingOptions: -registerCKShareWithContainer:allowedSharingOptions:preparationHandler: -registerCloudKitShare:container: -registerCloudKitShareWithPreparationHandler: -registerDataRepresentationForContentType:visibility:loadHandler: -registerFileRepresentationForContentType:visibility:openInPlace:loadHandler: -registerItemForTypeIdentifier:loadHandler: -registerObjectOfClass:visibility:loadHandler: -registeredContentTypesConformingToContentType: .containerFrame .preferredPresentationSize .previewImageHandler .registeredContentTypes .registeredContentTypesForOpenInPlace .sourceFrame
+NSKeyValueSharedObservers
+NSKeyValueSharedObserversSnapshot
+NSKeyedArchiver
+NSKeyedUnarchiver .decodingFailurePolicy
+NSLengthFormatter
+NSLinguisticTagger +tagsForString:range:unit:scheme:options:orthography:tokenRanges: -tagsInRange:unit:scheme:options:tokenRanges:
+NSListFormatter
+NSLocale <NSCopying> <NSSecureCoding>
+NSLocalizedNumberFormatRule <NSCopying> <NSSecureCoding>
+NSLock
+NSLogicalTest
+NSMachBootstrapServer
+NSMachPort +portWithMachPort:options: -initWithMachPort:options:
+NSMapTable params=KeyType,ObjectType <NSCopying> <NSFastEnumeration> <NSSecureCoding> +mapTableWithKeyOptions:valueOptions: +strongToStrongObjectsMapTable +strongToWeakObjectsMapTable +weakToStrongObjectsMapTable +weakToWeakObjectsMapTable -dictionaryRepresentation -keyEnumerator -objectEnumerator
+NSMassFormatter
+NSMeasurementFormatter <NSSecureCoding>
+NSMessagePort
+NSMessagePortNameServer
+NSMetadataItem
+NSMetadataQuery
+NSMetadataQueryAttributeValueTuple
+NSMetadataQueryResultGroup
+NSMethodSignature
+NSMiddleSpecifier
+NSMorphology <NSCopying> <NSSecureCoding> .definiteness .determination .grammaticalCase .grammaticalPerson .pronounType
+NSMorphologyCustomPronoun <NSCopying> <NSSecureCoding>
+NSMorphologyPronoun <NSCopying> <NSSecureCoding>
+NSMoveCommand
+NSMutableAttributedString -appendLocalizedFormat: -applyFontTraits:range: -fixAttachmentAttributeInRange: -fixAttributesInRange: -fixFontAttributeInRange: -fixParagraphStyleAttributeInRange: -readFromData:options:documentAttributes: -readFromData:options:documentAttributes:error: -readFromURL:options:documentAttributes: -readFromURL:options:documentAttributes:error: -setAlignment:range: -setBaseWritingDirection:range: -subscriptRange: -superscriptRange: -unscriptRange: -updateAttachmentsFromPath:
+NSMutableCharacterSet <NSCopying> <NSMutableCopying> <NSSecureCoding>
+NSMutableData -compressUsingAlgorithm:error: -decompressUsingAlgorithm:error:
+NSMutableIndexSet
+NSMutableOrderedSet params=ObjectType parent=ObjectType -addObjects:count: -addObjectsFromArray: -applyDifference: -insertObjects:atIndexes: -intersectOrderedSet: -intersectSet: -minusOrderedSet: -minusSet: -removeObjectsInArray: -replaceObjectsAtIndexes:withObjects: -replaceObjectsInRange:withObjects:count: -unionOrderedSet: -unionSet:
+NSMutableSet params=ObjectType parent=ObjectType -addObjectsFromArray: -intersectSet: -minusSet: -setSet: -unionSet:
+NSMutableString -appendFormat:
+NSMutableURLRequest .networkServiceType
+NSNameSpecifier
+NSNetService -getInputStream:outputStream:
+NSNetServiceBrowser
+NSNotification <NSCoding> <NSCopying>
+NSNotificationCenter
+NSNotificationQueue
+NSNull <NSCopying> <NSSecureCoding>
+NSNumberFormatter +localizedStringFromNumber:numberStyle: .numberStyle
+NSOperationQueue -addBarrierBlock: -addOperationWithBlock: .underlyingQueue
+NSOrderedSet params=+ObjectType <NSCopying> <NSFastEnumeration> <NSMutableCopying> <NSSecureCoding> +orderedSetWithArray: +orderedSetWithArray:range:copyItems: +orderedSetWithObjects: +orderedSetWithObjects:count: +orderedSetWithOrderedSet: +orderedSetWithOrderedSet:range:copyItems: +orderedSetWithSet: +orderedSetWithSet:copyItems: -differenceFromOrderedSet: -differenceFromOrderedSet:withOptions: -differenceFromOrderedSet:withOptions:usingEquivalenceTest: -filteredOrderedSetUsingPredicate: -getObjects:range: -initWithArray: -initWithArray:copyItems: -initWithArray:range:copyItems: -initWithObjects: -initWithObjects:count: -initWithOrderedSet: -initWithOrderedSet:copyItems: -initWithOrderedSet:range:copyItems: -initWithSet: -initWithSet:copyItems: -intersectsOrderedSet: -intersectsSet: -isEqualToOrderedSet: -isSubsetOfOrderedSet: -isSubsetOfSet: -objectEnumerator -objectsAtIndexes: -orderedSetByApplyingDifference: -reverseObjectEnumerator -sortedArrayUsingComparator: -sortedArrayUsingDescriptors: -sortedArrayWithOptions:usingComparator: .array .reversedOrderedSet .set
+NSOrthography <NSCopying> <NSSecureCoding>
+NSOutputStream
+NSPersonNameComponentsFormatter
+NSPipe
+NSPointerArray <NSCopying> <NSFastEnumeration> <NSSecureCoding>
+NSPointerFunctions <NSCopying> .acquireFunction .descriptionFunction .hashFunction .isEqualFunction .relinquishFunction .sizeFunction
+NSPort <NSCoding> <NSCopying>
+NSPortCoder
+NSPortMessage
+NSPortNameServer
+NSPositionalSpecifier -initWithPosition:objectSpecifier: .position
+NSPredicate <NSCopying> <NSSecureCoding> +predicateWithFormat:
+NSPresentationIntent <NSCopying> <NSSecureCoding>
+NSProcessInfo -beginActivityWithOptions:reason: -hasPerformanceProfile: -isDeviceCertifiedFor: -isOperatingSystemAtLeastVersion: -performActivityWithOptions:reason:usingBlock: .operatingSystemVersion .thermalState
+NSProgress +addSubscriberForFileURL:withPublishingHandler: -initWithParent:userInfo: -performAsCurrentWithPendingUnitCount:usingBlock: .cancellationHandler .pausingHandler .resumingHandler .userInfo
+NSPropertyListSerialization +dataFromPropertyList:format:errorDescription: +dataWithPropertyList:format:options:error: +propertyListFromData:mutabilityOption:format:errorDescription: +propertyListWithData:options:format:error: +propertyListWithStream:options:format:error: +writePropertyList:toStream:format:options:error:
+NSPropertySpecifier
+NSProtocolChecker
+NSProxy root <NSObject> +allocWithZone:
+NSPurgeableData
+NSQuitCommand .saveOptions
+NSRandomSpecifier
+NSRangeSpecifier
+NSRecursiveLock
+NSRegularExpression <NSCopying> <NSSecureCoding> +regularExpressionWithPattern:options:error: -enumerateMatchesInString:options:range:usingBlock: -firstMatchInString:options:range: -initWithPattern:options:error: -matchesInString:options:range: -numberOfMatchesInString:options:range: -rangeOfFirstMatchInString:options:range: -replaceMatchesInString:options:range:withTemplate: -stringByReplacingMatchesInString:options:range:withTemplate: .options
+NSRelativeDateTimeFormatter .dateTimeStyle .unitsStyle
+NSRelativeSpecifier -initWithContainerClassDescription:containerSpecifier:key:relativePosition:baseSpecifier: .relativePosition
+NSScanner <NSCopying> -scanDecimal:
+NSScriptClassDescription
+NSScriptCoercionHandler
+NSScriptCommand <NSCoding>
+NSScriptCommandDescription <NSCoding>
+NSScriptExecutionContext
+NSScriptObjectSpecifier <NSCoding>
+NSScriptSuiteRegistry
+NSScriptWhoseTest <NSCoding>
+NSSecureUnarchiveFromDataTransformer
+NSSetCommand
+NSSimpleCString
+NSSocketPort -initWithProtocolFamily:socketType:protocol:socket: .socket
+NSSocketPortNameServer
+NSSpecifierTest -initWithObjectSpecifier:comparisonOperator:testObject:
+NSSpellServer
+NSStream
+NSTask .terminationHandler
+NSTermOfAddress <NSCopying> <NSSecureCoding>
+NSTextCheckingResult <NSCopying> <NSSecureCoding>
+NSTimeZone <NSCopying> <NSSecureCoding> -localizedName:locale:
+NSTimer
+NSURLAuthenticationChallenge <NSSecureCoding>
+NSURLCache
+NSURLComponents <NSCopying>
+NSURLConnection
+NSURLCredential <NSCopying> <NSSecureCoding> +credentialForTrust: +credentialWithIdentity:certificates:persistence: -initWithIdentity:certificates:persistence: -initWithTrust: .identity
+NSURLCredentialStorage
+NSURLDownload
+NSURLHandle
+NSURLProtectionSpace <NSCopying> <NSSecureCoding> .serverTrust
+NSURLProtocol
+NSURLQueryItem <NSCopying> <NSSecureCoding>
+NSURLRequest <NSCopying> <NSMutableCopying> <NSSecureCoding> .networkServiceType
+NSURLResponse <NSCopying> <NSSecureCoding>
+NSURLSession -flushWithCompletionHandler: -resetWithCompletionHandler:
+NSURLSessionConfiguration <NSCopying> .TLSMaximumSupportedProtocol .TLSMaximumSupportedProtocolVersion .TLSMinimumSupportedProtocol .TLSMinimumSupportedProtocolVersion .networkServiceType .proxyConfigurations
+NSURLSessionDataTask
+NSURLSessionDownloadTask
+NSURLSessionStreamTask -readDataOfMinLength:maxLength:timeout:completionHandler:
+NSURLSessionTask <NSCopying>
+NSURLSessionTaskMetrics
+NSURLSessionTaskTransactionMetrics .domainResolutionProtocol .resourceFetchType
+NSURLSessionUploadTask
+NSURLSessionWebSocketMessage .type
+NSURLSessionWebSocketTask -cancelWithCloseCode:reason: .closeCode
+NSUUID <NSCopying> <NSSecureCoding> -compare: -getUUIDBytes: -initWithUUIDBytes:
+NSUbiquitousKeyValueStore
+NSUnarchiver -objectZone -setObjectZone:
+NSUndoManager
+NSUniqueIDSpecifier
+NSUnit <NSCopying> <NSSecureCoding>
+NSUnitAcceleration <NSSecureCoding> +baseUnit
+NSUnitAngle <NSSecureCoding> +baseUnit
+NSUnitArea <NSSecureCoding> +baseUnit
+NSUnitConcentrationMass <NSSecureCoding> +baseUnit
+NSUnitConverter
+NSUnitConverterLinear <NSSecureCoding>
+NSUnitDispersion <NSSecureCoding> +baseUnit
+NSUnitDuration <NSSecureCoding> +baseUnit
+NSUnitElectricCharge <NSSecureCoding> +baseUnit
+NSUnitElectricCurrent <NSSecureCoding> +baseUnit
+NSUnitElectricPotentialDifference <NSSecureCoding> +baseUnit
+NSUnitElectricResistance <NSSecureCoding> +baseUnit
+NSUnitEnergy <NSSecureCoding> +baseUnit
+NSUnitFrequency <NSSecureCoding> +baseUnit
+NSUnitFuelEfficiency <NSSecureCoding> +baseUnit
+NSUnitIlluminance <NSSecureCoding> +baseUnit
+NSUnitInformationStorage <NSSecureCoding>
+NSUnitLength <NSSecureCoding> +baseUnit
+NSUnitMass <NSSecureCoding> +baseUnit
+NSUnitPower <NSSecureCoding> +baseUnit
+NSUnitPressure <NSSecureCoding> +baseUnit
+NSUnitSpeed <NSSecureCoding> +baseUnit
+NSUnitTemperature <NSSecureCoding> +baseUnit
+NSUnitVolume <NSSecureCoding> +baseUnit
+NSUserActivity +deleteAllSavedUserActivitiesWithCompletionHandler: +deleteSavedUserActivitiesWithPersistentIdentifiers:completionHandler: .contentAttributeSet .contextIdentifierPath .detectedBarcodeDescriptor .interaction .isClassKitDeepLink .mapItem .suggestedInvocationPhrase
+NSUserAppleScriptTask -executeWithAppleEvent:completionHandler:
+NSUserAutomatorTask -executeWithInput:completionHandler:
+NSUserNotificationAction <NSCopying>
+NSUserScriptTask -executeWithCompletionHandler:
+NSUserUnixTask -executeWithArguments:completionHandler:
+NSValueTransformer +valueTransformerNames
+NSWhoseSpecifier .endSubelementIdentifier .startSubelementIdentifier
+NSXMLDTD -initWithContentsOfURL:options:error: -initWithData:options:error: -initWithKind:options:
+NSXMLDTDNode -initWithKind:options:
+NSXMLDocument -XMLDataWithOptions: -initWithContentsOfURL:options:error: -initWithData:options:error: -initWithXMLString:options:error:
+NSXMLElement -initWithKind:options:
+NSXMLNode <NSCopying> -XMLStringWithOptions: -initWithKind:options:
+NSXMLParser .externalEntityResolvingPolicy
+NSXPCCoder -decodeXPCObjectOfType:forKey: -encodeXPCObject:forKey:
+NSXPCConnection -scheduleSendBarrierBlock: .auditSessionIdentifier .interruptionHandler .invalidationHandler
+NSXPCInterface -XPCTypeForSelector:argumentIndex:ofReply: -setXPCType:forSelector:argumentIndex:ofReply:
+NSXPCListener
+NSXPCListenerEndpoint <NSSecureCoding>
