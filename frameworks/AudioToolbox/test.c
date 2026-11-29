@@ -23,6 +23,11 @@ int main(void) {
         return 1;
 
 #if __has_include(<AudioToolbox/DocCExterns.h>) && __has_include(<CoreFoundation/CFURL.h>)
+    UInt32 readableTypesSize = 0;
+    if (AudioFileGetGlobalInfoSize(kAudioFileGlobalInfo_ReadableTypes, 0, NULL,
+                                   &readableTypesSize) != noErr || readableTypesSize == 0)
+        return 3;
+
     MusicSequence sequence = NULL;
     if (NewMusicSequence(&sequence) != noErr || !sequence)
         return 2;

@@ -35,6 +35,15 @@ exposes the shared C declarations through its AudioToolbox include.
 - [Pinned PyObjC AudioToolbox tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-AudioToolbox/PyObjCTest)
 - [Pinned .NET AudioUnit enum values](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/AudioUnit/AUEnums.cs)
 
+A further 311 anonymous enum cases cover codec, converter, file and stream
+properties, graph errors, and Audio Unit properties. The archived Apple
+Core Audio reference establishes 248 of these numeric values, with the
+same pinned public bindings supplying the rest. The PDF SHA-256 is
+`1ac9c930ba19d816d3eef33b659f75d69829214db89a53ba70f67a9d893c0370`.
+Each case uses the spelling and group from the pinned macOS DocC snapshot.
+
+- [Apple Core Audio legacy reference](https://leopard-adc.pepas.com/documentation/MusicAudio/Reference/CoreAudio/CoreAudio.pdf)
+
 The audio unit projection reads the pinned DocC declarations for the two MIDI
 output block typedefs, the audio unit and parameter class hierarchy and the members listed by that hierarchy.
 Signatures depending on unpublished types in the local audio profile stay
