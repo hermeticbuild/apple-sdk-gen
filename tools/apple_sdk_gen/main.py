@@ -6,6 +6,7 @@ import logging
 import sys
 from pathlib import Path
 
+from .assembler import location_essentials
 from .assembler.sdk_layout import assemble_sdk
 from .config import (
     FRAMEWORK_NAME_MAPPINGS,
@@ -74,6 +75,9 @@ async def run(args: argparse.Namespace) -> None:
         docc_selection = args.frameworks
         if docc_selection is not None:
             docc_selection = docc_selection.difference(SUPPLEMENTARY_FRAMEWORKS)
+            if (location_essentials.FRAMEWORK in docc_selection
+                    and location_essentials.is_available(args.sdk_version)):
+                docc_selection = (docc_selection - {location_essentials.FRAMEWORK}) | {"CoreLocation"}
         all_frameworks = [] if docc_selection == set() else await fetch_technologies(client)
 
         frameworks = filter_frameworks(

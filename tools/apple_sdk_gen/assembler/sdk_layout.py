@@ -23,6 +23,7 @@ from ..generators.sdk_metadata import generate_info_plist, generate_sdk_settings
 from ..generators.render_tbd import generate_tbd
 from ..models.symbol import Symbol
 from ..models.types import PlatformName
+from . import location_essentials
 from .cocoa import COCOA_IMPORTS, assemble_cocoa
 
 logger = logging.getLogger(__name__)
@@ -150,6 +151,10 @@ def assemble_sdk(
         name: [symbol.for_platform(cfg.name) for symbol in symbols]
         for name, symbols in frameworks.items()
     }
+    split_location = (
+        platform_key == "macos" and location_essentials.is_available(sdk_version)
+        and location_essentials.FRAMEWORK not in excluded
+    )
 
     # Generate each framework
     for fw_name, symbols in frameworks.items():
@@ -164,6 +169,7 @@ def assemble_sdk(
             all_frameworks=frameworks,
             tbd_targets=tbd_targets,
             platform_config=cfg,
+            split_location=split_location and mapped_name == "CoreLocation",
         )
 
         # Emit TBD-only stubs for companion frameworks
@@ -203,6 +209,7 @@ def _assemble_framework(
     all_frameworks: dict[str, list[Symbol]],
     tbd_targets: list[str],
     platform_config: PlatformConfig,
+    split_location: bool = False,
 ) -> None:
     fw_dir = sdk_root / "System" / "Library" / "Frameworks" / f"{framework_name}.framework"
 
@@ -218,16 +225,24 @@ def _assemble_framework(
                 path = "/documentation/" + sym.identifier.split("/documentation/", 1)[1]
                 all_symbols[path.lower().rstrip("/")] = sym
 
+    forwarding_symbols = symbols
+    essentials_header = ""
+    if split_location:
+        essentials, symbols = location_essentials.partition(symbols)
+        if essentials:
+            location_essentials.assemble_location_essentials(fw_dir.parent, essentials, all_symbols, tbd_targets)
+            essentials_header = f"#import <{location_essentials.FRAMEWORK}/{location_essentials.UMBRELLA}>\n\n"
+
     header_content = generate_umbrella_header(
         framework_name, symbols, all_symbols=all_symbols
     )
-    (headers_dir / f"{framework_name}.h").write_text(header_content)
+    (headers_dir / f"{framework_name}.h").write_text(essentials_header + header_content)
 
     # Generate per-symbol stub headers for import compatibility
     # (e.g. #import <UIKit/UIView.h> → re-exports umbrella)
     # Linux-generated SDKs must also extract on case-insensitive filesystems.
     seen_names = {normalize("NFC", framework_name).casefold()}
-    forwarding_names = [sym.objc_name or sym.title for sym in symbols if not sym.parent_identifier]
+    forwarding_names = [sym.objc_name or sym.title for sym in forwarding_symbols if not sym.parent_identifier]
     if framework_name == "CoreText":
         # https://developer.apple.com/library/archive/documentation/StringsTextFonts/Conceptual/TextAndWebiPhoneOS/CustomTextProcessing/CustomTextProcessing.html
         forwarding_names.append("SFNTLayoutTypes")
@@ -268,13 +283,18 @@ def _assemble_framework(
             for name in _MACOS_FRAMEWORK_VERSIONS
         }
         reexports = [canonical_paths.get(library, library) for library in reexports]
+    if essentials_header:
+        version = "A"
+        reexports = [*reexports, location_essentials.INSTALL_NAME]
 
     stub = fw_dir / f"{framework_name}.tbd"
     install_name = None
     if version:
         versioned_stub = fw_dir / "Versions" / version / stub.name
         versioned_stub.parent.mkdir(parents=True, exist_ok=True)
-        install_name = _macos_install_name(framework_name)
+        install_name = (
+            location_essentials.CORE_LOCATION_INSTALL_NAME if essentials_header else _macos_install_name(framework_name)
+        )
 
     tbd_content = generate_tbd(
         framework_name,
