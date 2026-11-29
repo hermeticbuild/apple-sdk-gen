@@ -14,10 +14,11 @@ int main(void) {
         NSRange range = [text rangeOfString:@"probe"];
         NSArray<NSString *> *items = [NSArray arrayWithObject:text];
         NSArray<NSString *> *desktop = NSSearchPathForDirectoriesInDomains(NSDesktopDirectory, NSUserDomainMask, NO);
+        NSURLResourceKey nameKey = NSURLNameKey;
 
         if (range.location != 4 || range.length != 5 || NSMaxRange(NSMakeRange(4, 5)) != 9 ||
             items.count != 1 || ![items.firstObject isEqualToString:@"sdk probe"] ||
-            ![desktop.firstObject isEqualToString:@"~/Desktop"])
+            ![desktop.firstObject isEqualToString:@"~/Desktop"] || nameKey.length == 0)
             return 1;
 
         const unsigned char byte = 42;
