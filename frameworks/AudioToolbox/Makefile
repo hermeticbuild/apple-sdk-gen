@@ -17,8 +17,9 @@ AUDIO_TOOLBOX_PUBLIC_HEADERS = AudioCodec AudioComponent AudioConverter AudioFil
 	AudioSession AudioUnitProperties ExtendedAudioFile
 
 AudioToolbox: require-stage
-	$(call stage-framework-headers,AudioToolbox,$(if $(call generated-bundle,AudioToolbox),DocCEnums DocCExterns DocCRecords DocCRecordFunctions DocCAudioUnit DocCBusType DocCInterfaces AUAudioUnit AUParameters $(AUDIO_TOOLBOX_PUBLIC_HEADERS)))
+	$(call stage-framework-headers,AudioToolbox,$(if $(call generated-bundle,AudioToolbox),DocCEnums DocCObjCEnums DocCExterns DocCRecords DocCRecordFunctions DocCAudioUnit DocCBusType DocCInterfaces AUAudioUnit AUParameters $(AUDIO_TOOLBOX_PUBLIC_HEADERS)))
 	$(if $(call generated-bundle,AudioToolbox),$(call install-audio-docc-enums,AudioToolbox))
+	$(if $(call generated-bundle,AudioToolbox),$(call install-audio-docc-objc-enums,AudioToolbox))
 	$(call write-tbd,AudioToolbox,AudioToolbox/exports.list)
 	$(if $(call generated-bundle,AudioToolbox),$(call install-docc-externs,AudioToolbox,--c-typedefs $(AUDIO_TOOLBOX_C_TYPES) \
 		--void-block-prototypes AudioServicesPlayAlertSoundWithCompletion AudioServicesPlaySystemSoundWithCompletion))

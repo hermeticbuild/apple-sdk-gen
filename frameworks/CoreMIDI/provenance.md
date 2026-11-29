@@ -44,3 +44,8 @@ The Xcode packet initialization and send routines carry nonblocking C++
 function types. Their public DocC declarations omit that annotation.
 
 - [Pinned CoreMIDI Rust FFI](https://github.com/doom-fish/coremidi-rs/blob/21c2d9ed531ca524efbe3f5832903d3049e69d75/src/ffi/mod.rs)
+
+The network connection policy and Universal MIDI Packet protocol options
+retain their Objective-C boundary. Their values follow the pinned PyObjC
+CoreMIDI tests. The protocol option mask and `MIDIChannelNumber` use the
+documented `MIDIUInteger4` alias. Both scalar aliases are exposed to C clients.

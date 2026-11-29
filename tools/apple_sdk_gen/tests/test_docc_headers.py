@@ -860,6 +860,74 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("typedef struct Mobile *Handle;", macos)
         self.assertNotIn("typedef struct Generic *Handle;", macos)
 
+    async def test_reviewed_c_extern_uses_native_availability_and_a_void_prototype(self):
+        root = "/documentation/CoreGraphics"
+        path = f"{root.lower()}/cgcursorisvisible()"
+        fixture = page("CGCursorIsVisible", "func", declaration("extern boolean_t CGCursorIsVisible();", "macOS"))
+        fixture["metadata"].update(externalID="c:@F@CGCursorIsVisible", platforms=[{"name": "iOS"}])
+        fixture["variantOverrides"] = [{
+            "traits": [{"interfaceLanguage": "occ"}],
+            "patch": [{"op": "replace", "path": "/metadata/platforms", "value": [{"name": "macOS"}]}],
+        }]
+        docc = DocC({root: page("CoreGraphics", "module"), path: fixture})
+        framework = FrameworkInfo("CoreGraphics", f"doc://test{root}", ["swift", "occ"], "")
+
+        paths = await crawl_framework_symbols(docc, framework)
+        self.assertIn(path, paths)
+        symbol = await parse_symbol(docc, path, "CoreGraphics")
+        self.assertTrue(is_available(symbol, PlatformName.MACOS, "26.0"))
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.0", {"CoreGraphics": [symbol]})
+            bundle = sdk / "System/Library/Frameworks/CoreGraphics.framework"
+            self.assertIn("extern boolean_t CGCursorIsVisible(void);",
+                          (bundle / "Headers/CoreGraphics.h").read_text())
+            self.assertIn("_CGCursorIsVisible", (bundle / "CoreGraphics.tbd").read_text())
+
+    async def test_preserves_the_primary_symbol_identity_outside_native_enum_selection(self):
+        path = "/documentation/foundation/fixture"
+        fixture = page("Fixture", "func", declaration("extern void Fixture(void);"))
+        fixture["metadata"]["externalID"] = "c:@F@Fixture"
+        fixture["variantOverrides"] = [{
+            "traits": [{"interfaceLanguage": "occ"}],
+            "patch": [
+                {"op": "replace", "path": "/metadata/externalID", "value": "c:@F@AnotherFixture"},
+            ],
+        }]
+
+        symbol = await parse_symbol(DocC({path: fixture}), path, "Foundation")
+
+        self.assertEqual(symbol.usr, "c:@F@Fixture")
+
+    async def test_avfaudio_session_string_types_use_only_reviewed_native_availability(self):
+        names = ("AVAudioSessionCategory", "AVAudioSessionMode", "AVAudioSessionPort")
+        unrelated = "AVAudioSessionUnreviewed"
+        fixtures = {}
+        for name in (*names, unrelated):
+            alias = page(name, "struct", declaration(f"typedef NSString * {name};", "iOS", "macOS"))
+            alias["metadata"]["platforms"] = [{"name": "iOS"}]
+            alias["variantOverrides"] = [{
+                "traits": [{"interfaceLanguage": "occ"}],
+                "patch": [
+                    {"op": "replace", "path": "/metadata/externalID", "value": f"c:@T@{name}"},
+                    {"op": "replace", "path": "/metadata/symbolKind", "value": "typealias"},
+                    {"op": "replace", "path": "/metadata/platforms", "value": [{"name": "macOS"}]},
+                ],
+            }]
+            fixtures[name] = alias
+        docc = DocC(fixtures)
+        symbols = [await parse_symbol(docc, name, "AVFAudio") for name in fixtures]
+        macos = [symbol for symbol in symbols if is_available(symbol, PlatformName.MACOS, "26.5")]
+        self.assertEqual([symbol.usr for symbol in macos], [f"c:@T@{name}" for name in names])
+
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.5", {"AVFAudio": macos})
+            headers = sdk / "System/Library/Frameworks/AVFAudio.framework/Headers"
+            umbrella = (headers / "AVFAudio.h").read_text()
+            for name in names:
+                self.assertIn(f"typedef NSString * {name};", umbrella)
+            self.assertNotIn(unrelated, umbrella)
+            self.assertFalse((headers / "AVAudioSessionRoute.h").exists())
+
     async def test_avfaudio_route_typedef_uses_its_native_objective_c_platforms(self):
         alias = page("AVAudioSession.Location", "struct",
                      declaration("typedef NSString * AVAudioSessionLocation;", "iOS", "macOS"))

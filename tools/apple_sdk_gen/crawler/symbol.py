@@ -6,7 +6,7 @@ from collections.abc import Iterator
 from copy import deepcopy
 
 from .client import APIClient
-from ..config import AVFAUDIO_SESSION_ROUTE_TYPES
+from ..config import AVFAUDIO_SESSION_ROUTE_TYPES, AVFAUDIO_SESSION_STRING_TYPES
 from ..models.symbol import (
     Declaration,
     PlatformAvailability,
@@ -14,6 +14,7 @@ from ..models.symbol import (
     Symbol,
 )
 from ..models.types import SymbolKind
+from ..supplements.native_externs import NATIVE_EXTERN_PATHS
 from ..supplements.test_backed_enum_values import AVFAUDIO_SESSION_ENUMS, TEST_BACKED_ENUM_VALUES
 
 logger = logging.getLogger(__name__)
@@ -119,14 +120,30 @@ async def parse_symbol(
     objc_metadata = objc_data.get("metadata", {})
 
     declaration_metadata = metadata
-    if framework_name == "AVFAudio" and objc_declarations:
+    if objc_declarations:
         name = objc_metadata.get("title")
-        usr = objc_metadata.get("externalID", "")
-        parent, _, case = usr.removeprefix("c:@E@").partition("@")
-        if (name in AVFAUDIO_SESSION_ROUTE_TYPES
-                or (usr.startswith("c:@E@") and parent in AVFAUDIO_SESSION_ENUMS
-                    and (not case or case in TEST_BACKED_ENUM_VALUES["AVFAudio"]))):
+        objc_usr = objc_metadata.get("externalID", "")
+        parent, _, case = objc_usr.removeprefix("c:@E@").partition("@")
+        route_type = framework_name == "AVFAudio" and name in AVFAUDIO_SESSION_ROUTE_TYPES
+        session_string_type = (
+            framework_name == "AVFAudio"
+            and name in AVFAUDIO_SESSION_STRING_TYPES
+            and objc_usr == f"c:@T@{name}"
+        )
+        verified_case = case in TEST_BACKED_ENUM_VALUES.get(framework_name, {})
+        native_enum = (
+            (framework_name == "AVFAudio" and parent in AVFAUDIO_SESSION_ENUMS and (not case or verified_case))
+            or (framework_name == "CoreGraphics" and parent == "CGTextEncoding" and (not case or verified_case))
+            or (framework_name == "CoreText" and case in (
+                "kCTFontTableOptionExcludeSynthetic", "kCTParagraphStyleSpecifierLineSpacing",
+            ))
+        )
+        native_extern = NATIVE_EXTERN_PATHS.get(framework_name, {}).get(doc_path.casefold())
+        if native_extern and native_extern != objc_usr:
+            raise ValueError(f"{doc_path}: expected {native_extern}, found {objc_usr!r}")
+        if native_extern or route_type or session_string_type or (objc_usr.startswith("c:@E@") and native_enum):
             declaration_metadata = objc_metadata
+            usr = objc_usr or usr
     availability = []
     for plat_data in declaration_metadata.get("platforms", []):
         if (avail := PlatformAvailability.from_api(plat_data)) is not None:

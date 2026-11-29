@@ -1,0 +1,6 @@
+CVDisplayLinkSetCurrentCGDisplayFromOpenGLContext
+CVOpenGLBufferAttach
+CVOpenGLTextureCacheCreate
+CVOpenGLTextureGetCleanTexCoords
+CVOpenGLTextureGetName
+CVOpenGLTextureGetTarget

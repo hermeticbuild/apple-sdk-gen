@@ -7,6 +7,7 @@
 #endif
 
 #ifdef __OBJC__
+#import <AppKit/NSAffineTransform.h>
 #import <QuartzCore/CALayer.h>
 #include <mach/machine.h>
 
@@ -70,6 +71,10 @@ enum {
     NSAlternateKeyMask = 1u << 19,
 };
 static const NSEventMask NSAnyEventMask = ~(NSEventMask)0;
+
+static inline NSEventMask NSEventMaskFromType(NSEventType type) {
+    return (NSEventMask)1 << type;
+}
 
 CF_EXTERN_C_BEGIN
 CF_EXPORT NSApplication *NSApp;

@@ -21,5 +21,25 @@ typedef struct AudioStreamBasicDescription {
 
 #if __has_include(<CoreAudioTypes/DocCEnums.h>) && __has_include(<CoreFoundation/CFAvailability.h>)
 #include <CoreAudioTypes/DocCEnums.h>
+
+// The native format mask constants have type int in plain C.
+#if defined(__OBJC__) || defined(__cplusplus)
+CF_ENUM(AudioFormatFlags) {
+#else
+enum {
+#endif
+#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+    kAudioFormatFlagsNativeEndian = kAudioFormatFlagIsBigEndian,
+#else
+    kAudioFormatFlagsNativeEndian = 0,
+#endif
+    kAudioFormatFlagsCanonical __attribute__((deprecated("The concept of canonical formats is deprecated"))) =
+        kAudioFormatFlagIsFloat | kAudioFormatFlagsNativeEndian | kAudioFormatFlagIsPacked,
+    kAudioFormatFlagsAudioUnitCanonical __attribute__((deprecated("The concept of canonical formats is deprecated"))) =
+        kAudioFormatFlagIsFloat | kAudioFormatFlagsNativeEndian | kAudioFormatFlagIsPacked | kAudioFormatFlagIsNonInterleaved,
+    kAudioFormatFlagsNativeFloatPacked =
+        kAudioFormatFlagIsFloat | kAudioFormatFlagsNativeEndian | kAudioFormatFlagIsPacked,
+};
+
 #include <CoreAudioTypes/DocCAudioRecords.h>
 #endif

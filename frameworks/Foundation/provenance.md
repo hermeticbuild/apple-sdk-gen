@@ -198,3 +198,11 @@ Foundation class member or complete protocol. Typed direct-include probes
 compare the generated and native routes.
 
 - [Pinned GNUstep Foundation header paths](https://github.com/gnustep/libs-base/tree/085531c9ea5aa228f0e37ad96ee8fa5c8182004a/Headers/Foundation)
+
+The integer byte-order helpers use the Foundation signatures corroborated
+by GNUstep and forward to the Apple open-source CoreFoundation primitives.
+The geometry and range helpers use the macOS LP64 types and the behavior
+documented in DocC and GNUstep. GNUstep's path and zone declarations
+corroborate explicit zero-parameter prototypes for the selected externs.
+
+- [Apple open-source CFByteOrder.h](https://github.com/apple-oss-distributions/CF/blob/dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3/CFByteOrder.h)

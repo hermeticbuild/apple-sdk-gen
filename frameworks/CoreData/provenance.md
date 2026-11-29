@@ -30,3 +30,14 @@ from the corresponding native enumerations in the MIT-licensed .NET bindings.
 For the three option sets, Apple's Swift DocC pages also record `OptionSet`
 conformance. The headers use `NS_OPTIONS` so Objective-C++ callers can
 combine these flags with bitwise operators. [Core Data native bindings](https://github.com/dotnet/macios/blob/36c7da52d3f0a7d66adca044040db5eb6231f5bd/src/CoreData/Enums.cs) · [Snapshot and store transitions](https://github.com/dotnet/macios/blob/36c7da52d3f0a7d66adca044040db5eb6231f5bd/src/coredata.cs) · [Apple snapshot events](https://developer.apple.com/documentation/coredata/nssnapshoteventtype)
+
+The pinned DocC declarations preserve `NSFetchRequestExpressionType` as
+a header-local constant of Foundation's `NSExpressionType`. The pinned
+PyObjC tests establish its value and all 13 cases of the Foundation enum.
+Foundation's Objective-C DocC pages establish the per-case macOS
+introductions.
+
+- [Core Data fetch request expression type](https://developer.apple.com/documentation/coredata/nsfetchrequestexpressiontype?language=objc)
+- [Foundation expression type](https://developer.apple.com/documentation/foundation/nsexpression/expressiontype-swift.enum?language=objc)
+- [PyObjC fetch request expression test](https://github.com/ronaldoussoren/pyobjc/blob/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-CoreData/PyObjCTest/test_nsfetchrequestexpression.py)
+- [PyObjC Foundation expression test](https://github.com/ronaldoussoren/pyobjc/blob/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-Cocoa/PyObjCTest/test_nsexpression.py)

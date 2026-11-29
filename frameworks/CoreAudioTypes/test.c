@@ -51,6 +51,14 @@ FIELD(AudioValueTranslation, mOutputData, void *, 16);
 FIELD(AudioValueTranslation, mOutputDataSize, UInt32, 24);
 
 #if (__has_include(<CoreAudioTypes/DocCAudioRecords.h>) && __has_include(<CoreFoundation/CFAvailability.h>)) || __has_include(<CoreAudioTypes/CoreAudioBaseTypes.h>)
+_Static_assert(kAudioFormatFlagsNativeEndian == 0, "native little-endian format mask");
+_Static_assert(__builtin_types_compatible_p(__typeof__(kAudioFormatFlagsNativeEndian), int), "C format flag type");
+_Static_assert(kAudioFormatFlagsNativeFloatPacked == 9, "native packed float format mask");
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+_Static_assert(kAudioFormatFlagsCanonical == kAudioFormatFlagsNativeFloatPacked, "canonical format mask");
+_Static_assert(kAudioFormatFlagsAudioUnitCanonical == 41, "canonical Audio Unit format mask");
+#pragma clang diagnostic pop
 RECORD(AudioChannelDescription, 20, 4);
 FIELD(AudioChannelDescription, mChannelLabel, AudioChannelLabel, 0);
 FIELD(AudioChannelDescription, mChannelFlags, AudioChannelFlags, 4);

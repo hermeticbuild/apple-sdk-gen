@@ -374,6 +374,37 @@ CORE_TEXT_FONT_VALUES = {
     "kTRAKTag": 1953653099,
     "nameFontTableTag": 1851878757,
     "variationFontTableTag": 1719034226,
+    # https://developer.apple.com/fonts/TrueType-Reference-Manual/RM06/Chap6ankr.html
+    "kANKRCurrentVersion": 0x00000000,
+    # https://developer.apple.com/fonts/TrueType-Reference-Manual/RM06/Chap6bsln.html
+    "kBSLNControlPointFormatNoMap": 2,
+    "kBSLNControlPointFormatWithMap": 3,
+    "kBSLNCurrentVersion": 0x00010000,
+    "kBSLNDistanceFormatNoMap": 0,
+    "kBSLNDistanceFormatWithMap": 1,
+    # https://developer.apple.com/fonts/TrueType-Reference-Manual/RM06/Chap6just.html
+    "kJUSTCurrentVersion": 0x00010000,
+    "kJUSTStandardFormat": 0,
+    "kJUSTnoGlyphcode": 0x0000ffff,
+    "kJUSTpcConditionalAddAction": 2,
+    "kJUSTpcDecompositionAction": 0,
+    "kJUSTpcDuctilityAction": 4,
+    "kJUSTpcGlyphRepeatAddAction": 5,
+    "kJUSTpcGlyphStretchAction": 3,
+    "kJUSTpcUnconditionalAddAction": 1,
+    # https://developer.apple.com/fonts/TrueType-Reference-Manual/RM06/Chap6lcar.html
+    "kLCARCtlPointFormat": 1,
+    "kLCARCurrentVersion": 0x00010000,
+    "kLCARLinearFormat": 0,
+    # https://developer.apple.com/fonts/TrueType-Reference-Manual/RM06/Chap6ltag.html
+    "kLTAGCurrentVersion": 0x00000001,
+    # https://developer.apple.com/fonts/TrueType-Reference-Manual/RM06/Chap6opbd.html
+    "kOPBDControlPointFormat": 1,
+    "kOPBDCurrentVersion": 0x00010000,
+    "kOPBDDistanceFormat": 0,
+    # https://developer.apple.com/fonts/TrueType-Reference-Manual/RM06/Chap6trak.html
+    "kTRAKCurrentVersion": 0x00010000,
+    "kTRAKUniformFormat": 0,
     # Platform, language, script, encoding and name IDs from FreeType.
     "kFontAlbanianLanguage": 36,
     "kFontAmharicLanguage": 85,

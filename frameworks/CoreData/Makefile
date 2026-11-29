@@ -1,6 +1,6 @@
 CORE_DATA_STAGE = $(STAGE)/CoreData.framework
-CORE_DATA_PUBLIC_HEADERS = NSAttributeDescription NSEntityMapping NSManagedObjectContext \
-	NSPersistentStoreCoordinator NSPersistentStoreRequest NSRelationshipDescription
+CORE_DATA_PUBLIC_HEADERS = NSAttributeDescription NSEntityMapping NSFetchRequestExpression \
+	NSManagedObjectContext NSPersistentStoreCoordinator NSPersistentStoreRequest NSRelationshipDescription
 
 CoreData: require-stage Foundation
 	@test -f "$(OBJC4_INSTALL)/usr/include/objc/NSObject.h" || { echo "Set OBJC4_INSTALL to the pinned objc4 installation." >&2; exit 1; }

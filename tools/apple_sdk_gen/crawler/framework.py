@@ -7,6 +7,7 @@ from copy import deepcopy
 from .client import APIClient
 from .symbol import _apply_variant_overrides
 from .technologies import FrameworkInfo
+from ..supplements.native_externs import NATIVE_EXTERN_PATHS
 
 logger = logging.getLogger(__name__)
 
@@ -102,7 +103,7 @@ async def crawl_framework_symbols(
                 continue
             queue.extend(result)
 
-    symbol_paths = sorted(symbol_paths_set)
+    symbol_paths = sorted(symbol_paths_set.union(NATIVE_EXTERN_PATHS.get(framework.module_name, ())))
     logger.info(
         "Framework %s: discovered %d symbols (visited %d pages)",
         framework.name, len(symbol_paths), len(visited),
