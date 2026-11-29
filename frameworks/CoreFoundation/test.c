@@ -16,6 +16,12 @@ static CFErrorDomain error_domain(CFErrorRef error) CF_SWIFT_NAME(probeDomain(_:
 CF_ASSUME_NONNULL_END
 
 int main(void) {
+    CFAttributedStringRef title = CFAttributedStringCreate(NULL, CFSTR("title"), NULL);
+    if (!title || CFAttributedStringGetLength(title) != 5)
+        return 1;
+    CFRelease(title);
+    if (!CFNotificationCenterGetLocalCenter())
+        return 1;
     if (!CFMachPortGetTypeID())
         return 1;
     if (CFPreferencesAppValueIsForced(CFSTR("sdk.managed.preference.probe"), CFSTR("org.hermeticbuild.sdk-probe")))

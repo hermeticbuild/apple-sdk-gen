@@ -1,0 +1,17 @@
+--- DocCExterns.h
++++ DocCExterns.h
+@@ -70,3 +70,3 @@
+-extern CMBufferRef CMBufferQueueCopyHead(CMBufferQueueRef queue) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0));
+-extern CMBufferRef CMBufferQueueDequeueAndRetain(CMBufferQueueRef queue) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
+-extern CMBufferRef CMBufferQueueDequeueIfDataReadyAndRetain(CMBufferQueueRef queue) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
++extern CMBufferRef CMBufferQueueCopyHead(CMBufferQueueRef queue) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0)) CF_RETURNS_RETAINED;
++extern CMBufferRef CMBufferQueueDequeueAndRetain(CMBufferQueueRef queue) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0)) CF_RETURNS_RETAINED;
++extern CMBufferRef CMBufferQueueDequeueIfDataReadyAndRetain(CMBufferQueueRef queue) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0)) CF_RETURNS_RETAINED;
+@@ -102 +102 @@
+-extern CFDictionaryRef CMCopyDictionaryOfAttachments(CFAllocatorRef allocator, CMAttachmentBearerRef target, CMAttachmentMode attachmentMode) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
++extern CFDictionaryRef CMCopyDictionaryOfAttachments(CFAllocatorRef allocator, CMAttachmentBearerRef target, CMAttachmentMode attachmentMode) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0)) CF_RETURNS_RETAINED;
+@@ -201,2 +201,2 @@
+-extern CMSampleBufferRef CMTaggedBufferGroupGetCMSampleBufferAtIndex(CMTaggedBufferGroupRef group, CFIndex index) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0));
+-extern CVPixelBufferRef CMTaggedBufferGroupGetCVPixelBufferAtIndex(CMTaggedBufferGroupRef group, CFIndex index) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0));
++extern CMSampleBufferRef CMTaggedBufferGroupGetCMSampleBufferAtIndex(CMTaggedBufferGroupRef group, CFIndex index) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0)) CF_RETURNS_NOT_RETAINED;
++extern CVPixelBufferRef CMTaggedBufferGroupGetCVPixelBufferAtIndex(CMTaggedBufferGroupRef group, CFIndex index) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0)) CF_RETURNS_NOT_RETAINED;

@@ -32,6 +32,14 @@ def generate_tbd(
     if framework_name == "CoreGraphics":
         inline_usrs = {f"c:@F@{name}" for name in CORE_GRAPHICS_INLINE_FUNCTIONS}
         symbols = [sym for sym in symbols if sym.usr not in inline_usrs]
+    elif framework_name == "IOKit" and all(target.endswith("-macos") for target in targets):
+        # XNU shares the RPC declaration with DriverKit. IOKitUser builds the
+        # CFURLAccess branch, whose write implementation has a different name.
+        non_exports = {
+            "c:@F@IORPCMessageFromMach",
+            "c:@F@IOURLWriteDataAndPropertiesToResource",
+        }
+        symbols = [sym for sym in symbols if sym.usr not in non_exports]
     tbd_syms = collect_tbd_symbols(symbols)
 
     targets_str = _format_flow_list(targets)

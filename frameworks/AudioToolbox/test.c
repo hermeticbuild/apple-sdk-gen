@@ -19,5 +19,15 @@ FIELD_AT(AudioComponentDescription, componentFlagsMask, 16);
 
 int main(void) {
     AudioComponentDescription wildcard = {0};
-    return AudioComponentCount(&wildcard) == 0;
+    if (AudioComponentCount(&wildcard) == 0)
+        return 1;
+
+#if __has_include(<AudioToolbox/DocCExterns.h>) && __has_include(<CoreFoundation/CFURL.h>)
+    MusicSequence sequence = NULL;
+    if (NewMusicSequence(&sequence) != noErr || !sequence)
+        return 2;
+    return DisposeMusicSequence(sequence) != noErr;
+#else
+    return 0;
+#endif
 }

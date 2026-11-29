@@ -15,7 +15,12 @@ The `rules_rs` CoreAudio test also exercises enumeration through
 `AudioComponentCount`.
 
 When the generated AudioToolbox bundle and the CoreFoundation headers are
-available, the umbrella also exposes the 11 C functions and two notification
-constants in [docc-externs.txt](docc-externs.txt). Their declarations come from
-the pinned macOS DocC snapshot and omit Xcode's nullability annotations.
-The existing merged stub supplies their exports.
+available, the umbrella exposes the 178 C functions and two notification
+constants in [docc-externs.txt](docc-externs.txt). The pinned macOS DocC
+snapshot supplies these declarations and the 41 selected scalar and opaque
+pointer typedefs. The two AudioServices completion blocks take no arguments,
+as shown by the DocC signatures. The projection spells the empty block
+parameter lists `(void)` for C11. Its declarations omit Xcode's nullability
+annotations. The existing merged stub supplies all these exports.
+[Music sequence creation](https://developer.apple.com/documentation/audiotoolbox/newmusicsequence(_:))
+· [Sound completion callback](https://developer.apple.com/documentation/audiotoolbox/audioservicesplaysystemsoundwithcompletion(_:_:))

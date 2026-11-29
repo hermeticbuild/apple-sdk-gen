@@ -3,7 +3,8 @@
 include ../../frameworks/common.mk
 
 FRAMEWORK_TESTS := test-foundation-macros test-coregraphics test-security test-network \
-	test-modelio test-modelio-modules test-objc-property test-autosync-reminder test-charconv test-docc-externs
+	test-modelio test-modelio-modules test-objc-property test-autosync-reminder test-charconv test-docc-externs \
+	test-iosurface test-uniform-types
 .PHONY: test $(FRAMEWORK_TESTS) test-avrouting test-metalkit
 test: $(FRAMEWORK_TESTS)
 
@@ -12,6 +13,12 @@ test-docc-externs:
 
 test-foundation-macros:
 	$(call test-sdk-link,foundation-macros.m,-framework Foundation -lobjc,-fobjc-arc)
+
+test-iosurface:
+	$(call test-sdk-link,iosurface.c,-framework IOSurface)
+
+test-uniform-types:
+	$(call test-sdk-link,uniform-types.m,-framework UniformTypeIdentifiers -framework Foundation -lobjc,-fobjc-arc)
 
 test-coregraphics:
 	$(call test-sdk-link,coregraphics.m,-framework CoreGraphics -framework CoreFoundation,-fobjc-arc)

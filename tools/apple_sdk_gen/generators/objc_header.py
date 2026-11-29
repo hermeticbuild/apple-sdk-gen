@@ -17,6 +17,17 @@ logger = logging.getLogger(__name__)
 _OS_OBJECT_POINTER = re.compile(r"NSObject\s*<OS_((?:nw|dispatch|sec)_\w+)>\s*\*")
 _OBJC_SUPERCLASS = re.compile(r"@interface\s+\w+(?:\s*<[^>]+>)?\s*:\s*(\w+)")
 
+# DocC's parameterized types can carry a class USR without a documentation
+# link. A forward declaration alone cannot introduce lightweight generics.
+_FOUNDATION_COLLECTION_HEADERS = {
+    "NSArray": "Foundation/NSArray.h",
+    "NSMutableArray": "Foundation/NSArray.h",
+    "NSDictionary": "Foundation/NSDictionary.h",
+    "NSMutableDictionary": "Foundation/NSDictionary.h",
+    "NSSet": "Foundation/NSSet.h",
+    "NSMutableSet": "Foundation/NSSet.h",
+}
+
 # DocC can attribute these SIMD types to Kernel even though the SDK declares
 # them in <simd/simd.h>.
 _KERNEL_SIMD_TYPES = {
@@ -370,8 +381,12 @@ def generate_umbrella_header(
     # Collect dependencies for cross-framework references.
     imports, external_classes = _collect_dependencies(symbols, framework_name)
     for header in sorted(imports):
-        if header == "objc/NSObject.h":
+        if header == "objc/NSObject.h" or header in _FOUNDATION_COLLECTION_HEADERS.values():
             lines.extend(("#ifdef __OBJC__", f"#import <{header}>", "#endif"))
+        elif header == "xpc/_xpc_object.h":
+            # An SDK with libxpc development headers can supply the same type.
+            lines.extend(("#if __has_include(<xpc/xpc.h>)", "#import <xpc/xpc.h>",
+                          "#else", f"#import <{header}>", "#endif"))
         else:
             lines.append(f"#import <{header}>")
     if imports:
@@ -404,6 +419,10 @@ def generate_umbrella_header(
 
     # Group symbols by kind for proper ordering
     groups = _group_symbols(symbols)
+    objc_string_types = {
+        sym.usr for sym in groups["typedef"] if sym.usr and sym.objc_declaration and
+        re.fullmatch(r"typedef\s+NSString\s*\*\s*\w+\s*;", sym.objc_declaration.render().strip())
+    }
 
     forward_classes = external_classes | {sym.objc_name for sym in groups.get("class", [])}
     forward_protocols = {sym.objc_name for sym in groups.get("protocol", [])}
@@ -434,7 +453,7 @@ def generate_umbrella_header(
         elif sym.kind == SymbolKind.STRUCT:
             decl = render_struct_definition(sym, symbols, all_symbols)
         else:
-            decl = _render_symbol_declaration(sym)
+            decl = _render_symbol_declaration(sym, objc_string_types)
         if decl:
             lines.append(decl)
             lines.append("")
@@ -448,7 +467,7 @@ def generate_umbrella_header(
 
     # Emit global variables
     for sym in groups.get("var", []):
-        decl = _render_symbol_declaration(sym)
+        decl = _render_symbol_declaration(sym, objc_string_types)
         if decl:
             lines.append(decl)
             lines.append("")
@@ -460,7 +479,7 @@ def generate_umbrella_header(
             lines.append(INLINE_FUNCTIONS[func_name])
             lines.append("")
         else:
-            decl = _render_symbol_declaration(sym)
+            decl = _render_symbol_declaration(sym, objc_string_types)
             if decl:
                 lines.append(decl)
                 lines.append("")
@@ -565,6 +584,9 @@ def _collect_dependencies(
             identifier = token.identifier or ""
             _, _, path = identifier.partition("/documentation/")
             module = path.split("/", 1)[0]
+            if module.casefold() == "xpc" and token.precise_identifier == "c:@T@xpc_object_t":
+                imports.add("xpc/_xpc_object.h")
+                continue
             if module.casefold() == "simd" or (
                 module.casefold() == "kernel" and token.text.strip() in _KERNEL_SIMD_TYPES
             ):
@@ -582,8 +604,14 @@ def _collect_dependencies(
             if module.casefold() == "objectivec" and token.precise_identifier in _OBJC_PREAMBLE_TYPES:
                 continue
             framework = FRAMEWORK_NAME_MAPPINGS.get(module, module)
-            if not framework or framework.casefold() == framework_name.casefold():
+            if framework.casefold() == framework_name.casefold():
                 continue
+
+            if not framework and framework_name != "Foundation":
+                generic = re.fullmatch(r"c:Q\$objc\(cs\)(\w+)", token.precise_identifier or "")
+                if generic and generic[1] in _FOUNDATION_COLLECTION_HEADERS:
+                    imports.add(_FOUNDATION_COLLECTION_HEADERS[generic[1]])
+                    continue
 
             # A pointer to an Objective-C class does not require its definition.
             class_usr = re.fullmatch(r"c:objc\(cs\)([A-Za-z_]\w*)", token.precise_identifier or "")
@@ -595,6 +623,8 @@ def _collect_dependencies(
                 if following.startswith("*"):
                     external_classes.add(class_usr[1])
                     continue
+            if not framework:
+                continue
             if module.casefold() == "kernel":
                 unresolved_kernel_types.add(token.precise_identifier or token.text)
                 continue
@@ -634,7 +664,7 @@ def _group_symbols(symbols: list[Symbol]) -> dict[str, list[Symbol]]:
     return groups
 
 
-def _render_symbol_declaration(sym: Symbol) -> str | None:
+def _render_symbol_declaration(sym: Symbol, objc_string_types: set[str]) -> str | None:
     if not sym.objc_declaration:
         return None
 
@@ -674,7 +704,9 @@ def _render_symbol_declaration(sym: Symbol) -> str | None:
         if value is not None:
             initializer = f" = {value}"
     declaration = f"{decl_text.removesuffix(';')}{suffix}{initializer};" if not decl_text.endswith("}") else f"{decl_text}{suffix}"
-    if re.search(r"\b(?:id|Class)\s*<", decl_text):
+    if (re.search(r"\b(?:id|Class)\s*<", decl_text)
+            or re.search(r"\bNSString\s*\*", decl_text)
+            or any(token.precise_identifier in objc_string_types for token in sym.objc_declaration.tokens)):
         return f"#ifdef __OBJC__\n{declaration}\n#endif"
     return declaration
 
@@ -904,6 +936,8 @@ def _normalize_struct_field(child: Symbol) -> str | None:
     # Prefer ObjC declaration
     if child.objc_declaration:
         decl = _render_c_field(child.objc_declaration).strip()
+        if re.match(r"extern\b", decl):
+            return None
         if decl:
             # Already C-style: "CGFloat x" or "CGFloat x;"
             if not decl.endswith(";"):

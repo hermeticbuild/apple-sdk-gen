@@ -58,3 +58,50 @@ class DocCExternsTest(TestCase):
                       c_aliases=["Flags", "ChannelRef", "AudioRef"]))
         with self.assertRaisesRegex(ValueError, "Callback: 0"):
             project(self.header, self.selection, c_aliases=["Callback"])
+
+    def test_only_marks_reviewed_empty_parameter_lists_as_void(self):
+        self.selection.write_text("Calculate\nLegacy\n")
+        self.header.write_text("extern int Calculate() API_AVAILABLE(macos(14.0));\nextern int Legacy();\n")
+
+        generated = project(self.header, self.selection, void_prototypes=["Calculate"])
+
+        self.assertIn("extern int Calculate(void) API_AVAILABLE(macos(14.0));", generated)
+        self.assertIn("extern int Legacy();", generated)
+        with self.assertRaisesRegex(ValueError, "no declaration selected for Missing"):
+            project(self.header, self.selection, void_prototypes=["Missing"])
+
+    def test_rejects_void_prototype_selection_for_a_function_with_parameters(self):
+        self.selection.write_text("Calculate\n")
+        self.header.write_text("extern int Calculate(int value);\n")
+        with self.assertRaisesRegex(ValueError, "expected an empty parameter list for Calculate"):
+            project(self.header, self.selection, void_prototypes=["Calculate"])
+
+    def test_only_marks_reviewed_empty_block_parameters_as_void(self):
+        self.selection.write_text("Calculate\nLegacy\n")
+        self.header.write_text(
+            "extern int Calculate(int value, void (^complete)()) API_AVAILABLE(macos(14.0));\n"
+            "extern int Legacy(void (^complete)());\n"
+        )
+
+        generated = project(self.header, self.selection, void_block_prototypes=["Calculate"])
+
+        self.assertIn("extern int Calculate(int value, void (^complete)(void)) API_AVAILABLE(macos(14.0));", generated)
+        self.assertIn("extern int Legacy(void (^complete)());", generated)
+        with self.assertRaisesRegex(ValueError, "no declaration selected for Missing"):
+            project(self.header, self.selection, void_block_prototypes=["Missing"])
+
+    def test_requires_one_empty_block_parameter_list(self):
+        self.selection.write_text("Calculate\n")
+        for parameters in ("int value", "void (^first)(), void (^second)()"):
+            with self.subTest(parameters=parameters):
+                self.header.write_text(f"extern int Calculate({parameters});\n")
+                with self.assertRaisesRegex(ValueError, "expected one empty block parameter list for Calculate"):
+                    project(self.header, self.selection, void_block_prototypes=["Calculate"])
+
+    def test_guards_only_declarations_that_use_blocks(self):
+        declaration = "extern int Calculate(int value, void (^complete)(int result));"
+        self.header.write_text(f"{declaration}\nextern int DefaultValue;\n")
+
+        generated = project(self.header, self.selection)
+
+        self.assertIn(f"#ifdef __BLOCKS__\n{declaration}\n#endif\nextern int DefaultValue;", generated)

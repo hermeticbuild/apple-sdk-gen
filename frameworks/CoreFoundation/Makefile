@@ -6,6 +6,10 @@ CoreFoundation: require-stage
 		while IFS= read -r header; do \
 			git -C "$(SOURCE_ROOT)/CF" show "HEAD:$$header" > "$(CF_STAGE)/Headers/$$header"; \
 		done < CoreFoundation/headers.list
+	install -m 644 "$(SOURCE_ROOT)/swift-corelibs-foundation/CoreFoundation/String.subproj/CFAttributedString.h" "$(CF_STAGE)/Headers"
+	install -m 644 "$(SOURCE_ROOT)/swift-corelibs-foundation/CoreFoundation/AppServices.subproj/CFNotificationCenter.h" "$(CF_STAGE)/Headers"
+	mkdir -p "$(CF_STAGE)/Resources"
+	install -m 644 "$(SOURCE_ROOT)/swift-corelibs-foundation/LICENSE" "$(CF_STAGE)/Resources/swift-corelibs-foundation-LICENSE"
 	patch -s -f -F 0 -V none -p1 -d "$(CF_STAGE)" < CoreFoundation/modern-c-api.patch
 	patch -s -f -F 0 -V none -p1 -d "$(CF_STAGE)" < CoreFoundation/modern-framework-macros.patch
 	patch -s -f -F 0 -V none -p1 -d "$(CF_STAGE)" < CoreFoundation/managed-preferences.patch

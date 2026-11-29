@@ -497,6 +497,25 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
         )
         self.assertIn("@interface NSString : NSObject\n", header)
 
+    async def test_unlinked_objc_collection_and_pointer_types(self):
+        # Token shapes from UTType's supertypes and referenceURL DocC pages.
+        parameters = {"languages": ["occ"], "tokens": [
+            {"kind": "text", "text": "void Inspect("},
+            {"kind": "typeIdentifier", "text": "NSSet<NSURL *>",
+             "preciseIdentifier": "c:Q$objc(cs)NSSet"},
+            {"kind": "text", "text": " *items, "},
+            {"kind": "typeIdentifier", "text": "NSURL", "preciseIdentifier": "c:objc(cs)NSURL"},
+            {"kind": "text", "text": " *url);"},
+        ]}
+        docc = DocC({"/documentation/sample/inspect": page("Inspect", "func", parameters)})
+        symbols = await docc.symbols()
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.5", {"Sample": symbols})
+            header = (sdk / "System/Library/Frameworks/Sample.framework/Headers/Sample.h").read_text()
+        self.assertIn("#ifdef __OBJC__\n#import <Foundation/NSSet.h>\n#endif", header)
+        self.assertIn("@class NSURL;", header)
+        self.assertNotIn("@class NSSet;", header)
+
     async def test_forward_declarations_use_selected_objc_symbols(self):
         docc = DocC({
             "/documentation/foundation/nsdictionary/iterator": page(
@@ -536,6 +555,10 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
                 {"kind": "typeIdentifier", "text": "dispatch_queue_t",
                  "identifier": "doc://com.apple.dispatch/documentation/Dispatch/dispatch_queue_t"},
                 {"kind": "text", "text": " queue, "},
+                {"kind": "typeIdentifier", "text": "xpc_object_t",
+                 "identifier": "doc://com.apple.documentation/documentation/XPC/xpc_object_t",
+                 "preciseIdentifier": "c:@T@xpc_object_t"},
+                {"kind": "text", "text": " object, "},
                 {"kind": "typeIdentifier", "text": "mach_port_t",
                  "identifier": "doc://com.apple.documentation/documentation/kernel/mach_port_t",
                  "preciseIdentifier": "c:@T@mach_port_t"},
@@ -587,7 +610,8 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
             ["#import <CoreFoundation/CoreFoundation.h>", "#import <bsm/audit.h>",
              "#import <dispatch/dispatch.h>", "#import <mach/kern_return.h>",
              "#import <mach/mach_types.h>", "#import <mach/port.h>",
-             "#import <simd/simd.h>", "#import <stddef.h>", "#import <stdint.h>", "#import <sys/types.h>"],
+             "#import <simd/simd.h>", "#import <stddef.h>", "#import <stdint.h>", "#import <sys/types.h>",
+             "#import <xpc/xpc.h>", "#import <xpc/_xpc_object.h>"],
         )
 
     async def test_kernel_topic_uses_public_c_headers_and_reports_unknown_types(self):
@@ -783,6 +807,50 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
                 input=(
                     '_Static_assert(__builtin_offsetof(Address, code) == 0, "code");\n'
                     '_Static_assert(__builtin_offsetof(Address, number) == 4, "number");\n'
+                ),
+                text=True, capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(CLANG, "requires Clang")
+    async def test_struct_layout_ignores_related_extern(self):
+        path = "/documentation/quartzcore/caframeraterange"
+        # The pinned DocC page links a global default alongside the fields.
+        references = {
+            "maximum": ("maximum", "maximum"),
+            "default": ("default", "default"),
+            "minimum": ("minimum", "minimum"),
+            "preferred": ("preferred", "preferred-39tu4"),
+            "init": ("init(minimum:maximum:preferred:)", "init(minimum:maximum:preferred:)"),
+        }
+        pages = {
+            path: {
+                **page("CAFrameRateRange", "struct", declaration("struct CAFrameRateRange;")),
+                "topicSections": [{"identifiers": list(references)}],
+                "references": {
+                    key: {"kind": "symbol", "role": "symbol", "title": title, "url": f"{path}/{slug}"}
+                    for key, (title, slug) in references.items()
+                },
+            },
+            f"{path}/maximum": page("maximum", "property", declaration("float maximum;")),
+            f"{path}/minimum": page("minimum", "property", declaration("float minimum;")),
+            f"{path}/preferred-39tu4": page("preferred", "property", declaration("float preferred;")),
+            f"{path}/default": page("CAFrameRateRangeDefault", "var",
+                                   declaration("extern const CAFrameRateRange CAFrameRateRangeDefault;")),
+        }
+        docc = DocC(pages)
+        symbols = [await parse_symbol(docc, key, "QuartzCore") for key in pages]
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.5", {"QuartzCore": symbols})
+            header = sdk / "System/Library/Frameworks/QuartzCore.framework/Headers/QuartzCore.h"
+            result = subprocess.run(
+                [CLANG, "-target", "arm64-apple-macos12", "-ffreestanding", "-std=c11",
+                 "-fsyntax-only", "-Werror", "-include", str(header), "-x", "c", "-"],
+                input=(
+                    '_Static_assert(sizeof(CAFrameRateRange) == 12, "size");\n'
+                    '_Static_assert(__builtin_offsetof(CAFrameRateRange, minimum) == 0, "minimum");\n'
+                    '_Static_assert(__builtin_offsetof(CAFrameRateRange, maximum) == 4, "maximum");\n'
+                    '_Static_assert(__builtin_offsetof(CAFrameRateRange, preferred) == 8, "preferred");\n'
                 ),
                 text=True, capture_output=True,
             )

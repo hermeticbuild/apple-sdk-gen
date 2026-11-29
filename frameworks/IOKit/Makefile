@@ -1,10 +1,28 @@
-# IOAudioFamily-740.1
+IOKIT_STAGE = $(STAGE)/IOKit.framework
+IOKIT_XNU = $(abspath $(INPUTS)/sources/$(SDK)/xnu)
+IOKIT_XNU_INSTALL = $(abspath ../components/xnu/install.mk)
+
+define iokit-install-xnu
+$(MAKE) --no-print-directory -rR -C "$$work" -f "$(IOKIT_XNU_INSTALL)" install-public \
+	SRCROOT="$(IOKIT_XNU)" SOURCE="$(IOKIT_XNU)/iokit/IOKit/$(1)" \
+	KIND=IF_MI INSTALL_IF_DIR="$(1)" IINCDIR=usr/include \
+	SDKVERSION="$(patsubst macosx%,%,$(SDK))" DSTROOT="$$work" \
+	UNIFDEF=/usr/bin/unifdef RECORDS="$$work/records"
+endef
 
 IOKit: require-stage
-	mkdir -p "$(STAGE)/IOKit.framework/Headers/audio"
-	git -C "$(SOURCE_ROOT)/IOAudioFamily" show "HEAD:IOAudioTypes.h" \
-		> "$(STAGE)/IOKit.framework/Headers/audio/IOAudioTypes.h"
+	@set -eu; \
+	work=$$(mktemp -d "$${TMPDIR:-/tmp}/iokit-headers.XXXXXX"); \
+	trap 'rm -rf -- "$$work"' EXIT; \
+	$(call iokit-install-xnu,.); \
+	$(call iokit-install-xnu,pwr_mgt); \
+	"$(PYTHON)" IOKit/install_headers.py "$(SOURCE_ROOT)" "$$work/usr/include" "$(IOKIT_STAGE)"
 	$(call write-tbd,IOKit,IOKit/exports.list)
+ifneq ($(call generated-bundle,IOKit),)
+	$(call merge-generated-stub,IOKit)
+endif
 
 test-IOKit:
 	$(call test-framework-headers,IOKit)
+	$(call test-sdk-link,IOKit/smoke.c,-framework IOKit -framework CoreFoundation,-fno-modules)
+	$(call test-sdk-link,IOKit/smoke.c,-framework IOKit -framework CoreFoundation,-x objective-c -fmodules -fmodules-cache-path="$$work/modules")

@@ -1,9 +1,27 @@
 CORE_MEDIA_STAGE = $(STAGE)/CoreMedia.framework
+CORE_MEDIA_DOCC_C_TYPES = \
+	CMAttachmentBearerRef CMAttachmentMode CMAudioFormatDescriptionRef CMAudioFormatDescriptionMask \
+	CMBlockBufferRef CMBlockBufferFlags CMBufferRef CMBufferQueueRef CMBufferQueueTriggerToken \
+	CMClockRef CMClockOrTimebaseRef CMClosedCaptionDescriptionFlavor \
+	CMClosedCaptionFormatDescriptionRef CMImageDescriptionFlavor CMItemCount CMItemIndex \
+	CMMediaType CMMemoryPoolRef CMMetadataDescriptionFlavor CMMetadataFormatDescriptionRef \
+	CMMetadataFormatType CMMuxedFormatDescriptionRef CMMuxedStreamType CMSimpleQueueRef \
+	CMSoundDescriptionFlavor CMTaggedBufferGroupFormatDescriptionRef CMTaggedBufferGroupRef \
+	CMTextDescriptionFlavor CMTextDisplayFlags CMTextFormatDescriptionRef CMTextJustificationValue \
+	CMTimebaseRef CMTimeCodeDescriptionFlavor CMTimeCodeFormatDescriptionRef CMTimeCodeFormatType \
+	CMVideoCodecType
+CORE_MEDIA_DOCC_NO_ARGS = \
+	CMBlockBufferGetTypeID CMBufferQueueGetTypeID CMClockGetHostTimeClock CMClockGetTypeID \
+	CMFormatDescriptionGetTypeID CMMemoryPoolGetTypeID CMMetadataDataTypeRegistryGetBaseDataTypes \
+	CMSampleBufferGetTypeID CMSimpleQueueGetTypeID CMTaggedBufferGroupGetTypeID CMTimebaseGetTypeID \
+	CMVideoFormatDescriptionGetExtensionKeysCommonWithImageBuffers
 
 CoreMedia: require-stage CoreVideo
 	$(call stage-framework-headers,CoreMedia,CMTime CMTimeRange CMFormatDescription CMSampleBuffer CMBlockBuffer DocCExterns)
 	$(call append-docc-records,CoreMedia,CMBlockBufferCustomBlockSource)
-	$(call install-docc-externs,CoreMedia)
+	printf '\n#include <CoreMedia/DocCExterns.h>\n' >> "$(CORE_MEDIA_STAGE)/Headers/CoreMedia.h"
+	$(call install-docc-externs,CoreMedia,--c-typedefs $(CORE_MEDIA_DOCC_C_TYPES) --void-prototypes $(CORE_MEDIA_DOCC_NO_ARGS))
+	patch -f -s -F 0 -V none "$(CORE_MEDIA_STAGE)/Headers/DocCExterns.h" CoreMedia/docc-externs.patch
 	$(call installapi,-F "$(STAGE)" \
 		-install_name /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia \
 		-extra-public-header "$(CORE_MEDIA_STAGE)/Headers/CoreMedia.h" \

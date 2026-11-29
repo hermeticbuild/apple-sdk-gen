@@ -28,3 +28,15 @@ Objective-C and Objective-C++ umbrella. InstallAPI reads the generated
 declaration header as a public input to the existing versioned stub.
 Address-taking clients import all 354 names from that stub and load against
 the installed macOS image.
+
+The next selection adds 144 functions, 38 data declarations and 36 scalar
+and opaque-pointer typedefs from the same snapshot. The umbrella stages the
+existing packed `CMBlockBufferCustomBlockSource` before the selected APIs
+use it. No-argument C functions use `(void)` prototypes. The ownership
+annotations cover the retained queue and attachment results and the
+borrowed tagged-buffer accessors.
+
+- [Block-buffer creation](https://developer.apple.com/documentation/coremedia/cmblockbuffercreatewithmemoryblock(allocator:memoryblock:blocklength:blockallocator:customblocksource:offsettodata:datalength:flags:blockbufferout:)?language=objc)
+- [Queue ownership transfer](https://developer.apple.com/documentation/coremedia/cmbufferqueuedequeue(_:)?language=objc)
+- [Copied attachment dictionary](https://developer.apple.com/documentation/coremedia/cmcopydictionaryofattachments(allocator:target:attachmentmode:)?language=objc)
+- [Tagged sample-buffer access](https://developer.apple.com/documentation/coremedia/cmtaggedbuffergroupgetcmsamplebufferatindex?language=objc)
