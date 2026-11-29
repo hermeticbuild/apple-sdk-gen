@@ -31,6 +31,41 @@ module-import diagnostics, and supplemental headers the compiler could
 not measure. `inputs.json` records SDK identities. These output files
 are local audit artifacts.
 
+## Compiler clients for one route
+
+```sh
+python3 -m tools.framework_audit.client_checks \
+  --framework CoreAudioTypes --header CoreAudioTypes/CoreAudioTypes.h \
+  --reference-sdk "$REF" --composed-sdk "$SDK" --generated-sdk "$GENERATED" \
+  --llvm "$LLVM" --target arm64-apple-macos15.0 --language c \
+  --output "$WORK/CoreAudioTypes"
+```
+
+Use `--module Network.FoundationExtension --language objective-c` to
+check a module route for `--framework Network`. The command takes a
+new output directory and one top-level public framework at a time.
+Pass `--composed-archive` to include the corresponding package SHA-256.
+
+Read `checks.json` for the compiler profile, reference-owned declarations
+observed by Clang, and outcomes for each client. A passing import is one
+operation. The declaration checks exercise named record tags
+(`complete-type`), same-name C typedefs for records (`complete-alias`),
+ordinary typedef names (`type-name`), signed integer enum values
+(`enum-value`), and taking the address of functions or variables
+(`addressable-name`). The last operation covers compile-time addressability.
+The report gives explicit coverage counts for declarations outside these
+checks. A failed import leaves its member checks unmeasured.
+
+Generated trials substitute the raw bundle in the composed SDK's explicit
+framework search directory. The import dependencies must show that Clang
+read the raw bundle. Each generated client has a replay command for each
+provider in the report. Run its argv from the output directory, or call
+the replay script by absolute path from any working directory.
+
+```sh
+bash "$WORK/CoreAudioTypes/replay.sh" composed clients/struct-AudioBufferList.c
+```
+
 ## Reading the results
 
 - Declaration inventory follows the framework umbrella and attempts its
