@@ -1,0 +1,8 @@
+AVAudioSessionErrorCode
+AudioChannelBitmap options
+AudioChannelCoordinateIndex
+AudioChannelFlags options
+AudioTimeStampFlags options
+MPEG4ObjectID
+SMPTETimeFlags options
+SMPTETimeType

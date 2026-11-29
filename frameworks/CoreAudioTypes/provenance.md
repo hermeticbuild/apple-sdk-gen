@@ -16,3 +16,13 @@ types, offsets, record sizes and alignments. Apple's SDK serves as a test
 reference. Pointer nullability and optional C++ convenience members are
 outside the declarations recovered from these pages.
 [Core Audio types](https://developer.apple.com/documentation/coreaudiotypes)
+
+The enum selection exposes 472 values from 13 complete families. The
+pinned Apple DocC pages establish the case spellings and grouping. PyObjC
+API tests and the .NET Apple bindings establish the numeric values,
+including audio format and channel-layout FourCC values. `AudioChannelBitmap`,
+`AudioChannelFlags`, `AudioTimeStampFlags` and `SMPTETimeFlags` support
+combinable masks in C++.
+
+- [Pinned PyObjC CoreAudio tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-CoreAudio/PyObjCTest)
+- [Pinned .NET CoreAudio types](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/AudioToolbox/AudioType.cs)
