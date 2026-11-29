@@ -41,3 +41,27 @@ appear in the Markdown links.
   client operations separately, with composed passes over reference passes
   for each operation. Unknown reference outcomes appear outside the denominator.
   Claims apply to the operations and profiles exercised.
+
+## Run all stages
+
+```sh
+python3 -m tools.framework_audit.run \
+  --scope "$scope" --reference-sdk "$reference" --composed-sdk "$composed" \
+  --generated-sdk "$generated" --llvm "$llvm" --target arm64-apple-macos15.0 \
+  --jobs 4 --output "$new_run_dir"
+```
+
+The run directory holds `inventory/`, `routes/`, `checks/` and `counts/`.
+Repeat `--stage` to run only selected stages in that order. For example,
+`--stage inventory --stage routes` leaves the inventory and route receipts
+ready for `--stage clients --stage counts` with the same arguments.
+Each stage writes to a new directory. The runner prints the underlying
+commands for individual replays with different output paths.
+
+Repeat `--language` to select inventory languages. The standalone route
+scan uses the first selected language or Objective-C, overridable with
+`--route-language`. Client checks use one reference-passing conventional
+umbrella header or top-level module for each top-level framework. They
+default to Objective-C, with C for CoreAudioTypes. Use `--client-language`
+to choose one language. Frameworks without a suitable route and nested
+frameworks have no automatic semantic receipt.
