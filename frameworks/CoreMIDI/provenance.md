@@ -33,3 +33,14 @@ The no-DocC device discovery profile still builds independently.
 
 - [Pinned PyObjC CoreMIDI tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-CoreMIDI/PyObjCTest)
 - [Pinned .NET CoreMIDI sources](https://github.com/dotnet/macios/tree/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/CoreMidi)
+
+The record projection takes field declarations and order from pinned macOS
+DocC. The independently maintained CoreMIDI Rust FFI at `21c2d9ed` specifies
+four-byte packing for the legacy byte packets and Universal MIDI Packet
+records, including their lists. The recipe scopes that packing to those four
+records. `MIDICIDeviceIdentification` is enabled in Objective-C modes.
+The post-record declarations and stub share the [function selection](docc-record-functions.txt).
+The Xcode packet initialization and send routines carry nonblocking C++
+function types. Their public DocC declarations omit that annotation.
+
+- [Pinned CoreMIDI Rust FFI](https://github.com/doom-fish/coremidi-rs/blob/21c2d9ed531ca524efbe3f5832903d3049e69d75/src/ffi/mod.rs)

@@ -1,0 +1,10 @@
+MIDIDeviceAddEntity
+MIDIDeviceNewEntity
+MIDIEventPacketSysexBytesForGroup
+MIDIObjectFindByUniqueID
+MIDISendSysex
+MIDISendUMPSysex
+MIDISendUMPSysex8
+MIDISourceCreate
+MIDISourceCreateWithProtocol
+MIDIThruConnectionParamsInitialize
