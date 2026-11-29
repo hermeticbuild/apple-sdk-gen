@@ -153,6 +153,16 @@ AUDIO_ENUM_VALUES: dict[str, str] = {
     "kAudioUnitRemoteControlEvent_Rewind": "3",
     "kAudioUnitRemoteControlEvent_TogglePlayPause": "1",
     "kAudioUnitRemoteControlEvent_ToggleRecord": "2",
+    # AudioUnitRenderActionFlags, AudioUnit/AUEnums.cs.
+    # Offline values also appear on p. 128 of Apple's Core Audio legacy reference.
+    "kAudioOfflineUnitRenderAction_Complete": "128",
+    "kAudioOfflineUnitRenderAction_Preflight": "32",
+    "kAudioOfflineUnitRenderAction_Render": "64",
+    "kAudioUnitRenderAction_DoNotCheckRenderArgs": "512",
+    "kAudioUnitRenderAction_OutputIsSilence": "16",
+    "kAudioUnitRenderAction_PostRender": "8",
+    "kAudioUnitRenderAction_PostRenderError": "256",
+    "kAudioUnitRenderAction_PreRender": "4",
     # MusicSequenceFileFlags
     # AudioToolbox/MusicPlayer.cs
     "kMusicSequenceFileFlags_EraseFile": "1",

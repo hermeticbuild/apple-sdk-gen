@@ -15,5 +15,6 @@ AudioUnitEventType
 AudioUnitParameterOptions options
 AudioUnitParameterUnit
 AudioUnitRemoteControlEvent
+AudioUnitRenderActionFlags options
 MusicSequenceFileFlags options
 MusicSequenceType
