@@ -8,10 +8,6 @@ static NSArray *const emptyArray = @[];
 static NSDictionary *const emptyDictionary = @{};
 static NSArray<NSNumber *> *const numbers = @[@YES, @NO, @42, @0.25f, @0.1];
 
-// Preserve the string literal key so Clang can emit a constant dictionary.
-@interface NSString (LiteralKey) <NSCopying>
-@end
-
 static NSDictionary *const dictionary = @{@"key": @"value"};
 
 int main(void) {
