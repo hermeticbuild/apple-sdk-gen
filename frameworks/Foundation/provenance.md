@@ -168,6 +168,29 @@ declaration. The selection keeps protocols whose required members and
 protocol parents can be represented together. Native protocol metadata
 serves as a check of the requirement kinds.
 
+[Additional protocols](Headers/DocCOptionalProtocols.h) pair the pinned
+Objective-C declarations with the corresponding Swift declarations to
+preserve audited nullability. The Swift declarations distinguish nullable
+callback arguments, nested blocks, and nullable returns. The .NET
+bindings corroborate NSError out parameters, protocol requirements, and
+the macOS 11 deprecation for the three user notification delegate methods.
+The public signatures and bindings provide the inputs. Native Clang
+compares the projected types, availability, and required and optional
+selectors.
+
+| Protocols | Public sources |
+| --- | --- |
+| `NSFilePresenter` | [Apple DocC](https://developer.apple.com/documentation/foundation/nsfilepresenter?language=objc), [GNUstep](https://github.com/gnustep/libs-base/blob/085531c9ea5aa228f0e37ad96ee8fa5c8182004a/Headers/Foundation/NSFilePresenter.h) |
+| `NSMachPortDelegate`, `NSMetadataQueryDelegate` | [Mach port DocC](https://developer.apple.com/documentation/foundation/nsmachportdelegate?language=objc), [Metadata query DocC](https://developer.apple.com/documentation/foundation/nsmetadataquerydelegate?language=objc) |
+| `NSNetServiceBrowserDelegate`, `NSNetServiceDelegate` | [Browser DocC](https://developer.apple.com/documentation/foundation/netservicebrowserdelegate?language=objc), [Service DocC](https://developer.apple.com/documentation/foundation/netservicedelegate?language=objc), [GNUstep](https://github.com/gnustep/libs-base/blob/085531c9ea5aa228f0e37ad96ee8fa5c8182004a/Headers/Foundation/NSNetServices.h) |
+| `NSPredicateValidating`, `NSSpellServerDelegate` | [Predicate validation DocC](https://developer.apple.com/documentation/foundation/nspredicatevalidating?language=objc), [Spell server DocC](https://developer.apple.com/documentation/foundation/nsspellserverdelegate?language=objc), [GNUstep's `NSTextCheckingTypes`](https://github.com/gnustep/libs-base/blob/085531c9ea5aa228f0e37ad96ee8fa5c8182004a/Headers/Foundation/NSTextCheckingResult.h) |
+| `NSURLAuthenticationChallengeSender`, `NSURLConnectionDownloadDelegate`, `NSURLDownloadDelegate` | [Challenge sender DocC](https://developer.apple.com/documentation/foundation/urlauthenticationchallengesender?language=objc), [Connection download DocC](https://developer.apple.com/documentation/foundation/nsurlconnectiondownloaddelegate?language=objc), [Download DocC](https://developer.apple.com/documentation/foundation/nsurldownloaddelegate?language=objc) |
+| `NSURLSessionDownloadDelegate`, `NSURLSessionWebSocketDelegate` | [Session download DocC](https://developer.apple.com/documentation/foundation/urlsessiondownloaddelegate?language=objc), [WebSocket DocC](https://developer.apple.com/documentation/foundation/urlsessionwebsocketdelegate?language=objc), [GNUstep](https://github.com/gnustep/libs-base/blob/085531c9ea5aa228f0e37ad96ee8fa5c8182004a/Headers/Foundation/NSURLSession.h) |
+| `NSUserNotificationCenterDelegate` | [Apple DocC](https://developer.apple.com/documentation/foundation/nsusernotificationcenterdelegate?language=objc) |
+
+- [Pinned .NET Foundation bindings](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/foundation.cs)
+- [Public release comparison listing the `NSPredicateValidating.h` route](https://github.com/dotnet/macios/wiki/Foundation-iOS-xcode26.4-b2)
+
 The [member selection](docc-members.txt) adds selectors from the pinned
 Objective-C declarations to classes that Foundation already defines.
 The generated categories use the existing lightweight generic parameters.

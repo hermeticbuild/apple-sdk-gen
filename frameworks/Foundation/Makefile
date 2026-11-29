@@ -16,7 +16,7 @@ FOUNDATION_DOCC_STRING_TYPES = \
 
 Foundation: require-stage CoreFoundation-versioned-tbd
 	@test -f "$(FOUNDATION_TBD)" || { echo "Set FOUNDATION_TBD to the freshly generated Foundation stub." >&2; exit 1; }
-	$(call stage-framework-headers,Foundation,NSObjCRuntime NSRange NSObject NSString NSByteOrder NSPathUtilities NSArray NSSet NSDictionary NSEnumerator NSData NSError NSURL NSFileHandle NSJSONSerialization NSValue NSNumber NSDate NSCalendar NSRunLoop NSThread NSAutoreleasePool NSLock NSBundle NSUserDefaults NSUserNotification NSOperation NSSortDescriptor NSPersonNameComponents DocCInterfaces DocCEnums DocCExterns DocCClasses DocCProtocols DocCMembers $(FOUNDATION_DOCC_HEADER_ROUTES))
+	$(call stage-framework-headers,Foundation,NSObjCRuntime NSRange NSObject NSString NSByteOrder NSPathUtilities NSArray NSSet NSDictionary NSEnumerator NSData NSError NSURL NSFileHandle NSJSONSerialization NSValue NSNumber NSDate NSCalendar NSRunLoop NSThread NSAutoreleasePool NSLock NSBundle NSUserDefaults NSUserNotification NSOperation NSSortDescriptor NSPersonNameComponents DocCInterfaces DocCEnums DocCExterns DocCClasses DocCProtocols DocCOptionalProtocols DocCMembers $(FOUNDATION_DOCC_HEADER_ROUTES))
 	PYTHONPATH="$(abspath ..)" "$(PYTHON)" Foundation/project-docc-interfaces.py \
 		"$(GENERATED_FRAMEWORKS)/Foundation.framework/Headers/Foundation.h" \
 		"$(FOUNDATION_STAGE)/Headers/DocCInterfaces.h"
