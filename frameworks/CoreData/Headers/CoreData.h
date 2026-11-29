@@ -10,4 +10,6 @@
 @interface NSManagedObjectModel : NSObject
 @property (strong) NSArray<NSEntityDescription *> *entities;
 @end
+
+#include <CoreData/DocCExterns.h>
 #endif
