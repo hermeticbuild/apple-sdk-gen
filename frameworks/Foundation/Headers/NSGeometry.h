@@ -15,6 +15,8 @@ typedef struct CGRect { CGPoint origin; CGSize size; } CGRect;
 typedef CGPoint NSPoint;
 typedef CGSize NSSize;
 typedef CGRect NSRect;
+typedef NSPoint *NSPointPointer;
+typedef NSRect *NSRectPointer;
 
 typedef struct NSEdgeInsets {
     CGFloat top;

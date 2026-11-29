@@ -142,3 +142,20 @@ refer to these protocols.
 [NSCoding](https://developer.apple.com/documentation/foundation/nscoding) ·
 [NSSecureCoding](https://developer.apple.com/documentation/foundation/nssecurecoding) ·
 [NSExtensionRequestHandling](https://developer.apple.com/documentation/foundation/nsextensionrequesthandling)
+
+## Foundation class definitions
+
+The [class selection](docc-interfaces.txt) projects public Objective-C
+interfaces from the pinned Foundation DocC umbrella. It follows the DocC
+superclass ordering and uses the selected classes' Objective-C relationship
+metadata for conformances to protocols already defined in this profile.
+GNUstep headers corroborate the lightweight generic parameters of
+`NSEnumerator`, `NSCache`, the set classes, `NSHashTable`, and `NSMapTable`,
+as well as the root declaration of `NSProxy` and the range and geometry
+pointer typedefs. DocC selector signatures supply the parameter names.
+The class and selector selection excludes incompatible or incomplete
+declarations, including those that need types outside this profile.
+Foundation's existing generated stub provides the class link symbols.
+
+- [Apple Foundation Objective-C documentation](https://developer.apple.com/documentation/foundation?language=objc)
+- [Pinned GNUstep Foundation headers](https://github.com/gnustep/libs-base/tree/085531c9ea5aa228f0e37ad96ee8fa5c8182004a/Headers/Foundation)
