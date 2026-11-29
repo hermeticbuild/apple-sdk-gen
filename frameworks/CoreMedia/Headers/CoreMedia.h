@@ -5,7 +5,8 @@
 
 typedef int64_t CMTimeValue;
 typedef int32_t CMTimeScale;
-typedef uint32_t CMTimeFlags;
+#include <CoreMedia/DocCEnums.h>
+#include <CoreMedia/DocCConstants.h>
 typedef int64_t CMTimeEpoch;
 
 typedef struct {

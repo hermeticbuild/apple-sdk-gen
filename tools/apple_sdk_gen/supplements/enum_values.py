@@ -16,6 +16,7 @@ from .foundation_appkit_enum_values import FOUNDATION_APPKIT_ENUM_VALUES
 from .native_framework_enum_values import NATIVE_FRAMEWORK_ENUM_VALUES
 from .coregraphics_enum_values import CORE_GRAPHICS_ENUM_VALUES
 from .corevideo_enum_values import CORE_VIDEO_ENUM_VALUES
+from .coremedia_enum_values import CORE_MEDIA_ENUM_VALUES
 
 # case_name -> numeric value (as a string for direct emission)
 KNOWN_ENUM_VALUES: dict[str, str] = {
@@ -646,6 +647,7 @@ def get_case_value(case_name: str) -> str | None:
     return (
         CORE_GRAPHICS_ENUM_VALUES.get(case_name)
         or CORE_VIDEO_ENUM_VALUES.get(case_name)
+        or CORE_MEDIA_ENUM_VALUES.get(case_name)
         or KNOWN_ENUM_VALUES.get(case_name)
         or FOUNDATION_APPKIT_ENUM_VALUES.get(case_name)
         or AUDIO_ENUM_VALUES.get(case_name)

@@ -17,8 +17,14 @@ CORE_MEDIA_DOCC_NO_ARGS = \
 	CMVideoFormatDescriptionGetExtensionKeysCommonWithImageBuffers
 
 CoreMedia: require-stage CoreVideo
-	$(call stage-framework-headers,CoreMedia,CMTime CMTimeRange CMFormatDescription CMSampleBuffer CMBlockBuffer DocCExterns)
+	$(call stage-framework-headers,CoreMedia,CMTime CMTimeRange CMFormatDescription CMSampleBuffer CMBlockBuffer DocCEnums DocCConstants DocCExterns)
 	$(call append-docc-records,CoreMedia,CMBlockBufferCustomBlockSource)
+	PYTHONPATH="$(abspath ..)" "$(INPUTS)/python/bin/python" generate_docc_enums.py \
+		"$(GENERATED_FRAMEWORKS)/CoreMedia.framework/Headers/CoreMedia.h" CoreMedia/docc-enums.txt \
+		"$(CORE_MEDIA_STAGE)/Headers/DocCEnums.h" --options-macro CF_OPTIONS
+	PYTHONPATH="$(abspath ..)" "$(INPUTS)/python/bin/python" generate_docc_constants.py \
+		"$(INPUTS)/docc" CoreMedia "$(patsubst macosx%,%,$(SDK))" CoreMedia/docc-constants.txt \
+		"$(CORE_MEDIA_STAGE)/Headers/DocCConstants.h"
 	printf '\n#include <CoreMedia/DocCExterns.h>\n' >> "$(CORE_MEDIA_STAGE)/Headers/CoreMedia.h"
 	$(call install-docc-externs,CoreMedia,--c-typedefs $(CORE_MEDIA_DOCC_C_TYPES) --void-prototypes $(CORE_MEDIA_DOCC_NO_ARGS))
 	patch -f -s -F 0 -V none "$(CORE_MEDIA_STAGE)/Headers/DocCExterns.h" CoreMedia/docc-externs.patch
