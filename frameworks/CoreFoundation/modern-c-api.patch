@@ -2,7 +2,10 @@ Backport the C macros and CFErrorDomain API used by modern Apple headers.
 Use the nullability, enum and CFError declarations in Swift Corelibs Foundation,
 commit f41070b9399539519cc0432a75972fdcfd74371f (Apache-2.0 with Runtime Library Exception):
 https://github.com/swiftlang/swift-corelibs-foundation/tree/f41070b9399539519cc0432a75972fdcfd74371f/Sources/CoreFoundation/include
-Retain the existing implementation of two-argument CF_ENUM and of CF_OPTIONS.
+For named CF_ENUM on Clang, use the stand-alone forward declaration and
+separate typedef from Swift Corelibs Foundation's swift-5.9-RELEASE.
+Clang rejects the older combined declaration in C++ user include paths.
+https://github.com/swiftlang/swift-corelibs-foundation/blob/c078b15534d3463a0368b03ae3eee8504dbd8311/CoreFoundation/Base.subproj/CFAvailability.h#L125-L145
 Apply to the staged APSL CoreFoundation headers.
 
 --- a/Headers/CFBase.h
@@ -22,11 +25,16 @@ Apply to the staged APSL CoreFoundation headers.
  
 --- a/Headers/CFAvailability.h
 +++ b/Headers/CFAvailability.h
-@@ -196,5 +196,5 @@
+@@ -196,5 +196,10 @@
  // Enums and Options
++#if __has_attribute(enum_extensibility)
++#define __CF_ENUM_ATTRIBUTES __attribute__((enum_extensibility(open)))
++#else
++#define __CF_ENUM_ATTRIBUTES
++#endif
  #if (__cplusplus && __cplusplus >= 201103L && (__has_extension(cxx_strong_enums) || __has_feature(objc_fixed_enum))) || (!__cplusplus && __has_feature(objc_fixed_enum))
 -#define CF_ENUM(_type, _name) enum _name : _type _name; enum _name : _type
-+#define __CF_NAMED_ENUM(_type, _name) enum _name : _type _name; enum _name : _type
++#define __CF_NAMED_ENUM(_type, _name) int __CF_ENUM_ ## _name; enum __CF_ENUM_ATTRIBUTES _name : _type; typedef enum _name _name; enum _name : _type
  #if (__cplusplus)
  #define CF_OPTIONS(_type, _name) _type _name; enum : _type
 @@ -203,6 +203,20 @@

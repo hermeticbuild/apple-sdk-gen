@@ -1,9 +1,12 @@
-Expose the pinned Mach port declarations and the selected DocC declarations
-in the staged macOS umbrella.
+Expose the pinned Mach port declarations, the two public Swift Corelibs
+Foundation C headers and the selected DocC declarations in the macOS umbrella.
+CoreFoundation/Base.subproj/CoreFoundation.h at swift-5.9-RELEASE includes both.
 
 --- a/Headers/CoreFoundation.h
 +++ b/Headers/CoreFoundation.h
-@@ -103,7 +103,11 @@
+@@ -103,7 +103,13 @@
++#include <CoreFoundation/CFAttributedString.h>
++#include <CoreFoundation/CFNotificationCenter.h>
 +#include <CoreFoundation/CFMachPort.h>
  #include <CoreFoundation/CFUserNotification.h>
  #include <CoreFoundation/CFXMLNode.h>

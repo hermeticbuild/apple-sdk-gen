@@ -17,6 +17,16 @@ inventory.
 [Pinned CF source](https://github.com/apple-oss-distributions/CF/tree/dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3)
 · [Project license](https://github.com/apple-oss-distributions/CF/blob/dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3/APPLE_LICENSE)
 
+Apple’s open-source Swift Corelibs Foundation supplies the public Darwin C
+interfaces for attributed strings and notification centers. Stage both headers
+unchanged from `swift-5.9-RELEASE`, where its umbrella includes both. Keep
+their notices and install the project license in the framework’s resources.
+Clang InstallAPI reads these same files when producing the stub. The framework
+test creates and reads an attributed string and obtains the local center.
+[Upstream umbrella](https://github.com/swiftlang/swift-corelibs-foundation/blob/c078b15534d3463a0368b03ae3eee8504dbd8311/CoreFoundation/Base.subproj/CoreFoundation.h)
+· [CFAttributedString.h](https://github.com/swiftlang/swift-corelibs-foundation/blob/c078b15534d3463a0368b03ae3eee8504dbd8311/CoreFoundation/String.subproj/CFAttributedString.h)
+· [CFNotificationCenter.h](https://github.com/swiftlang/swift-corelibs-foundation/blob/c078b15534d3463a0368b03ae3eee8504dbd8311/CoreFoundation/AppServices.subproj/CFNotificationCenter.h)
+
 [modern-c-api.patch](modern-c-api.patch) brings in the nullability and C
 API used by newer clients from pinned Swift Corelibs Foundation. The patch
 adds `CFErrorDomain`, the assume-nonnull macros, and one-argument `CF_ENUM`.
