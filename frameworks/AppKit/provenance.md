@@ -71,9 +71,9 @@ GNUstep interface corroborates the three alert style values.
 ## NSImage
 
 The AppKit recipe takes the `NSImage` interface from the umbrella generated
-from the pinned macOS DocC snapshot. It stages that interface as
-`AppKit/NSImage.h` and includes it from `AppKit/AppKit.h`. InstallAPI
-lists both as public headers so the stub retains the `NSImage` class. The local
+from the pinned macOS DocC snapshot. The AppKit umbrella includes the
+generated `DocCImage.h`; the public `NSImage.h` routes through the umbrella.
+InstallAPI reads the generated header so the stub retains the `NSImage` class. The local
 preamble supplies the pointer and option types needed by the generated
 declarations. Foundation supplies the edge inset layout.
 The DocC renderer exposes the documented `isTemplate` and `setTemplate:`
@@ -176,3 +176,9 @@ pages for Objective-C types and required or optional status. Protocols
 whose parent protocols or required members cannot be represented stay
 outside the projection. Native protocol metadata corroborates the
 selected requirement kinds.
+
+The [member selection](docc-members.txt) adds pinned Objective-C
+declarations to the existing class interfaces through categories. The
+selection checks the C-family signatures and the native Objective-C
+runtime selectors. The standalone profile gets `CGEventRef` and
+`CGDirectDisplayID` from the pinned public CoreGraphics declarations.

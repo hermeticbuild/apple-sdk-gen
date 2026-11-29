@@ -1,7 +1,5 @@
 #pragma once
 
-#import <AppKit/AppKit.h>
-
 #ifdef __OBJC__
 
 /* See provenance.md for the public sources of these supporting types. */
@@ -22,15 +20,4 @@ typedef NS_ENUM(NSUInteger, NSImageCacheMode) {
     NSImageCacheAlways = 1,
     NSImageCacheBySize = 2,
     NSImageCacheNever = 3,
-};
-
-typedef NS_ENUM(NSUInteger, NSTIFFCompression) {
-    NSTIFFCompressionNone = 1,
-    NSTIFFCompressionCCITTFAX3 = 3,
-    NSTIFFCompressionCCITTFAX4 = 4,
-    NSTIFFCompressionLZW = 5,
-    NSTIFFCompressionJPEG = 6,
-    NSTIFFCompressionNEXT = 32766,
-    NSTIFFCompressionPackBits = 32773,
-    NSTIFFCompressionOldJPEG = 32865,
 };

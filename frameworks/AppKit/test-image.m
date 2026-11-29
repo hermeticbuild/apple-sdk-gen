@@ -16,17 +16,21 @@ int main(void) {
                                     accessibilityDescription:@"Checked"];
         if (!image)
             return 1;
-        image.template = YES;
+        [image setTemplate:YES];
         image.cacheMode = NSImageCacheNever;
         image.capInsets = (NSEdgeInsets){1, 2, 3, 4};
         NSEdgeInsets insets = image.capInsets;
         NSShadow *shadow = [[NSShadow alloc] init];
         shadow.shadowOffset = (NSSize){4, 5};
         NSSize offset = shadow.shadowOffset;
+        NSColor *color = [NSColor colorWithSRGBRed:0.25 green:0.5 blue:0.75 alpha:0.5];
+        CGFloat red, green, blue, alpha;
+        [color getRed:&red green:&green blue:&blue alpha:&alpha];
         WindowDelegate *delegate = [[WindowDelegate alloc] init];
         return !image.isTemplate || image.cacheMode != NSImageCacheNever ||
             insets.top != 1 || insets.left != 2 || insets.bottom != 3 || insets.right != 4 ||
             offset.width != 4 || offset.height != 5 ||
+            red != 0.25 || green != 0.5 || blue != 0.75 || alpha != 0.5 ||
             ![delegate conformsToProtocol:@protocol(NSWindowDelegate)];
     }
 }
