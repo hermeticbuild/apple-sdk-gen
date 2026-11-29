@@ -34,7 +34,7 @@ def project(header: Path, selection: Path, *, anonymous: Path | None = None,
     modes = {}
     for entry in selection.read_text().splitlines():
         name, space, mode = entry.partition(" ")
-        if not name.isidentifier() or (space and mode not in ("cf-options", "integer", "objc", "options", "options-alias-availability")) or name in modes:
+        if not name.isidentifier() or (space and mode not in ("cf-enum", "cf-options", "integer", "objc", "options", "options-alias-availability")) or name in modes:
             raise ValueError(f"{selection}: invalid enum selection {entry!r}")
         modes[name] = mode
 
@@ -62,7 +62,9 @@ def project(header: Path, selection: Path, *, anonymous: Path | None = None,
         if not lines:
             raise ValueError(f"{header}: {name} has no cases")
         body = "".join(lines)
-        if modes[name] in ("cf-options", "options"):
+        if modes[name] == "cf-enum":
+            selected[name] = f'typedef CF_ENUM({match["base"]}, {name}) {{\n{body}}}{match["availability"]};'
+        elif modes[name] in ("cf-options", "options"):
             macro = "CF_OPTIONS" if modes[name] == "cf-options" else options_macro
             selected[name] = f'typedef {macro}({match["base"]}, {name}) {{\n{body}}}{match["availability"]};'
         elif modes[name] == "options-alias-availability":
@@ -95,7 +97,9 @@ def project(header: Path, selection: Path, *, anonymous: Path | None = None,
     if missing:
         raise ValueError(f"{header}: missing enum definitions: {', '.join(sorted(missing))}")
     declarations = ["/* Generated from the pinned DocC snapshot. */\n#pragma once"]
-    if options_macro == "CF_OPTIONS":
+    anonymous_groups = anonymous.read_text().strip().split("\n\n") if anonymous else ()
+    if (options_macro == "CF_OPTIONS" or "cf-enum" in modes.values()
+            or any(group.startswith("type=") for group in anonymous_groups)):
         declarations.append("#include <CoreFoundation/CFAvailability.h>\n#include <os/availability.h>\n#include <stdint.h>")
     if type_aliases:
         aliases = {name: [] for name in type_aliases}
@@ -109,13 +113,22 @@ def project(header: Path, selection: Path, *, anonymous: Path | None = None,
                 raise ValueError(f"{header}: expected one typedef for {name}, found {len(lines)}")
             declarations.extend(lines)
     declarations.extend(selected[name] for name in modes)
-    if anonymous is not None:
-        for group in anonymous.read_text().strip().split("\n\n"):
-            cases = group.splitlines()
-            if not cases or any(not case.isidentifier() or case in seen for case in cases) or len(set(cases)) != len(cases):
-                raise ValueError(f"{anonymous}: expected unique identifiers in each enum group")
-            seen.update(cases)
-            declarations.append("enum {\n" + "".join(map(render_case, cases)) + "};")
+    for group in anonymous_groups:
+        cases = group.splitlines()
+        heading = "enum {\n"
+        if cases and cases[0].startswith("type="):
+            base = cases.pop(0).removeprefix("type=")
+            if not base.isidentifier():
+                raise ValueError(f"{anonymous}: invalid anonymous enum base {base!r}")
+            # The system CF enum macro exposes fixed bases in C++ and Objective-C.
+            # Preserve C's default integer enumerator types even if the local macro
+            # recognizes Clang's fixed-enum extension in C11.
+            heading = ("#if defined(__cplusplus) || __has_feature(objc_fixed_enum)\n"
+                       f"CF_ENUM({base}) {{\n#else\nenum {{\n#endif\n")
+        if not cases or any(not case.isidentifier() or case in seen for case in cases) or len(set(cases)) != len(cases):
+            raise ValueError(f"{anonymous}: expected unique identifiers in each enum group")
+        seen.update(cases)
+        declarations.append(heading + "".join(map(render_case, cases)) + "};")
     return "\n\n".join(declarations) + "\n"
 
 
@@ -124,7 +137,7 @@ if __name__ == "__main__":
     parser.add_argument("header", type=Path)
     parser.add_argument("selection", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--anonymous", type=Path, help="selected anonymous enum groups separated by blank lines")
+    parser.add_argument("--anonymous", type=Path, help="selected anonymous enum groups separated by blank lines, optionally starting with type=Type")
     parser.add_argument("--options-macro", choices=("CF_OPTIONS", "NS_OPTIONS"), default="NS_OPTIONS")
     parser.add_argument("--type-aliases", nargs="+", default=())
     parser.add_argument("--verified-only", action="store_true", help="omit cases with no independently verified value")
