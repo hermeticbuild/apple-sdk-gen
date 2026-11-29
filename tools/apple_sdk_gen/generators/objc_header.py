@@ -25,7 +25,13 @@ from ..supplements.inline_functions import INLINE_FUNCTIONS
 from ..supplements.metal import METAL_CONSTANT_INITIALIZERS, METAL_RECORDS
 from ..supplements.metal_enum_values import METAL_ENUM_VALUES, METAL_OPTIONS_ENUMS
 from ..supplements.modelio_enum_values import MODEL_IO_ENUM_VALUES
-from ..supplements.test_backed_enum_values import AVFAUDIO_SESSION_ENUMS, TEST_BACKED_ENUM_VALUES
+from ..supplements.test_backed_enum_values import (
+    AVFAUDIO_SESSION_ENUMS,
+    TEST_BACKED_ANONYMOUS_ENUMS,
+    TEST_BACKED_CF_ENUMS,
+    TEST_BACKED_CF_OPTIONS,
+    TEST_BACKED_ENUM_VALUES,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -488,19 +494,30 @@ def generate_umbrella_header(
     if forward_classes or forward_protocols:
         lines.extend(("#endif", ""))
 
-    anonymous_values = _ANONYMOUS_ENUM_VALUES.get(framework_name)
-    if anonymous_values:
+    anonymous_values = _ANONYMOUS_ENUM_VALUES.get(framework_name, {})
+    tested_groups = TEST_BACKED_ANONYMOUS_ENUMS.get(framework_name, ())
+    tested_values = TEST_BACKED_ENUM_VALUES.get(framework_name, {})
+    anonymous_cases = set()
+    if anonymous_values or tested_groups:
         # DocC gives an anonymous enum group in the C USR but no parent
         # declaration for these cases. Preserve each group in C and C++.
         enum_groups = defaultdict(dict)
         for sym in symbols:
             case = re.fullmatch(r"c:@Ea@(\w+)@(\w+)", sym.usr or "")
-            if case and sym.is_objc and case[2] in anonymous_values:
-                enum_groups[case[1]][case[2]] = anonymous_values[case[2]]
+            if not case or not sym.is_objc:
+                continue
+            value = anonymous_values.get(case[2])
+            if value is None and case[1] in tested_groups:
+                value = tested_values.get(case[2])
+            if value is not None:
+                available = availability_macro(sym) if case[2] in tested_values else None
+                suffix = f" {available}" if available else ""
+                enum_groups[case[1]][case[2]] = f"{case[2]}{suffix} = {value}"
         for group in sorted(enum_groups):
             lines.append("enum {")
-            lines.extend(f"    {name} = {value}," for name, value in sorted(enum_groups[group].items()))
+            lines.extend(f"    {entry}," for _, entry in sorted(enum_groups[group].items()))
             lines.extend(("};", ""))
+            anonymous_cases.update(enum_groups[group])
 
     # Emit complete C types before clients that use them by value.
     for sym in _ordered_c_types(groups, symbols, all_symbols):
@@ -517,7 +534,7 @@ def generate_umbrella_header(
         if decl:
             lines.append(decl)
             lines.append("")
-            constants = _render_typedef_constants(sym, symbols, all_symbols)
+            constants = _render_typedef_constants(sym, symbols, all_symbols, anonymous_cases)
             if constants:
                 lines.append(constants)
                 lines.append("")
@@ -758,6 +775,10 @@ def _render_symbol_declaration(sym: Symbol, objc_string_types: set[str]) -> str 
             decl_text,
         )
 
+    if sym.framework == "CoreGraphics" and sym.objc_name == "CGDisplayReconfigurationCallBack":
+        # The callback uses the option typedef, which is an integer in C++.
+        decl_text = decl_text.replace("enum CGDisplayChangeSummaryFlags", "CGDisplayChangeSummaryFlags")
+
     avail = availability_macro(sym)
     dep = deprecated_macro(sym)
     suffix = ""
@@ -833,6 +854,7 @@ def _render_interface_block(
 
 def _render_typedef_constants(
     sym: Symbol, symbols: list[Symbol], all_symbols: dict[str, Symbol] | None,
+    anonymous_cases: set[str],
 ) -> str | None:
     if not sym.children:
         return None
@@ -841,7 +863,7 @@ def _render_typedef_constants(
     constants: dict[str, str] = {}
     for child in _find_children(sym, symbols, all_symbols):
         case = re.fullmatch(r"c:@Ea@\w+@([A-Za-z_]\w*)", child.usr or "")
-        if case and (value := get_case_value(case[1])) is not None:
+        if case and case[1] not in anonymous_cases and (value := get_case_value(case[1])) is not None:
             constants[case[1]] = value
     if not constants:
         return None
@@ -947,6 +969,8 @@ def _render_enum_definition(
                 or case_name in TEST_BACKED_ENUM_VALUES.get(sym.framework, {})
             )
             case_availability = availability_macro(case_sym) if annotate_case else None
+            if sym.framework in ("CoreGraphics", "CoreText") and annotate_case:
+                case_availability = deprecated_macro(case_sym) or case_availability
             case_suffix = f" {case_availability}" if case_availability and case_availability != avail else ""
             case_lines.append(f"    {case_name}{case_suffix} = {known_val},")
         elif placeholder or verified_values is not None:
@@ -970,7 +994,17 @@ def _render_enum_definition(
         # The Objective-C declaration uses a plain C enum. The Swift raw type
         # is useful for forward declarations but changes C enumerator types.
         header = "typedef enum"
-    if native_options and tag and tag[2]:
+    if sym.framework == "ColorSync" and sym.objc_name in ("ColorSyncDataDepth", "ColorSyncAlphaInfo"):
+        # DocC lists these as named C enums with ordinary C enumerators.
+        lines = [f"enum{f' {avail}' if avail else ''} {tag[1]} {{"]
+    elif tag and tag[2] and (
+            tag[1] in TEST_BACKED_CF_OPTIONS.get(sym.framework, ())
+            or tag[1] in TEST_BACKED_CF_ENUMS.get(sym.framework, ())):
+        macro = "CF_OPTIONS" if tag[1] in TEST_BACKED_CF_OPTIONS.get(sym.framework, ()) else "CF_ENUM"
+        lines = [f"typedef {macro}({tag[2]}, {tag[1]}) {{"]
+        typedef = ""
+        suffix = f" {avail}" if avail else ""
+    elif native_options and tag and tag[2]:
         # Apple's CF_OPTIONS uses an integer typedef in C++ so callers can
         # assign the result of a bitwise operation to the option type.
         # https://github.com/apple-oss-distributions/CF/blob/dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3/CFAvailability.h
