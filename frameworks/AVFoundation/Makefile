@@ -18,8 +18,9 @@ AV_FOUNDATION_STRING_TYPES = AVAssetWriterInputMediaDataLocation AVAudioTimePitc
 	AVVideoApertureMode AVVideoCompositionPerFrameHDRDisplayMetadataPolicy AVVideoRange
 
 AVFoundation: require-stage CoreMedia CoreGraphics Foundation
-	$(call stage-framework-headers,AVFoundation,AVAsset AVAssetTrack AVAssetReader AVAssetReaderOutput AVAssetWriter AVAssetWriterInput AVCaptureDevice AVCaptureInput AVCaptureOutput AVCaptureSession AVCaptureVideoDataOutput AVMediaFormat AVVideoSettings $(AV_FOUNDATION_PROJECTED_HEADERS) $(AV_FOUNDATION_PUBLIC_HEADERS) DocCCaptureRecords DocCEnums DocCExterns DocCInterfaces)
+	$(call stage-framework-headers,AVFoundation,AVAsset AVAssetTrack AVAssetReader AVAssetReaderOutput AVAssetWriter AVAssetWriterInput AVCaptureDevice AVCaptureInput AVCaptureOutput AVCaptureSession AVCaptureVideoDataOutput AVMediaFormat AVVideoSettings $(AV_FOUNDATION_PROJECTED_HEADERS) $(AV_FOUNDATION_PUBLIC_HEADERS) DocCCaptureRecords DocCEnums DocCExterns DocCInterfaces DocCProtocols)
 	$(call install-docc-externs,AVFoundation,$(AV_FOUNDATION_STRING_TYPES))
+	$(call install-docc-protocols,AVFoundation,--complete)
 	PYTHONPATH="$(abspath ..)" "$(PYTHON)" generate_docc_enums.py \
 		"$(GENERATED_FRAMEWORKS)/AVFoundation.framework/Headers/AVFoundation.h" \
 		AVFoundation/docc-enums.txt "$(AV_FOUNDATION_STAGE)/Headers/DocCEnums.h" --verified-only

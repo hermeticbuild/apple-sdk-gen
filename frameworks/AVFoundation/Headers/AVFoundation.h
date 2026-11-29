@@ -120,11 +120,7 @@ CF_EXTERN_C_END
 @interface AVCaptureOutput : NSObject
 @end
 
-@protocol AVCaptureVideoDataOutputSampleBufferDelegate <NSObject>
-@optional
-- (void)captureOutput:(AVCaptureOutput *)output didOutputSampleBuffer:(CMSampleBufferRef)buffer
-       fromConnection:(AVCaptureConnection *)connection;
-@end
+@protocol AVCaptureVideoDataOutputSampleBufferDelegate;
 
 @interface AVCaptureVideoDataOutput : AVCaptureOutput
 - (void)setSampleBufferDelegate:(id<AVCaptureVideoDataOutputSampleBufferDelegate>)delegate
@@ -199,5 +195,6 @@ CF_EXTERN_C_END
 #include <AVFoundation/DocCCaptureRecords.h>
 @class AVContentKey;
 #include <AVFoundation/DocCExterns.h>
+#include <AVFoundation/DocCProtocols.h>
 #include <AVFoundation/DocCInterfaces.h>
 #endif
