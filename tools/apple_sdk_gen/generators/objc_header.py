@@ -11,6 +11,7 @@ from ..models.symbol import Declaration, Symbol
 from ..models.types import SymbolKind, TokenKind
 from ..supplements.coreimage_enum_values import CORE_IMAGE_ENUM_VALUES
 from ..supplements.enum_values import CORE_GRAPHICS_CONSTANT_INITIALIZERS, get_case_value, is_options_enum
+from ..supplements.imageio_enum_values import IMAGE_IO_ENUM_VALUES
 from ..supplements.inline_functions import INLINE_FUNCTIONS
 from ..supplements.metal import METAL_CONSTANT_INITIALIZERS, METAL_RECORDS
 from ..supplements.metal_enum_values import METAL_ENUM_VALUES, METAL_OPTIONS_ENUMS
@@ -21,6 +22,7 @@ logger = logging.getLogger(__name__)
 # These sources supply values independently of DocC's case ordering.
 _VERIFIED_ENUM_VALUES = {
     "CoreImage": CORE_IMAGE_ENUM_VALUES,
+    "ImageIO": IMAGE_IO_ENUM_VALUES,
     "Metal": METAL_ENUM_VALUES,
     "ModelIO": MODEL_IO_ENUM_VALUES,
 }
