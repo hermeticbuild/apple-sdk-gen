@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 
-def generate_modulemap(framework_name: str) -> str:
+def generate_modulemap(framework_name: str, textual_headers: tuple[str, ...] = ()) -> str:
+    textual = "".join(f'  textual header "{header}"\n' for header in textual_headers)
     return (
         f'framework module {framework_name} [system] {{\n'
         f'  umbrella header "{framework_name}.h"\n'
+        f'{textual}'
         f'  export *\n'
         f'  module * {{ export * }}\n'
         f'}}\n'
