@@ -68,4 +68,7 @@ RECORD(AudioTimeStamp, 64, 8);
 FIELD(AudioTimeStamp, mSMPTETime, SMPTETime, 32);
 FIELD(AudioTimeStamp, mFlags, AudioTimeStampFlags, 56);
 FIELD(AudioTimeStamp, mReserved, UInt32, 60);
+RECORD(AudioFormatListItem, 48, 8);
+FIELD(AudioFormatListItem, mASBD, AudioStreamBasicDescription, 0);
+FIELD(AudioFormatListItem, mChannelLayoutTag, AudioChannelLayoutTag, 40);
 #endif

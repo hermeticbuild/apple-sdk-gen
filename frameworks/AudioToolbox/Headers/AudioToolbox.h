@@ -43,6 +43,11 @@ extern OSStatus AudioComponentInstanceDispose(AudioComponentInstance instance);
 #include <CoreFoundation/CFURL.h>
 #include <stdio.h>
 #include <AudioToolbox/DocCExterns.h>
+
+#if __has_include(<AudioToolbox/DocCRecords.h>) && __has_include(<CoreAudioTypes/CoreAudioTypes.h>)
+#include <CoreAudioTypes/CoreAudioTypes.h>
+#include <AudioToolbox/DocCRecords.h>
+#endif
 #endif
 
 #if __has_include(<AudioToolbox/DocCAudioUnit.h>)
