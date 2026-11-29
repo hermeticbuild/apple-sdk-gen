@@ -197,3 +197,10 @@ the documented `NSFontWidth` scalar, and Khronos's `GLint` scalar.
 GNUstep declarations, published
 Swift signatures, and PyObjC calls corroborate the zero-parameter APIs,
 which get explicit `(void)` C prototypes.
+
+The [public header routes](docc-header-routes.txt) use paths present in the
+pinned GNUstep AppKit headers. Each selected route exposes an existing
+AppKit class member or complete protocol. Typed direct-include probes
+compare the generated and native routes.
+
+- [Pinned GNUstep AppKit header paths](https://github.com/gnustep/libs-gui/tree/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit)
