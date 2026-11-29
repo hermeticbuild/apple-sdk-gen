@@ -22,6 +22,14 @@ PLATFORM_CONFIGS: dict[str, PlatformConfig] = {
     ),
 }
 
+# These AVFAudio typedefs remain public in macOS Objective-C even where
+# the corresponding Swift AVAudioSession types have a narrower platform list.
+AVFAUDIO_SESSION_ROUTE_TYPES = frozenset({
+    "AVAudioSessionLocation",
+    "AVAudioSessionOrientation",
+    "AVAudioSessionPolarPattern",
+})
+
 
 def tbd_targets_for_platform(platform_key: str) -> list[str]:
     cfg = PLATFORM_CONFIGS[platform_key]

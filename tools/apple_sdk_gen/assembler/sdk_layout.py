@@ -16,6 +16,7 @@ from ..config import (
     PlatformConfig,
     tbd_targets_for_platform,
 )
+from ..generators.avfaudio import generate_session_route_header
 from ..generators.modulemap import generate_modulemap
 from ..generators.objc_header import generate_umbrella_header
 from ..generators.sdk_metadata import generate_info_plist, generate_sdk_settings, generate_sdk_settings_plist, generate_system_version_plist, generate_xcode_version_plist
@@ -247,7 +248,13 @@ def _assemble_framework(
     modules_dir = fw_dir / "Modules"
     modules_dir.mkdir(parents=True, exist_ok=True)
 
-    modulemap = generate_modulemap(framework_name)
+    textual_headers = ()
+    if framework_name == "AVFAudio" and platform_config.name is PlatformName.MACOS:
+        route_header = generate_session_route_header(symbols)
+        if route_header is not None:
+            (headers_dir / "AVAudioSessionRoute.h").write_text(route_header)
+            textual_headers = ("AVAudioSessionRoute.h",)
+    modulemap = generate_modulemap(framework_name, textual_headers)
     (modules_dir / "module.modulemap").write_text(modulemap)
 
     # TBD stub — use mapped name for install path, doc name for re-export lookup

@@ -9,6 +9,8 @@ from tools.apple_sdk_gen.assembler.sdk_layout import assemble_sdk
 from tools.apple_sdk_gen.crawler.framework import crawl_framework_symbols
 from tools.apple_sdk_gen.crawler.symbol import parse_symbol
 from tools.apple_sdk_gen.crawler.technologies import FrameworkInfo
+from tools.apple_sdk_gen.models.availability import is_available
+from tools.apple_sdk_gen.models.types import PlatformName
 
 
 CLANG = os.environ.get("CLANG") or shutil.which("clang")
@@ -789,6 +791,43 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn("typedef struct Desktop *Handle;", macos)
         self.assertNotIn("typedef struct Mobile *Handle;", macos)
         self.assertNotIn("typedef struct Generic *Handle;", macos)
+
+    async def test_avfaudio_route_typedef_uses_its_native_objective_c_platforms(self):
+        alias = page("AVAudioSession.Location", "struct",
+                     declaration("typedef NSString * AVAudioSessionLocation;", "iOS", "macOS"))
+        alias["metadata"]["platforms"] = [{"name": "iOS"}]
+        alias["variantOverrides"] = [{
+            "traits": [{"interfaceLanguage": "occ"}],
+            "patch": [
+                {"op": "replace", "path": "/metadata/title", "value": "AVAudioSessionLocation"},
+                {"op": "replace", "path": "/metadata/symbolKind", "value": "typealias"},
+                {"op": "replace", "path": "/metadata/platforms",
+                 "value": [{"name": "iOS"}, {"name": "macOS"}]},
+            ],
+        }]
+        desktop = page("AVAudioSessionLocationLower", "var",
+                       declaration("extern AVAudioSessionLocation const AVAudioSessionLocationLower;", "iOS", "macOS"))
+        desktop["metadata"]["platforms"] = [{"name": "iOS"}, {"name": "macOS"}]
+        mobile = page("AVAudioSessionLocationMobile", "var",
+                      declaration("extern AVAudioSessionLocation const AVAudioSessionLocationMobile;", "iOS", "macOS"))
+        mobile["metadata"]["platforms"] = [{"name": "iOS"}]
+        docc = DocC({"alias": alias, "desktop": desktop, "mobile": mobile})
+        symbols = [await parse_symbol(docc, name, "AVFAudio") for name in docc.pages]
+        macos = [symbol for symbol in symbols if is_available(symbol, PlatformName.MACOS, "26.0")]
+
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.0", {"AVFAudio": macos})
+            bundle = sdk / "System/Library/Frameworks/AVFAudio.framework"
+            headers = bundle / "Headers"
+            umbrella = (headers / "AVFAudio.h").read_text()
+            route = (headers / "AVAudioSessionRoute.h").read_text()
+            modulemap = (bundle / "Modules/module.modulemap").read_text()
+        for header in (umbrella, route):
+            self.assertIn("typedef NSString * AVAudioSessionLocation;", header)
+            self.assertIn("extern AVAudioSessionLocation const AVAudioSessionLocationLower;", header)
+            self.assertNotIn("AVAudioSessionLocationMobile", header)
+        self.assertNotIn("#import <AVFAudio/AVFAudio.h>", route)
+        self.assertIn('textual header "AVAudioSessionRoute.h"', modulemap)
 
     @unittest.skipUnless(CLANG, "requires Clang")
     async def test_struct_offsets_follow_memberwise_initializer(self):

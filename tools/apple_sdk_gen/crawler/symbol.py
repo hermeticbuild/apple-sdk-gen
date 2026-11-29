@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from copy import deepcopy
 
 from .client import APIClient
+from ..config import AVFAUDIO_SESSION_ROUTE_TYPES
 from ..models.symbol import (
     Declaration,
     PlatformAvailability,
@@ -103,13 +104,6 @@ async def parse_symbol(
     title = metadata.get("title", "")
     usr = metadata.get("externalID")
 
-    # Parse availability
-    availability = []
-    for plat_data in metadata.get("platforms", []):
-        avail = PlatformAvailability.from_api(plat_data)
-        if avail is not None:
-            availability.append(avail)
-
     # Parse relationships
     relationships = []
     for rel_section in data.get("relationshipsSections", []):
@@ -122,6 +116,15 @@ async def parse_symbol(
     objc_data = _apply_variant_overrides(deepcopy(data), "occ")
     objc_declarations = list(_extract_declarations(objc_data, "occ"))
     objc_metadata = objc_data.get("metadata", {})
+
+    declaration_metadata = metadata
+    if (framework_name == "AVFAudio" and objc_declarations
+            and objc_metadata.get("title") in AVFAUDIO_SESSION_ROUTE_TYPES):
+        declaration_metadata = objc_metadata
+    availability = []
+    for plat_data in declaration_metadata.get("platforms", []):
+        if (avail := PlatformAvailability.from_api(plat_data)) is not None:
+            availability.append(avail)
 
     # Collect child symbol identifiers from topicSections
     kind = SymbolKind.from_api(kind_str)
