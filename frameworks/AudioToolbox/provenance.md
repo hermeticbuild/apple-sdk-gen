@@ -40,7 +40,7 @@ annotations. The existing merged stub supplies all these exports.
 [Music sequence creation](https://developer.apple.com/documentation/audiotoolbox/newmusicsequence(_:))
 · [Sound completion callback](https://developer.apple.com/documentation/audiotoolbox/audioservicesplaysystemsoundwithcompletion(_:_:))
 
-The enum selection exposes 350 numeric values across 53 complete families
+The enum selection exposes 358 numeric values across 54 complete families
 from the pinned Apple DocC snapshot. The numeric witnesses are the
 independently authored PyObjC API tests and the .NET Apple bindings.
 The projection preserves combinable option types in C++ and guards
@@ -49,6 +49,16 @@ exposes the shared C declarations through its AudioToolbox include.
 
 - [Pinned PyObjC AudioToolbox tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-AudioToolbox/PyObjCTest)
 - [Pinned .NET AudioUnit enum values](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/AudioUnit/AUEnums.cs)
+
+`AudioUnitRenderActionFlags` uses the eight values in the pinned .NET
+bindings and the `UInt32` options type documented in DocC. Apple's legacy
+Core Audio reference, page 128, corroborates all three offline flag
+values. Its Render entry drops the leading `k`, which the pinned DocC
+declaration supplies.
+
+- [Apple's render action flags](https://developer.apple.com/documentation/audiotoolbox/audiounitrenderactionflags?language=objc)
+- [Apple's Core Audio legacy reference, page 128](https://leopard-adc.pepas.com/documentation/MusicAudio/Reference/CoreAudio/CoreAudio.pdf#page=128)
+- [Pinned .NET render action flags](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/AudioUnit/AUEnums.cs#L1146-L1164)
 
 A further 311 anonymous enum cases cover codec, converter, file and stream
 properties, graph errors, and Audio Unit properties. The archived Apple

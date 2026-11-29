@@ -17,6 +17,13 @@ FIELD_AT(AudioComponentDescription, componentManufacturer, 8);
 FIELD_AT(AudioComponentDescription, componentFlags, 12);
 FIELD_AT(AudioComponentDescription, componentFlagsMask, 16);
 
+#if __has_include(<AudioToolbox/DocCEnums.h>)
+_Static_assert(sizeof(AudioUnitRenderActionFlags) == sizeof(UInt32), "render action flags ABI");
+_Static_assert(kAudioOfflineUnitRenderAction_Preflight == 32 &&
+               kAudioOfflineUnitRenderAction_Render == 64 &&
+               kAudioOfflineUnitRenderAction_Complete == 128, "offline render action flags");
+#endif
+
 #if __has_include(<AudioToolbox/DocCRecords.h>) && __has_include(<CoreAudioTypes/CoreAudioTypes.h>)
 _Static_assert(sizeof(AudioQueueBuffer) == 56, "AudioQueueBuffer");
 _Static_assert(sizeof(AudioUnitConnection) == 16, "AudioUnitConnection");
