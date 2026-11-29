@@ -59,6 +59,22 @@ class ClientCheckTests(unittest.TestCase):
             )
             if side != "generated":
                 (bundle / "Headers/Extra.h").write_text("enum { ExtraValue = 7 };\n")
+            object_type = "@class AuditObject;" if side == "composed" else (
+                "__attribute__((objc_root_class)) @interface AuditObject @end")
+            method = "" if side == "composed" else "- (int)visible;"
+            (bundle / "Headers/Objects.h").write_text(
+                f"""{object_type}
+__attribute__((objc_root_class))
+@interface AuditFull
++ (int)classVisible;
+{method}
+- (int)parameter:(int)value;
+@end
+__attribute__((objc_root_class))
+@interface UnrelatedObject
+- (int)visible;
+@end
+""")
             extra = 'explicit module Extra { header "Extra.h" export * }' if side == "reference" else ""
             (bundle / "Modules/module.modulemap").write_text(
                 f'framework module Audit {{ header "Audit.h" export * {extra} }}\n')
@@ -124,6 +140,17 @@ class ClientCheckTests(unittest.TestCase):
         output = self.root / "same SDK"
         report = self.audit(output, "--header", "Audit/Audit.h", same_sdk=True)
         self.assertTrue(all(set(row["outcomes"].values()) == {"pass"} for row in report["results"]))
+
+    def test_objc_checks_use_a_complete_interface_and_typed_message_receiver(self):
+        output = self.root / "objc"
+        report = self.audit(output, "--header", "Audit/Objects.h", language="objective-c")
+        rows = {(row["operation"], row["symbol"]): row for row in report["results"]}
+        self.assertEqual(rows["class-definition", "AuditObject"]["status"], "confirmed_gap")
+        self.assertEqual(rows["class-definition", "AuditFull"]["status"], "pass")
+        self.assertEqual(rows["objc-message", "AuditFull +classVisible"]["status"], "pass")
+        self.assertEqual(rows["objc-message", "AuditFull -visible"]["status"], "confirmed_gap")
+        self.assertEqual(rows["objc-message", "UnrelatedObject -visible"]["status"], "pass")
+        self.assertEqual(report["coverage"]["unsupported_declarations"]["objective-c.method"], 1)
 
 
 if __name__ == "__main__":
