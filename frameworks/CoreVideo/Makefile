@@ -10,18 +10,26 @@ CORE_VIDEO_DOCC_NO_ARGS = \
 	CVOpenGLBufferGetTypeID CVOpenGLBufferPoolGetTypeID CVOpenGLTextureCacheGetTypeID \
 	CVOpenGLTextureGetTypeID CVPixelBufferGetTypeID CVPixelBufferPoolGetTypeID
 
-define install-core-video-docc-pixel-formats
+define install-core-video-docc-constants
 	PYTHONPATH="$(abspath ..)" "$(INPUTS)/python/bin/python" generate_docc_constants.py "$(INPUTS)/docc" \
-		CoreVideo "$(patsubst macosx%,%,$(SDK))" CoreVideo/docc-pixel-formats.txt "$(CORE_VIDEO_STAGE)/Headers/DocCPixelFormats.h"
+		CoreVideo "$(patsubst macosx%,%,$(SDK))" "CoreVideo/$(1)" "$(CORE_VIDEO_STAGE)/Headers/$(2).h"
+endef
+
+define install-core-video-docc-enums
+	PYTHONPATH="$(abspath ..)" "$(PYTHON)" generate_docc_enums.py \
+		"$(GENERATED_FRAMEWORKS)/CoreVideo.framework/Headers/CoreVideo.h" \
+		CoreVideo/docc-enums.txt "$(CORE_VIDEO_STAGE)/Headers/DocCEnums.h"
 endef
 
 CoreVideo: require-stage CoreFoundation-versioned-tbd
 	$(call stage-framework-headers,CoreVideo,CVBase CVBuffer CVImageBuffer CVPixelBuffer CVPixelBufferPool CVReturn \
-		$(if $(call generated-bundle,CoreVideo),CVPixelFormatDescription DocCExterns DocCPixelFormats))
+		$(if $(call generated-bundle,CoreVideo),CVPixelFormatDescription DocCEnums DocCExterns DocCPixelFormats DocCStatusCodes))
 	$(if $(call generated-bundle,CoreVideo),$(call install-docc-externs,CoreVideo,--c-typedefs $(CORE_VIDEO_DOCC_C_TYPES) --void-prototypes $(CORE_VIDEO_DOCC_NO_ARGS)))
 	$(if $(call generated-bundle,CoreVideo),patch -f -s -F 0 -V none "$(CORE_VIDEO_STAGE)/Headers/DocCExterns.h" CoreVideo/docc-externs.patch)
 	$(if $(call generated-bundle,CoreVideo),$(call append-docc-records,CoreVideo,$(CORE_VIDEO_DOCC_RECORDS)))
-	$(if $(call generated-bundle,CoreVideo),$(call install-core-video-docc-pixel-formats))
+	$(if $(call generated-bundle,CoreVideo),$(call install-core-video-docc-constants,docc-pixel-formats.txt,DocCPixelFormats))
+	$(if $(call generated-bundle,CoreVideo),$(call install-core-video-docc-constants,docc-status-codes.txt,DocCStatusCodes))
+	$(if $(call generated-bundle,CoreVideo),$(call install-core-video-docc-enums))
 	$(call installapi,-F "$(STAGE)" \
 		-install_name /System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo \
 		-extra-public-header "$(CORE_VIDEO_STAGE)/Headers/CoreVideo.h" \

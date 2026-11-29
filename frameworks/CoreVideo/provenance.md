@@ -47,3 +47,10 @@ anonymous enum groupings. The public macios binding supplies the values.
 
 - [Apple's pixel format identifiers](https://developer.apple.com/documentation/corevideo/pixel-format-identifiers)
 - [Pinned macios pixel format values](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/CoreVideo/CVPixelFormatType.cs)
+
+[docc-enums.txt](docc-enums.txt) selects seven attachment, buffer and
+timing enums. [docc-status-codes.txt](docc-status-codes.txt) provides the
+verified values for the anonymous `CVReturn` group. The option types
+preserve their integral mask semantics in C++ and Objective-C++.
+
+- [Pinned macios Core Video enums](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/CoreVideo/CVEnums.cs)

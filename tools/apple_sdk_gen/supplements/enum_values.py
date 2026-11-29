@@ -15,6 +15,7 @@ from .audio_enum_values import AUDIO_ENUM_CASE_MACOS_INTRODUCTIONS, AUDIO_ENUM_V
 from .foundation_appkit_enum_values import FOUNDATION_APPKIT_ENUM_VALUES
 from .native_framework_enum_values import NATIVE_FRAMEWORK_ENUM_VALUES
 from .coregraphics_enum_values import CORE_GRAPHICS_ENUM_VALUES
+from .corevideo_enum_values import CORE_VIDEO_ENUM_VALUES
 
 # case_name -> numeric value (as a string for direct emission)
 KNOWN_ENUM_VALUES: dict[str, str] = {
@@ -642,9 +643,14 @@ ENUM_CASE_MACOS_INTRODUCTIONS = {
 
 def get_case_value(case_name: str) -> str | None:
     """Look up the numeric value for a known enum case."""
-    return (CORE_GRAPHICS_ENUM_VALUES.get(case_name) or KNOWN_ENUM_VALUES.get(case_name)
-            or FOUNDATION_APPKIT_ENUM_VALUES.get(case_name)
-            or AUDIO_ENUM_VALUES.get(case_name) or NATIVE_FRAMEWORK_ENUM_VALUES.get(case_name))
+    return (
+        CORE_GRAPHICS_ENUM_VALUES.get(case_name)
+        or CORE_VIDEO_ENUM_VALUES.get(case_name)
+        or KNOWN_ENUM_VALUES.get(case_name)
+        or FOUNDATION_APPKIT_ENUM_VALUES.get(case_name)
+        or AUDIO_ENUM_VALUES.get(case_name)
+        or NATIVE_FRAMEWORK_ENUM_VALUES.get(case_name)
+    )
 
 
 def is_options_enum(enum_name: str) -> bool:
