@@ -295,13 +295,13 @@ typedef struct {
 @optional
 - (void)userNotificationCenter:(NSUserNotificationCenter * _Nonnull)center
         didDeliverNotification:(NSUserNotification * _Nonnull)notification
-    API_DEPRECATED_WITH_REPLACEMENT("UserNotifications.framework", macos(10.8, 11.0));
+    API_DEPRECATED("Use UserNotifications.framework instead", macos(10.8, 11.0));
 - (void)userNotificationCenter:(NSUserNotificationCenter * _Nonnull)center
       didActivateNotification:(NSUserNotification * _Nonnull)notification
-    API_DEPRECATED_WITH_REPLACEMENT("UserNotifications.framework", macos(10.8, 11.0));
+    API_DEPRECATED("Use UserNotifications.framework instead", macos(10.8, 11.0));
 - (BOOL)userNotificationCenter:(NSUserNotificationCenter * _Nonnull)center
      shouldPresentNotification:(NSUserNotification * _Nonnull)notification
-    API_DEPRECATED_WITH_REPLACEMENT("UserNotifications.framework", macos(10.8, 11.0));
+    API_DEPRECATED("Use UserNotifications.framework instead", macos(10.8, 11.0));
 @end
 
 @interface NSUserNotificationCenter : NSObject
@@ -325,6 +325,7 @@ CF_EXTERN_C_END
 #import <Foundation/DocCExterns.h>
 #import <Foundation/DocCClasses.h>
 #import <Foundation/DocCProtocols.h>
+#import <Foundation/DocCCompleteProtocols.h>
 #import <Foundation/DocCOptionalProtocols.h>
 #import <Foundation/DocCMembers.h>
 #endif

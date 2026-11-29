@@ -181,15 +181,21 @@ declaration. The selection keeps protocols whose required members and
 protocol parents can be represented together. Native protocol metadata
 serves as a check of the requirement kinds.
 
-[Additional protocols](Headers/DocCOptionalProtocols.h) pair the pinned
-Objective-C declarations with the corresponding Swift declarations to
-preserve audited nullability. The Swift declarations distinguish nullable
-callback arguments, nested blocks, and nullable returns. The .NET
-bindings corroborate NSError out parameters, protocol requirements, and
-the macOS 11 deprecation for the three user notification delegate methods.
-The public signatures and bindings provide the inputs. Native Clang
-compares the projected types, availability, and required and optional
-selectors.
+The [complete protocol selection](docc-complete-protocols.txt) pairs the
+pinned Objective-C and Swift declarations to recover audited nullability.
+The projector checks requirement kinds and preserves return and parameter
+types.
+
+The [reviewed protocols](Headers/DocCOptionalProtocols.h) cover signatures
+that need extra evidence. The FilePresenter pages provide nested callback
+nullability and the Swift `URLResourceKey` collection element type. The
+Predicate and SpellServer protocols use Objective-C out parameters whose
+ARC ownership and pointer levels need explicit declarations. Mach-port and
+metadata query declarations use the legacy unannotated header contracts.
+The pinned .NET bindings corroborate NSError out parameters, protocol
+requirements, and the macOS 11 deprecation for the user notification
+delegate methods. Native Clang compares the types, macOS availability,
+and requirement kinds.
 
 | Protocols | Public sources |
 | --- | --- |
