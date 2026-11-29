@@ -808,6 +808,50 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
 
     @unittest.skipUnless(CLANG, "requires Clang")
+    async def test_struct_layout_ignores_related_extern(self):
+        path = "/documentation/quartzcore/caframeraterange"
+        # The pinned DocC page links a global default alongside the fields.
+        references = {
+            "maximum": ("maximum", "maximum"),
+            "default": ("default", "default"),
+            "minimum": ("minimum", "minimum"),
+            "preferred": ("preferred", "preferred-39tu4"),
+            "init": ("init(minimum:maximum:preferred:)", "init(minimum:maximum:preferred:)"),
+        }
+        pages = {
+            path: {
+                **page("CAFrameRateRange", "struct", declaration("struct CAFrameRateRange;")),
+                "topicSections": [{"identifiers": list(references)}],
+                "references": {
+                    key: {"kind": "symbol", "role": "symbol", "title": title, "url": f"{path}/{slug}"}
+                    for key, (title, slug) in references.items()
+                },
+            },
+            f"{path}/maximum": page("maximum", "property", declaration("float maximum;")),
+            f"{path}/minimum": page("minimum", "property", declaration("float minimum;")),
+            f"{path}/preferred-39tu4": page("preferred", "property", declaration("float preferred;")),
+            f"{path}/default": page("CAFrameRateRangeDefault", "var",
+                                   declaration("extern const CAFrameRateRange CAFrameRateRangeDefault;")),
+        }
+        docc = DocC(pages)
+        symbols = [await parse_symbol(docc, key, "QuartzCore") for key in pages]
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.5", {"QuartzCore": symbols})
+            header = sdk / "System/Library/Frameworks/QuartzCore.framework/Headers/QuartzCore.h"
+            result = subprocess.run(
+                [CLANG, "-target", "arm64-apple-macos12", "-ffreestanding", "-std=c11",
+                 "-fsyntax-only", "-Werror", "-include", str(header), "-x", "c", "-"],
+                input=(
+                    '_Static_assert(sizeof(CAFrameRateRange) == 12, "size");\n'
+                    '_Static_assert(__builtin_offsetof(CAFrameRateRange, minimum) == 0, "minimum");\n'
+                    '_Static_assert(__builtin_offsetof(CAFrameRateRange, maximum) == 4, "maximum");\n'
+                    '_Static_assert(__builtin_offsetof(CAFrameRateRange, preferred) == 8, "preferred");\n'
+                ),
+                text=True, capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(CLANG, "requires Clang")
     async def test_coremedia_callback_fields_have_the_documented_types(self):
         path = "/documentation/coremedia/cmblockbuffercustomblocksource"
         fields = ("version", "AllocateBlock", "FreeBlock", "refCon")
