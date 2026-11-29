@@ -467,6 +467,26 @@ KNOWN_ENUM_VALUES: dict[str, str] = {
     "kCALayerRightEdge": "2",
     "kCALayerBottomEdge": "4",
     "kCALayerTopEdge": "8",
+    # https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/CoreAnimation/CAEnums.cs
+    "kCALayerNotSizable": "0",
+    "kCALayerMinXMargin": "1",
+    "kCALayerWidthSizable": "2",
+    "kCALayerMaxXMargin": "4",
+    "kCALayerMinYMargin": "8",
+    "kCALayerHeightSizable": "16",
+    "kCALayerMaxYMargin": "32",
+    "kCALayerMinXMinYCorner": "1",
+    "kCALayerMaxXMinYCorner": "2",
+    "kCALayerMinXMaxYCorner": "4",
+    "kCALayerMaxXMaxYCorner": "8",
+    "kCAConstraintMinX": "0",
+    "kCAConstraintMidX": "1",
+    "kCAConstraintMaxX": "2",
+    "kCAConstraintWidth": "3",
+    "kCAConstraintMinY": "4",
+    "kCAConstraintMidY": "5",
+    "kCAConstraintMaxY": "6",
+    "kCAConstraintHeight": "7",
 }
 
 # Enum names that use NS_OPTIONS (bitmask) semantics.
