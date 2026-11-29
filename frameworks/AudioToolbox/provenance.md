@@ -72,17 +72,24 @@ Each case uses the spelling and group from the pinned macOS DocC snapshot.
 - [Apple Core Audio legacy reference](https://leopard-adc.pepas.com/documentation/MusicAudio/Reference/CoreAudio/CoreAudio.pdf)
 
 The additional AudioToolbox projection covers 82 cases in 22 named enum
-and options families and 136 anonymous constants. The Objective-C DocC
+and options families and 282 anonymous constants. The Objective-C DocC
 declarations supply the named types and storage widths. Swift DocC
-distinguishes the option sets. The pinned .NET bindings supply the
+distinguishes the option sets. The typed property and parameter IDs and
+CAF marker, chunk, and timecode constants use the documented 32-bit
+unsigned types. The projections preserve Clang integer promotion in C,
+Objective-C, and Objective-C++. The pinned .NET bindings supply the
 mixer, file, converter, and music sequence values, including the raw
 flags passed by the stream parser and returned by the seeker. They also
 supply the macOS introductions for the audio mix style and
 personalized HRTF values. The public legacy Core Audio
 reference supplies audio unit parameter and property values. Apple's
-CAF specification supplies file flags, marker types, and SMPTE
-timecode constants. The annotated numeric table identifies the source
-for each group.
+CAF specification supplies file and chunk identifiers, flags, marker
+types, and SMPTE timecode constants. The annotated numeric table identifies the source
+for each group. The .NET bindings also establish the Audio Unit property
+IDs and Audio Queue and Audio File Stream status constants.
+The binding values for `kAudioUnitType_RemoteMusicEffect` and
+`kAudioFormatProperty_ChannelLayoutSimpleName` disagree with Xcode
+26.5 and those constants remain deferred.
 
 - [Pinned .NET AudioUnit enums](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/AudioUnit/AUEnums.cs)
 - [Pinned .NET AudioToolbox bindings](https://github.com/dotnet/macios/tree/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/AudioToolbox)

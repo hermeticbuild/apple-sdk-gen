@@ -1,19 +1,19 @@
-AU3DMixerAttenuationCurve
+AU3DMixerAttenuationCurve cf-enum
 AU3DMixerRenderingFlags options
-AUAudioMixRenderingStyle
+AUAudioMixRenderingStyle cf-enum
 AUParameterAutomationEventType objc
-AUParameterEventType
-AUReverbRoomType
+AUParameterEventType cf-enum
+AUReverbRoomType cf-enum
 AUScheduledAudioSliceFlags options
-AUSpatialMixerAttenuationCurve
-AUSpatialMixerOutputType
-AUSpatialMixerPersonalizedHRTFMode
-AUSpatialMixerPointSourceInHeadMode
+AUSpatialMixerAttenuationCurve cf-enum
+AUSpatialMixerOutputType cf-enum
+AUSpatialMixerPersonalizedHRTFMode cf-enum
+AUSpatialMixerPointSourceInHeadMode cf-enum
 AUSpatialMixerRenderingFlags options
-AUSpatialMixerSourceMode
-AUSpatializationAlgorithm
+AUSpatialMixerSourceMode cf-enum
+AUSpatializationAlgorithm cf-enum
 AUVoiceIOOtherAudioDuckingLevel
-AUVoiceIOSpeechActivityEvent
+AUVoiceIOSpeechActivityEvent cf-enum
 AudioBalanceFadeType
 AudioBytePacketTranslationFlags options
 AudioComponentFlags options
@@ -21,7 +21,7 @@ AudioComponentInstantiationOptions options
 AudioComponentValidationResult
 AudioConverterOptions options
 AudioFileFlags options
-AudioFilePermissions
+AudioFilePermissions cf-enum
 AudioFileRegionFlags options
 AudioFileStreamParseFlags options
 AudioFileStreamPropertyFlags options
@@ -37,6 +37,6 @@ AudioUnitRenderActionFlags options
 CAFFormatFlags options
 CAFRegionFlags options
 MusicSequenceFileFlags options
-MusicSequenceFileTypeID
+MusicSequenceFileTypeID cf-enum
 MusicSequenceLoadFlags options
 MusicSequenceType

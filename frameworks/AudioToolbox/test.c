@@ -30,6 +30,9 @@ _Static_assert(sizeof(AudioFilePermissions) == sizeof(SInt8), "audio file permis
 _Static_assert(kAudioFileReadWritePermission == 3, "audio file permissions");
 _Static_assert(kCAFMarkerType_RegionSyncPoint == 0x72737963, "CAF region marker");
 _Static_assert(kMatrixMixerParam_PostPeakHoldLevelLinear == 8000, "matrix mixer parameter");
+_Static_assert(kAudioQueueErr_InvalidBuffer == -66687, "audio queue buffer status");
+_Static_assert(kAudioUnitProperty_ScheduleAudioSlice == 3300, "audio slice property");
+_Static_assert(kCAF_PacketTableChunkID == 0x70616b74, "CAF packet table chunk");
 #endif
 
 #if __has_include(<AudioToolbox/DocCRecords.h>) && __has_include(<CoreAudioTypes/CoreAudioTypes.h>)
