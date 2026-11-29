@@ -42,7 +42,7 @@ annotations. The existing merged stub supplies all these exports.
 [Music sequence creation](https://developer.apple.com/documentation/audiotoolbox/newmusicsequence(_:))
 · [Sound completion callback](https://developer.apple.com/documentation/audiotoolbox/audioservicesplaysystemsoundwithcompletion(_:_:))
 
-The enum selection exposes 358 numeric values across 54 complete families
+The initial enum selection exposed 358 numeric values across 54 complete families
 from the pinned Apple DocC snapshot. The numeric witnesses are the
 independently authored PyObjC API tests and the .NET Apple bindings.
 The projection preserves combinable option types in C++ and guards
@@ -70,6 +70,23 @@ same pinned public bindings supplying the rest. The PDF SHA-256 is
 Each case uses the spelling and group from the pinned macOS DocC snapshot.
 
 - [Apple Core Audio legacy reference](https://leopard-adc.pepas.com/documentation/MusicAudio/Reference/CoreAudio/CoreAudio.pdf)
+
+The additional AudioToolbox projection covers 82 cases in 22 named enum
+and options families and 136 anonymous constants. The Objective-C DocC
+declarations supply the named types and storage widths. Swift DocC
+distinguishes the option sets. The pinned .NET bindings supply the
+mixer, file, converter, and music sequence values, including the raw
+flags passed by the stream parser and returned by the seeker. They also
+supply the macOS introductions for the audio mix style and
+personalized HRTF values. The public legacy Core Audio
+reference supplies audio unit parameter and property values. Apple's
+CAF specification supplies file flags, marker types, and SMPTE
+timecode constants. The annotated numeric table identifies the source
+for each group.
+
+- [Pinned .NET AudioUnit enums](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/AudioUnit/AUEnums.cs)
+- [Pinned .NET AudioToolbox bindings](https://github.com/dotnet/macios/tree/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/AudioToolbox)
+- [Apple CAF specification](https://developer.apple.com/library/archive/documentation/MusicAudio/Reference/CAFSpec/CAF_spec/CAF_spec.html)
 
 The audio unit projection reads the pinned DocC declarations for the two MIDI
 output block typedefs, the audio unit and parameter class hierarchy and the members listed by that hierarchy.
