@@ -8,7 +8,7 @@
 
 #ifdef __OBJC__
 #import <QuartzCore/CALayer.h>
-@class NSApplication, NSButton, NSEvent, NSGraphicsContext, NSImageRep, NSScreen, NSWindow;
+@class NSApplication, NSButton, NSEvent, NSGraphicsContext, NSImageRep, NSPasteboard, NSScreen, NSWindow;
 
 typedef NSInteger NSApplicationActivationPolicy;
 typedef NSInteger NSLineBreakMode;
@@ -23,6 +23,7 @@ typedef NSUInteger NSWindowCollectionBehavior;
 typedef NSUInteger NSWindowStyleMask;
 typedef CGFloat NSFontWeight;
 typedef NSString *NSAppearanceName;
+typedef NSString *NSImageName;
 
 enum {
     NSApplicationActivationPolicyRegular = 0,
@@ -246,4 +247,6 @@ enum {
 @property (copy) NSString *title;
 @property (readonly, getter=isVisible) BOOL visible;
 @end
+
+#include <AppKit/DocCExterns.h>
 #endif
