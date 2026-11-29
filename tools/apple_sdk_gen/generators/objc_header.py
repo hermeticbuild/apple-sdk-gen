@@ -10,6 +10,10 @@ from ..models.availability import availability_macro, deprecated_macro
 from ..models.symbol import Declaration, Symbol
 from ..models.types import SymbolKind, TokenKind
 from ..supplements.enum_values import CORE_GRAPHICS_CONSTANT_INITIALIZERS, get_case_value, is_options_enum
+from ..supplements.native_framework_enum_values import (
+    USER_NOTIFICATIONS_CONSTANT_INITIALIZERS,
+    USER_NOTIFICATIONS_OPTIONS_ENUMS,
+)
 from ..supplements.inline_functions import INLINE_FUNCTIONS
 from ..supplements.metal import METAL_CONSTANT_INITIALIZERS, METAL_RECORDS
 
@@ -710,7 +714,10 @@ def _render_symbol_declaration(sym: Symbol, objc_string_types: set[str]) -> str 
 
     initializer = ""
     if sym.kind == SymbolKind.VAR and decl_text.startswith("static const ") and "=" not in decl_text:
-        values = METAL_CONSTANT_INITIALIZERS if sym.framework == "Metal" else CORE_GRAPHICS_CONSTANT_INITIALIZERS
+        values = {
+            "Metal": METAL_CONSTANT_INITIALIZERS,
+            "UserNotifications": USER_NOTIFICATIONS_CONSTANT_INITIALIZERS,
+        }.get(sym.framework, CORE_GRAPHICS_CONSTANT_INITIALIZERS)
         value = values.get(sym.objc_name)
         if value is not None:
             initializer = f" = {value}"
@@ -813,7 +820,7 @@ def _render_enum_definition(
 
     header = placeholder[1].rstrip() if placeholder else decl_text.rstrip(";").rstrip()
     alias = f" {placeholder[2]}" if placeholder else ""
-    tag = re.fullmatch(r"enum\s+([A-Za-z_]\w*)(?:\s*:[^{}]+)?", header)
+    tag = re.fullmatch(r"enum\s+([A-Za-z_]\w*)(?:\s*:\s*([^{}]+))?", header)
     typedef = f"\ntypedef enum {tag[1]} {tag[1]}{suffix};" if tag else ""
     bitmap_flags = bool(tag and tag[1] == "CGBitmapInfo")
     if bitmap_flags:
@@ -877,6 +884,23 @@ def _render_enum_definition(
         if opaque:
             return f"enum{suffix} {opaque[1]} : {opaque[2]};\ntypedef enum {opaque[1]}{alias}{suffix};"
         return None
+    if tag and tag[2] and tag[1] in USER_NOTIFICATIONS_OPTIONS_ENUMS:
+        # Like NS_OPTIONS, C++ uses the integer type for bitwise combinations.
+        abi_type = tag[2]
+        availability = f" {avail}" if avail else ""
+        return "\n".join([
+            "#ifdef __cplusplus",
+            f"typedef {abi_type} {tag[1]}{availability};",
+            f"enum{availability} : {abi_type} {{",
+            "#else",
+            f"{header} {{",
+            "#endif",
+            *case_lines,
+            "};",
+            "#ifndef __cplusplus",
+            typedef.lstrip(),
+            "#endif",
+        ])
     lines = [f"{header} {{"]
     lines.extend(case_lines)
     lines.append(f"}}{alias}{suffix};{typedef}")
