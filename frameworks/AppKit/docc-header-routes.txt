@@ -197,3 +197,4 @@ NSVisualEffectView
 NSWindowController
 NSWindowRestoration
 NSWorkspace
+NSWritingToolsCoordinator
