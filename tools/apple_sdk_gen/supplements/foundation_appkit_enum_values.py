@@ -5,14 +5,6 @@ GNUstep AppKit: https://github.com/gnustep/libs-gui/tree/af9ee9812aaef80a00645b3
 .NET bindings: https://github.com/dotnet/macios/tree/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src
 """
 
-# macOS introductions of cases added after their parent enums, from the
-# Objective-C variant of the respective pinned AppKit DocC pages.
-APPKIT_ENUM_CASE_INTRODUCTIONS = {
-    "NSBezelStyleAutomatic": "14.0",  # NSButton/BezelStyle/automatic
-    "NSBezelStyleGlass": "26.0",  # NSButton/BezelStyle/glass
-    "NSControlSizeExtraLarge": "26.0",  # NSControl/ControlSize/extraLarge
-}
-
 FOUNDATION_APPKIT_ENUM_VALUES: dict[str, str] = {
     # NSAttributedStringMarkdownInterpretedSyntax (.NET Foundation/Enums.cs)
     "NSAttributedStringMarkdownInterpretedSyntaxFull": "0",

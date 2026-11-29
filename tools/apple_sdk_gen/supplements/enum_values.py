@@ -510,6 +510,16 @@ CORE_GRAPHICS_CONSTANT_INITIALIZERS = {
 }
 
 
+# macOS introductions of cases added after their enum type, from the
+# Objective-C variants of the respective pinned DocC pages.
+ENUM_CASE_MACOS_INTRODUCTIONS = {
+    "NSBezelStyleAutomatic": "14.0",  # AppKit NSButton/BezelStyle/automatic
+    "NSBezelStyleGlass": "26.0",  # AppKit NSButton/BezelStyle/glass
+    "NSCompositeAttributeType": "14.0",  # CoreData NSAttributeType/compositeAttributeType
+    "NSControlSizeExtraLarge": "26.0",  # AppKit NSControl/ControlSize/extraLarge
+}
+
+
 def get_case_value(case_name: str) -> str | None:
     """Look up the numeric value for a known enum case."""
     return KNOWN_ENUM_VALUES.get(case_name) or FOUNDATION_APPKIT_ENUM_VALUES.get(case_name)
