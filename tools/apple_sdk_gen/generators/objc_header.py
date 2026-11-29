@@ -25,6 +25,7 @@ from ..supplements.inline_functions import INLINE_FUNCTIONS
 from ..supplements.metal import METAL_CONSTANT_INITIALIZERS, METAL_RECORDS
 from ..supplements.metal_enum_values import METAL_ENUM_VALUES, METAL_OPTIONS_ENUMS
 from ..supplements.modelio_enum_values import MODEL_IO_ENUM_VALUES
+from ..supplements.native_externs import NATIVE_EXTERN_PATHS
 from ..supplements.test_backed_enum_values import (
     AVFAUDIO_SESSION_ENUMS,
     TEST_BACKED_ANONYMOUS_ENUMS,
@@ -494,6 +495,11 @@ def generate_umbrella_header(
     if forward_classes or forward_protocols:
         lines.extend(("#endif", ""))
 
+    if framework_name == "CoreGraphics" and any(sym.objc_name == "CGDisplayIOServicePort" for sym in groups["func"]):
+        # io_object_t also comes from XNU's public device types headers.
+        # https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/iokit/IOKit/IOTypes.h
+        lines.extend(("typedef io_object_t io_service_t;", ""))
+
     anonymous_values = _ANONYMOUS_ENUM_VALUES.get(framework_name, {})
     tested_groups = TEST_BACKED_ANONYMOUS_ENUMS.get(framework_name, ())
     tested_values = TEST_BACKED_ENUM_VALUES.get(framework_name, {})
@@ -674,6 +680,9 @@ def _collect_dependencies(
             ):
                 imports.add("simd/simd.h")
                 continue
+            if framework_name == "CoreGraphics" and token.precise_identifier == "c:@T@io_service_t":
+                imports.add("device/device_types.h")
+                continue
             header = _C_TYPE_HEADERS.get(token.precise_identifier)
             if header and (module.casefold() in {"kernel", "driverkit"} or
                            token.precise_identifier in {"c:@T@mach_port_t", "c:@T@CFMachPortRef", "c:@S@sockaddr"}):
@@ -774,6 +783,15 @@ def _render_symbol_declaration(sym: Symbol, objc_string_types: set[str]) -> str 
             lambda match: f"{match[1]} {match[3]}{match[2].rstrip()}{match[4]}",
             decl_text,
         )
+
+    if sym.kind == SymbolKind.FUNC and sym.usr in NATIVE_EXTERN_PATHS.get(sym.framework, {}).values():
+        # Reviewed DocC declarations can omit extern and glue a typedef return
+        # type to the function name.
+        name = sym.objc_name
+        decl_text = re.sub(rf"(?<=\w){re.escape(name)}(?=\()", f" {name}", decl_text, count=1)
+        if not decl_text.startswith("extern "):
+            decl_text = "extern " + decl_text
+        decl_text = decl_text.replace(f"{name}()", f"{name}(void)", 1)
 
     if sym.framework == "CoreGraphics" and sym.objc_name == "CGDisplayReconfigurationCallBack":
         # The callback uses the option typedef, which is an integer in C++.
