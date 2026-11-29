@@ -54,6 +54,8 @@ Stage Cocoa and its dependency profiles by adding `Cocoa` to `FRAMEWORKS`.
 Pass `OBJC4_INSTALL` as the pinned Objective-C runtime header installation,
 `FOUNDATION_TBD` as the generated Foundation stub, and `COCOA_FRAMEWORK`
 as the generated Cocoa bundle from the same SDK tree.
+Set `GENERATED_FRAMEWORKS` to that tree's `System/Library/Frameworks`
+directory for Foundation's selected extern declarations.
 The package notes describe the selected public declarations and provenance.
 
 The Foundation probe exercises strings, an `NSRange` return value,
