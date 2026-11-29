@@ -47,5 +47,5 @@ function types. Their public DocC declarations omit that annotation.
 
 The network connection policy and Universal MIDI Packet protocol options
 retain their Objective-C boundary. Their values follow the pinned PyObjC
-CoreMIDI tests. The protocol option mask uses the documented `MIDIUInteger4`
-alias, also exposed to C clients.
+CoreMIDI tests. The protocol option mask and `MIDIChannelNumber` use the
+documented `MIDIUInteger4` alias. Both scalar aliases are exposed to C clients.
