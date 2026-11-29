@@ -31,6 +31,15 @@ AVFAUDIO_SESSION_ROUTE_TYPES = frozenset({
 })
 
 
+# Objective-C-only on macOS in the AVAudioSession category, mode and port
+# DocC pages. These aliases belong to the umbrella rather than the route header.
+AVFAUDIO_SESSION_STRING_TYPES = frozenset({
+    "AVAudioSessionCategory",
+    "AVAudioSessionMode",
+    "AVAudioSessionPort",
+})
+
+
 def tbd_targets_for_platform(platform_key: str) -> list[str]:
     cfg = PLATFORM_CONFIGS[platform_key]
     return [f"{triple.split('-', 1)[0]}-{platform_key}" for triple in cfg.target_triples]

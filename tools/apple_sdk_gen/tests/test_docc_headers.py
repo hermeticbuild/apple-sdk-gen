@@ -898,6 +898,36 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(symbol.usr, "c:@F@Fixture")
 
+    async def test_avfaudio_session_string_types_use_only_reviewed_native_availability(self):
+        names = ("AVAudioSessionCategory", "AVAudioSessionMode", "AVAudioSessionPort")
+        unrelated = "AVAudioSessionUnreviewed"
+        fixtures = {}
+        for name in (*names, unrelated):
+            alias = page(name, "struct", declaration(f"typedef NSString * {name};", "iOS", "macOS"))
+            alias["metadata"]["platforms"] = [{"name": "iOS"}]
+            alias["variantOverrides"] = [{
+                "traits": [{"interfaceLanguage": "occ"}],
+                "patch": [
+                    {"op": "replace", "path": "/metadata/externalID", "value": f"c:@T@{name}"},
+                    {"op": "replace", "path": "/metadata/symbolKind", "value": "typealias"},
+                    {"op": "replace", "path": "/metadata/platforms", "value": [{"name": "macOS"}]},
+                ],
+            }]
+            fixtures[name] = alias
+        docc = DocC(fixtures)
+        symbols = [await parse_symbol(docc, name, "AVFAudio") for name in fixtures]
+        macos = [symbol for symbol in symbols if is_available(symbol, PlatformName.MACOS, "26.5")]
+        self.assertEqual([symbol.usr for symbol in macos], [f"c:@T@{name}" for name in names])
+
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.5", {"AVFAudio": macos})
+            headers = sdk / "System/Library/Frameworks/AVFAudio.framework/Headers"
+            umbrella = (headers / "AVFAudio.h").read_text()
+            for name in names:
+                self.assertIn(f"typedef NSString * {name};", umbrella)
+            self.assertNotIn(unrelated, umbrella)
+            self.assertFalse((headers / "AVAudioSessionRoute.h").exists())
+
     async def test_avfaudio_route_typedef_uses_its_native_objective_c_platforms(self):
         alias = page("AVAudioSession.Location", "struct",
                      declaration("typedef NSString * AVAudioSessionLocation;", "iOS", "macOS"))
