@@ -29,3 +29,21 @@ API_AVAILABLE(macos(15.0))
             project(source, "Missing\n")
         with self.assertRaisesRegex(ValueError, "missing source members of Mapping: .missing"):
             project(source, "Mapping .missing\n")
+
+    def test_restores_type_parameters_and_root_classes(self):
+        source = """@interface Base : NSObject
+@property (copy) void (^handler)(void);
+@end
+@interface Derived : Base
+@end
+@interface Proxy
+@end
+"""
+        output = project(source, """Base params=+Item .handler
+Derived params=Item parent=Item
+Proxy root <NSObject>
+""")
+        self.assertIn("@interface Base<__covariant Item> : NSObject", output)
+        self.assertIn("@interface Derived<Item> : Base<Item>", output)
+        self.assertIn("__attribute__((objc_root_class))\n@interface Proxy <NSObject>", output)
+        self.assertNotIn("handler", output)

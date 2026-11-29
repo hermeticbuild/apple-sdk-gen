@@ -1,7 +1,8 @@
 """Project reviewed Objective-C interface definitions from a DocC umbrella.
 
-Each manifest row lists a class, optional source-backed <Protocol> tokens,
-and the +selectors, -selectors, or .properties to omit from its definition.
+Each manifest row lists a class and the +selectors, -selectors, or .properties
+to omit. Source-backed additions may specify <Protocol>, root, or generic
+parameters as params=Type,+CovariantType and parent=Type.
 """
 
 from pathlib import Path
@@ -11,16 +12,20 @@ import sys
 
 INTERFACE = re.compile(
     r"^((?:(?:API_AVAILABLE|API_DEPRECATED|API_UNAVAILABLE)[^\n]+\n)?)"
-    r"(@interface ([A-Za-z_]\w*)\s*:[^\n]+)\n(.*?)^@end$", re.M | re.S,
+    r"(@interface ([A-Za-z_]\w*)[^;\n]*)\n(.*?)^@end$", re.M | re.S,
 )
 PROTOCOL_TOKEN = re.compile(r"<([A-Za-z_]\w*)>")
 HEADING_PROTOCOLS = re.compile(r"\s+<([^<>]+)>$")
+BLOCK_PROPERTY = re.compile(r"\(\^\s*([A-Za-z_]\w*)\)")
+GENERIC_PARAMETER = re.compile(r"([+-]?)([A-Za-z_]\w*)")
 
 
 def member_key(line: str) -> str:
     declaration = re.split(r"\s+(?:API_|__attribute__|NS_SWIFT_)", line.strip().rstrip(";"), maxsplit=1)[0]
     if declaration.startswith("@property "):
-        return "." + re.search(r"\b([A-Za-z_]\w*)$", declaration)[1]
+        name = BLOCK_PROPERTY.search(declaration) or re.search(r"\b([A-Za-z_]\w*)$", declaration)
+        if name:
+            return "." + name[1]
     if not declaration.startswith(("+ (", "- (")):
         raise ValueError(f"unexpected interface member: {line}")
     pieces = re.findall(r"\b(\w+):\s*\(", declaration)
@@ -38,6 +43,28 @@ def add_conformances(declaration: str, protocols: list[str]) -> str:
     return f"{declaration} <{', '.join(dict.fromkeys(protocols))}>"
 
 
+def add_type_parameters(declaration: str, name: str, own: str, parent: str) -> str:
+    if own:
+        parameters = []
+        for token in own.split(","):
+            if not (match := GENERIC_PARAMETER.fullmatch(token)):
+                raise ValueError(f"invalid generic parameter of {name}: {token}")
+            variance = {"": "", "+": "__covariant ", "-": "__contravariant "}[match[1]]
+            parameters.append(variance + match[2])
+        declaration = declaration.replace(f"@interface {name}", f"@interface {name}<{', '.join(parameters)}>", 1)
+    if parent:
+        arguments = parent.split(",")
+        if not own or not all(re.fullmatch(r"[A-Za-z_]\w*", arg) for arg in arguments):
+            raise ValueError(f"invalid generic superclass arguments of {name}: {parent}")
+        declaration, replacements = re.subn(
+            r"(:\s*[A-Za-z_]\w*)(?=\s|$)",
+            lambda match: f"{match[1]}<{', '.join(arguments)}>", declaration, count=1,
+        )
+        if not replacements:
+            raise ValueError(f"missing non-parameterized superclass of {name}")
+    return declaration
+
+
 def project(source: str, selection: str) -> str:
     rows = [line.split() for line in selection.splitlines() if line.strip()]
     names = [row[0] for row in rows]
@@ -51,9 +78,18 @@ def project(source: str, selection: str) -> str:
             continue
         excluded = set()
         protocols = []
+        own = parent = ""
         for token in selections.pop(name):
             if match := PROTOCOL_TOKEN.fullmatch(token):
                 protocols.append(match[1])
+            elif token == "root":
+                if ":" in declaration:
+                    raise ValueError(f"{name} has a superclass")
+                attributes += "__attribute__((objc_root_class))\n"
+            elif token.startswith("params="):
+                own = token.removeprefix("params=")
+            elif token.startswith("parent="):
+                parent = token.removeprefix("parent=")
             else:
                 excluded.add(token)
         members = []
@@ -65,6 +101,7 @@ def project(source: str, selection: str) -> str:
                 members.append(line)
         if missing := excluded - seen:
             raise ValueError(f"missing source members of {name}: {', '.join(sorted(missing))}")
+        declaration = add_type_parameters(declaration, name, own, parent)
         projected.append("\n".join([attributes + add_conformances(declaration, protocols), *members, "@end"]))
 
     if selections:
