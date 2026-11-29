@@ -97,3 +97,11 @@ class DocCExternsTest(TestCase):
                 self.header.write_text(f"extern int Calculate({parameters});\n")
                 with self.assertRaisesRegex(ValueError, "expected one empty block parameter list for Calculate"):
                     project(self.header, self.selection, void_block_prototypes=["Calculate"])
+
+    def test_guards_only_declarations_that_use_blocks(self):
+        declaration = "extern int Calculate(int value, void (^complete)(int result));"
+        self.header.write_text(f"{declaration}\nextern int DefaultValue;\n")
+
+        generated = project(self.header, self.selection)
+
+        self.assertIn(f"#ifdef __BLOCKS__\n{declaration}\n#endif\nextern int DefaultValue;", generated)

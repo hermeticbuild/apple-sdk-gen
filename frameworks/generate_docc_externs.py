@@ -66,6 +66,15 @@ def project(header: Path, selection: Path, string_aliases=(), c_aliases=(),
             raise ValueError(f"{header}: expected one empty block parameter list for {name}")
         declarations[name][0] = replacement + line[len(declarator):]
 
+    externs = []
+    for name in names:
+        line = declarations[name][0]
+        declarator = ATTRIBUTES.split(line[:-1], maxsplit=1)[0]
+        if "(^" in declarator:
+            externs.extend(["#ifdef __BLOCKS__", line, "#endif"])
+        else:
+            externs.append(line)
+
     return "\n".join([
         "/* Generated from the pinned DocC snapshot. */",
         "#pragma once",
@@ -76,7 +85,7 @@ def project(header: Path, selection: Path, string_aliases=(), c_aliases=(),
         'extern "C" {',
         "#endif",
         "",
-        *(declarations[name][0] for name in names),
+        *externs,
         "",
         "#ifdef __cplusplus",
         "}",
