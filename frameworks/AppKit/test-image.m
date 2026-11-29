@@ -15,7 +15,11 @@ int main(void) {
         image.cacheMode = NSImageCacheNever;
         image.capInsets = (NSEdgeInsets){1, 2, 3, 4};
         NSEdgeInsets insets = image.capInsets;
+        NSShadow *shadow = [[NSShadow alloc] init];
+        shadow.shadowOffset = (NSSize){4, 5};
+        NSSize offset = shadow.shadowOffset;
         return !image.isTemplate || image.cacheMode != NSImageCacheNever ||
-            insets.top != 1 || insets.left != 2 || insets.bottom != 3 || insets.right != 4;
+            insets.top != 1 || insets.left != 2 || insets.bottom != 3 || insets.right != 4 ||
+            offset.width != 4 || offset.height != 5;
     }
 }

@@ -1,0 +1,288 @@
+NSATSTypesetter -getGlyphsInRange:glyphs:characterIndexes:glyphInscriptions:elasticBits: -textTabForGlyphLocation:writingDirection:maxLocation: .typesetterBehavior
+NSAccessibilityCustomAction -initWithName:handler: .handler
+NSAccessibilityCustomRotor
+NSAccessibilityCustomRotorItemResult -initWithItemLoadingToken:customLabel: .itemLoadingToken
+NSAccessibilityCustomRotorSearchParameters
+NSAccessibilityElement
+NSActionCell
+NSAdaptiveImageGlyph <NSCopying> <NSSecureCoding>
+NSAlignmentFeedbackFilter .inputEventMask
+NSAnimation <NSCoding> <NSCopying>
+NSAnimationContext +runAnimationGroup:completionHandler: .completionHandler
+NSAppearance <NSSecureCoding> -bestMatchFromAppearancesWithNames: -performAsCurrentDrawingAppearance:
+NSArrayController
+NSBackgroundExtensionView
+NSBezierPath <NSCopying> <NSSecureCoding> -appendBezierPathWithPoints:count: -elementAtIndex: -elementAtIndex:associatedPoints: -setAssociatedPoints:atIndex: .CGPath
+NSBindingSelectionMarker <NSCopying>
+NSBox .contentView
+NSBrowser +removeSavedColumnsWithAutosaveName: -setDraggingSourceOperationMask:forLocal: .columnsAutosaveName
+NSBrowserCell
+NSButton -setButtonType: .imagePosition .keyEquivalentModifierMask .state
+NSButtonCell -setButtonType: .imagePosition .keyEquivalentModifierMask
+NSButtonTouchBarItem
+NSCIImageRep
+NSCachedImageRep
+NSClickGestureRecognizer <NSCoding>
+NSClipView -constrainScrollPoint: .copiesOnScroll .documentView
+NSCollectionLayoutAnchor <NSCopying> +layoutAnchorWithEdges: +layoutAnchorWithEdges:absoluteOffset: +layoutAnchorWithEdges:fractionalOffset: .edges
+NSCollectionLayoutBoundarySupplementaryItem <NSCopying> +boundarySupplementaryItemWithLayoutSize:elementKind:alignment: +boundarySupplementaryItemWithLayoutSize:elementKind:alignment:absoluteOffset: .alignment
+NSCollectionLayoutDecorationItem <NSCopying>
+NSCollectionLayoutDimension <NSCopying>
+NSCollectionLayoutEdgeSpacing <NSCopying>
+NSCollectionLayoutGroup <NSCopying> +customGroupWithLayoutSize:itemProvider:
+NSCollectionLayoutGroupCustomItem <NSCopying>
+NSCollectionLayoutItem <NSCopying> .contentInsets
+NSCollectionLayoutSection <NSCopying> .contentInsets .orthogonalScrollingBehavior .visibleItemsInvalidationHandler
+NSCollectionLayoutSize <NSCopying>
+NSCollectionLayoutSpacing <NSCopying>
+NSCollectionLayoutSupplementaryItem <NSCopying>
+NSCollectionView -makeItemWithIdentifier:forIndexPath: -makeSupplementaryViewOfKind:withIdentifier:forIndexPath: -performBatchUpdates:completionHandler: -setDraggingSourceOperationMask:forLocal: .collectionViewLayout
+NSCollectionViewCompositionalLayout -initWithSectionProvider: -initWithSectionProvider:configuration:
+NSCollectionViewCompositionalLayoutConfiguration <NSCopying>
+NSCollectionViewFlowLayout
+NSCollectionViewFlowLayoutInvalidationContext
+NSCollectionViewGridLayout
+NSCollectionViewItem <NSCopying>
+NSCollectionViewLayout <NSCoding>
+NSCollectionViewLayoutAttributes <NSCopying>
+NSCollectionViewLayoutInvalidationContext .invalidatedDecorationIndexPaths .invalidatedSupplementaryIndexPaths
+NSCollectionViewTransitionLayout -updateValue:forAnimatedKey: -valueForAnimatedKey:
+NSCollectionViewUpdateItem
+NSColorList <NSSecureCoding> .allKeys
+NSColorPanel +setPickerMask:
+NSColorPicker
+NSColorPickerTouchBarItem
+NSColorSampler
+NSColorSpace <NSSecureCoding> +availableColorSpacesWithModel: .colorSpaceModel
+NSColorWell
+NSComboBox
+NSComboBoxCell
+NSComboButton .style
+NSController <NSCoding>
+NSCursor <NSSecureCoding> +columnResizeCursorInDirections: +frameResizeCursorFromPosition:inDirections: +rowResizeCursorInDirections:
+NSCustomImageRep .drawingHandler
+NSCustomTouchBarItem .view .viewController
+NSDataAsset <NSCopying> -initWithName: -initWithName:bundle: .name
+NSDatePicker .datePickerElements
+NSDatePickerCell .datePickerElements
+NSDictionaryController .arrangedObjects
+NSDictionaryControllerKeyValuePair
+NSDockTile
+NSDocument -canAsynchronouslyWriteToURL:ofType:forSaveOperation: -changeCountTokenForSaveOperation: -continueActivityUsingBlock: -continueAsynchronousWorkOnMainThreadUsingBlock: -duplicateAndReturnError: -fileAttributesToWriteToURL:ofType:forSaveOperation:originalContentsURL:error: -fileNameExtensionForType:saveOperation: -performActivityWithSynchronousWaiting:usingBlock: -performAsynchronousFileAccessUsingBlock: -performSynchronousFileAccessUsingBlock: -presentedItemDidChangeUbiquityAttributes: -relinquishPresentedItemToReader: -relinquishPresentedItemToWriter: -runModalSavePanelForSaveOperation:delegate:didSaveSelector:contextInfo: -saveToURL:ofType:forSaveOperation:completionHandler: -saveToURL:ofType:forSaveOperation:delegate:didSaveSelector:contextInfo: -stopBrowsingVersionsWithCompletionHandler: -updateChangeCount: -updateChangeCountWithToken:forSaveOperation: -writableTypesForSaveOperation: -writeSafelyToURL:ofType:forSaveOperation:error: -writeToURL:ofType:forSaveOperation:originalContentsURL:error: .observedPresentedItemUbiquityAttributes
+NSDocumentController <NSCoding> -documentForURL: -documentForWindow: -duplicateDocumentWithContentsOfURL:copying:displayName:error: -makeDocumentForURL:withContentsOfURL:ofType:error: -makeDocumentWithContentsOfURL:ofType:error: -makeUntitledDocumentOfType:error: -openUntitledDocumentAndDisplay:error: .currentDocument .sharedDocumentController
+NSDraggingImageComponent
+NSDraggingItem .imageComponentsProvider
+NSDraggingSession -enumerateDraggingItemsWithOptions:forView:classes:searchOptions:usingBlock:
+NSDrawer -initWithContentSize:preferredEdge: -openOnEdge: .edge .preferredEdge
+NSEPSImageRep
+NSFilePromiseProvider
+NSFilePromiseReceiver
+NSFont <NSCopying> <NSSecureCoding> +preferredFontForTextStyle:options: +systemFontOfSize:weight:width: -getAdvancements:forGlyphs:count: -getAdvancements:forPackedGlyphs:length: -getBoundingRects:forGlyphs:count:
+NSFontAssetRequest
+NSFontCollection <NSCoding> <NSCopying> <NSMutableCopying> -matchingDescriptorsForFamily:options: -matchingDescriptorsWithOptions: .allFontCollectionNames
+NSFontDescriptor <NSCopying> <NSSecureCoding> +preferredFontDescriptorForTextStyle:options: -fontDescriptorWithSymbolicTraits: .symbolicTraits
+NSFontManager .currentFontAction
+NSFontPanel
+NSForm -setTextBaseWritingDirection: -setTitleBaseWritingDirection:
+NSFormCell .titleBaseWritingDirection
+NSGestureRecognizer <NSCoding> .allowedTouchTypes .modifierFlags .state
+NSGlassEffectContainerView .contentView
+NSGlassEffectView .contentView .style
+NSGlyphGenerator
+NSGlyphInfo <NSCopying> <NSSecureCoding>
+NSGradient <NSCopying> <NSSecureCoding> -initWithColorsAndLocations:
+NSGridCell <NSCoding> .contentView
+NSGridColumn <NSCoding>
+NSGridRow <NSCoding>
+NSGridView
+NSGroupTouchBarItem
+NSHapticFeedbackManager
+NSHelpManager -findString:inBook: -openHelpAnchor:inBook:
+NSImageCell <NSCoding> <NSCopying>
+NSImageSymbolConfiguration
+NSImageView
+NSInputManager
+NSInputServer
+NSItemBadge
+NSLayoutConstraint
+NSLayoutGuide <NSCoding>
+NSLayoutManager <NSSecureCoding> -drawStrikethroughForGlyphRange:strikethroughType:baselineOffset:lineFragmentRect:lineFragmentGlyphRange:containerOrigin: -drawUnderlineForGlyphRange:underlineType:baselineOffset:lineFragmentRect:lineFragmentGlyphRange:containerOrigin: -getGlyphsInRange:glyphs:properties:characterIndexes:bidiLevels: -propertyForGlyphAtIndex: -rulerAccessoryViewForTextView:paragraphStyle:ruler:enabled: -setGlyphs:properties:characterIndexes:font:forGlyphRange: -showCGGlyphs:positions:count:font:textMatrix:attributes:inContext: -strikethroughGlyphRange:strikethroughType:lineFragmentRect:lineFragmentGlyphRange:containerOrigin: -underlineGlyphRange:underlineType:lineFragmentRect:lineFragmentGlyphRange:containerOrigin: .typesetter .typesetterBehavior
+NSLevelIndicator .levelIndicatorStyle .tickMarkPosition
+NSLevelIndicatorCell -initWithLevelIndicatorStyle: .levelIndicatorStyle .tickMarkPosition
+NSMagnificationGestureRecognizer
+NSMatrix -cellAtRow:column: -cellWithTag: -selectTextAtRow:column: -sortUsingFunction:context: .keyCell .prototype .selectedCell
+NSMediaLibraryBrowserController .mediaLibraries
+NSMenu <NSCoding> <NSCopying> .propertiesToUpdate
+NSMenuItem <NSCoding> <NSCopying> .keyEquivalentModifierMask .state
+NSMenuItemBadge <NSCopying>
+NSMenuItemCell
+NSMenuToolbarItem
+NSMovie <NSCoding> -QTMovie -initWithMovie:
+NSMutableFontCollection
+NSMutableParagraphStyle .alignment .baseWritingDirection .headerLevel .lineBreakMode .lineBreakStrategy .textBlocks .tighteningFactorForTruncation
+NSNib <NSCoding>
+NSObjectController
+NSOpenGLContext -copyAttributesFromContext:withMask: -createTexture:fromView:internalFormat: -getValues:forParameter: -initWithCGLContextObj: -pixelBufferCubeMapFace -pixelBufferMipMapLevel -setOffScreen:width:height:rowbytes: -setPixelBuffer:cubeMapFace:mipMapLevel:currentVirtualScreen: -setTextureImageToPixelBuffer:colorBuffer: -setValues:forParameter: .CGLContextObj .currentVirtualScreen
+NSOpenGLPixelBuffer -initWithCGLPBufferObj: -initWithTextureTarget:textureInternalFormat:textureMaxMipMapLevel:pixelsWide:pixelsHigh: .CGLPBufferObj .pixelsHigh .pixelsWide .textureInternalFormat .textureMaxMipMapLevel .textureTarget
+NSOpenGLPixelFormat <NSCoding> -getValues:forAttribute:forVirtualScreen: -initWithAttributes: -initWithCGLPixelFormatObj: .CGLPixelFormatObj .numberOfVirtualScreens
+NSOpenGLView
+NSOpenPanel
+NSOutlineView
+NSPDFImageRep
+NSPDFInfo <NSCoding> <NSCopying>
+NSPDFPanel
+NSPICTImageRep
+NSPageController <NSCoding>
+NSPageLayout -beginSheetUsingPrintInfo:onWindow:completionHandler:
+NSPanGestureRecognizer <NSCoding>
+NSPanel
+NSParagraphStyle <NSCopying> <NSMutableCopying> <NSSecureCoding> +defaultWritingDirectionForLanguage: .alignment .baseWritingDirection .headerLevel .lineBreakMode .lineBreakStrategy .textBlocks .tighteningFactorForTruncation
+NSPasteboard -canReadObjectForClasses:options: -detectMetadataForTypes:completionHandler: -detectPatternsForPatterns:completionHandler: -detectValuesForPatterns:completionHandler: -prepareForNewContentsWithOptions: -readObjectsForClasses:options:
+NSPasteboardItem -detectMetadataForTypes:completionHandler: -detectPatternsForPatterns:completionHandler: -detectValuesForPatterns:completionHandler: .collaborationMetadata
+NSPathCell
+NSPathComponentCell
+NSPathControl -setDraggingSourceOperationMask:forLocal:
+NSPathControlItem
+NSPersistentDocument -writeToURL:ofType:forSaveOperation:originalContentsURL:error:
+NSPickerTouchBarItem +pickerTouchBarItemWithIdentifier:images:selectionMode:target:action: +pickerTouchBarItemWithIdentifier:labels:selectionMode:target:action: .controlRepresentation .selectionMode
+NSPopUpButton .preferredEdge
+NSPopUpButtonCell .preferredEdge
+NSPopover -showRelativeToRect:ofView:preferredEdge:
+NSPopoverTouchBarItem .collapsedRepresentation
+NSPredicateEditor
+NSPredicateEditorRowTemplate <NSCoding> <NSCopying> -initWithLeftExpressions:rightExpressionAttributeType:modifier:operators:options: .rightExpressionAttributeType
+NSPressGestureRecognizer <NSCoding>
+NSPressureConfiguration
+NSPreviewRepresentingActivityItem
+NSPrintInfo <NSCoding> <NSCopying> +sizeForPaperName: .horizontalPagination .paperName .printSettings .verticalPagination
+NSPrintOperation .pageOrder .preferredRenderingQuality
+NSPrintPanel .helpAnchor .options
+NSPrinter <NSCoding> <NSCopying> +printerWithType: -pageSizeForPaper: .deviceDescription .printerTypes .type
+NSProgressIndicator
+NSRotationGestureRecognizer
+NSRuleEditor
+NSRulerMarker <NSCoding> <NSCopying>
+NSRulerView
+NSRunningApplication .activationPolicy .currentApplication
+NSSavePanel
+NSScrollEdgeEffectStyle
+NSScrollView .documentView
+NSScroller
+NSScrubber -itemViewForItemAtIndex: -makeItemWithIdentifier:owner: -performSequentialBatchUpdates: .scrubberLayout
+NSScrubberArrangedView -applyLayoutAttributes:
+NSScrubberFlowLayout
+NSScrubberImageItemView
+NSScrubberItemView
+NSScrubberLayout <NSCoding> -layoutAttributesForItemAtIndex:
+NSScrubberLayoutAttributes <NSCopying>
+NSScrubberProportionalLayout
+NSScrubberSelectionStyle <NSCoding> -makeSelectionView
+NSScrubberSelectionView
+NSScrubberTextItemView
+NSSearchField .recentsAutosaveName
+NSSearchFieldCell .recentsAutosaveName
+NSSearchToolbarItem
+NSSecureTextField
+NSSecureTextFieldCell
+NSSegmentedCell
+NSSegmentedControl
+NSShadow <NSCopying> <NSSecureCoding> -initWithCoder:
+NSSharingCollaborationModeRestriction -initWithDisabledMode: -initWithDisabledMode:alertTitle:alertMessage: -initWithDisabledMode:alertTitle:alertMessage:alertDismissButtonTitle: -initWithDisabledMode:alertTitle:alertMessage:alertDismissButtonTitle:alertRecoverySuggestionButtonTitle:alertRecoverySuggestionButtonLaunchURL: .disabledMode
+NSSharingService -initWithTitle:image:alternateImage:handler:
+NSSharingServicePicker -showRelativeToRect:ofView:preferredEdge:
+NSSharingServicePickerToolbarItem
+NSSharingServicePickerTouchBarItem
+NSSliderAccessory <NSCoding>
+NSSliderAccessoryBehavior <NSCoding> <NSCopying>
+NSSliderCell .tickMarkPosition
+NSSliderTouchBarItem .valueAccessoryWidth
+NSSound <NSCopying> <NSSecureCoding> +soundNamed: -setName: .name .playbackDeviceIdentifier
+NSSpeechRecognizer
+NSSpeechSynthesizer +attributesForVoice: -addSpeechDictionary: -initWithVoice: -setVoice: -voice .availableVoices .defaultVoice
+NSSpellChecker -checkString:range:types:options:inSpellDocumentWithTag:orthography:wordCount: -menuForResult:string:options:atLocation:inView: -requestCandidatesForSelectedRange:inString:types:options:inSpellDocumentWithTag:completionHandler: -requestCheckingOfString:range:types:options:inSpellDocumentWithTag:completionHandler:
+NSSplitView .autosaveName
+NSSplitViewController
+NSSplitViewItem <NSCoding> .collapseBehavior
+NSSplitViewItemAccessoryViewController
+NSStackView -setVisibilityPriority:forView: -visibilityPriorityForView:
+NSStatusBar
+NSStatusBarButton
+NSStatusItem .action .autosaveName .target
+NSStepper
+NSStepperCell
+NSStepperTouchBarItem
+NSStoryboard +storyboardWithName:bundle: -instantiateControllerWithIdentifier: -instantiateControllerWithIdentifier:creator: -instantiateInitialControllerWithCreator:
+NSStoryboardSegue +segueWithIdentifier:source:destination:performHandler: -initWithIdentifier:source:destination: .identifier
+NSStringDrawingContext
+NSSwitch .state
+NSTabView
+NSTabViewController
+NSTabViewItem <NSCoding>
+NSTableCellView
+NSTableColumn <NSCoding> .headerCell
+NSTableHeaderCell
+NSTableHeaderView
+NSTableRowView .draggingDestinationFeedbackStyle
+NSTableView -enumerateAvailableRowViewsUsingBlock: -makeViewWithIdentifier:owner: -rowViewAtRow:makeIfNecessary: -setDraggingSourceOperationMask:forLocal: -viewAtColumn:row:makeIfNecessary: .autosaveName .draggingDestinationFeedbackStyle .registeredNibsByIdentifier
+NSTableViewRowAction <NSCopying>
+NSText .baseWritingDirection
+NSTextAlternatives <NSSecureCoding>
+NSTextAttachment <NSSecureCoding>
+NSTextAttachmentCell
+NSTextAttachmentViewProvider
+NSTextBlock <NSCopying> <NSSecureCoding> -borderColorForEdge: -initWithCoder: -setBorderColor:forEdge: -setContentWidth:type: -setValue:type:forDimension: -setWidth:type:forLayer: -setWidth:type:forLayer:edge: -valueForDimension: -valueTypeForDimension: -widthForLayer:edge: -widthValueTypeForLayer:edge: .contentWidthValueType .verticalAlignment
+NSTextCheckingController -checkTextInRange:types:options:
+NSTextContainer <NSSecureCoding> -lineFragmentRectForProposedRect:atIndex:writingDirection:remainingRect: -replaceLayoutManager: .exclusionPaths .layoutManager .lineBreakMode .textView
+NSTextContentManager <NSSecureCoding> -performEditingTransactionUsingBlock:
+NSTextContentStorage
+NSTextElement .parentElement
+NSTextFieldCell
+NSTextFinder <NSCoding>
+NSTextInputContext +localizedNameForInputSource: .keyboardInputSources .selectedKeyboardInputSource
+NSTextInsertionIndicator .automaticModeOptions
+NSTextLayoutFragment <NSSecureCoding> .state
+NSTextLayoutManager <NSSecureCoding> -enumerateTextLayoutFragmentsFromLocation:options:usingBlock: -enumerateTextSegmentsInRange:type:options:usingBlock:
+NSTextLineFragment <NSSecureCoding>
+NSTextList <NSCopying> <NSSecureCoding>
+NSTextListElement
+NSTextParagraph
+NSTextPreview
+NSTextRange
+NSTextSelection <NSSecureCoding> -initWithLocation:affinity: -initWithRange:affinity:granularity: -initWithRanges:affinity:granularity: .affinity .granularity
+NSTextSelectionNavigation -deletionRangesForTextSelection:direction:destination:allowsDecomposition: -destinationSelectionForTextSelection:direction:destination:extending:confined: -resolvedInsertionLocationForTextSelection:writingDirection: -textSelectionForSelectionGranularity:enclosingPoint:inContainerAtLocation: -textSelectionForSelectionGranularity:enclosingTextSelection: -textSelectionsInteractingAtPoint:inContainerAtLocation:anchors:modifiers:selecting:bounds:
+NSTextStorage <NSSecureCoding>
+NSTextTab <NSCoding> <NSCopying> <NSSecureCoding> -initWithTextAlignment:location:options: .alignment .options
+NSTextTable .layoutAlgorithm .numberOfColumns
+NSTextTableBlock -initWithCoder:
+NSTextView -checkTextInRange:types:options: -dragOperationForDraggingInfo:type: -handleTextCheckingResults:forRange:types:options:orthography:wordCount: -quickLookPreviewableItemsInRanges: -setBaseWritingDirection:range: -setLayoutOrientation: .allowedWritingToolsResultOptions .enabledTextCheckingTypes .writingToolsBehavior
+NSTextViewportLayoutController -renderingSurfaceForKey:
+NSTintConfiguration <NSCopying> <NSSecureCoding>
+NSTitlebarAccessoryViewController
+NSTokenField .tokenStyle
+NSTokenFieldCell .tokenStyle
+NSToolbar -initWithIdentifier: .identifier
+NSToolbarItem <NSCopying> .visibilityPriority
+NSToolbarItemGroup
+NSTouch <NSCopying> .identity .phase
+NSTouchBar <NSCoding> -itemForIdentifier: .customizationIdentifier
+NSTouchBarItem <NSCoding> .visibilityPriority
+NSTrackingArea <NSCoding> <NSCopying>
+NSTrackingSeparatorToolbarItem
+NSTreeController
+NSTreeNode
+NSTypesetter +sharedSystemTypesetterForBehavior: -actionForControlCharacterAtIndex: -getGlyphsInRange:glyphs:characterIndexes:glyphInscriptions:elasticBits:bidiLevels: -textTabForGlyphLocation:writingDirection:maxLocation: .defaultTypesetterBehavior .sharedSystemTypesetter .typesetterBehavior
+NSUserDefaultsController
+NSUserInterfaceCompressionOptions <NSCoding> <NSCopying>
+NSViewAnimation -initWithViewAnimations: .viewAnimations
+NSViewController -presentViewController:asPopoverRelativeToRect:ofView:preferredEdge:behavior: -presentViewController:asPopoverRelativeToRect:ofView:preferredEdge:behavior:hasFullSizeContent: -presentViewControllerInWidget: -transitionFromViewController:toViewController:options:completionHandler:
+NSViewLayoutRegion +marginsLayoutRegionWithCornerAdaptation: +safeAreaLayoutRegionWithCornerAdaptation:
+NSVisualEffectView .material
+NSWindowController .windowFrameAutosaveName
+NSWindowTab
+NSWindowTabGroup .identifier
+NSWorkspace -desktopImageOptionsForScreen: -setDesktopImageURL:forScreen:options:error:
+NSWorkspaceAuthorization
+NSWorkspaceOpenConfiguration
+NSWritingToolsCoordinator -updateRange:withText:reason:forContextWithIdentifier: .behavior .preferredBehavior .preferredResultOptions .resultOptions .state .view
+NSWritingToolsCoordinatorAnimationParameters .completionHandler
+NSWritingToolsCoordinatorContext

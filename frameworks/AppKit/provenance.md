@@ -151,3 +151,22 @@ and the extra-large control size comes from the pinned Objective-C DocC pages.
 
 - [Pinned GNUstep AppKit headers](https://github.com/gnustep/libs-gui/tree/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit)
 - [Pinned .NET AppKit bindings](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/AppKit/Enums.cs)
+
+## AppKit class definitions
+
+The [class selection](docc-interfaces.txt) projects public Objective-C
+interfaces from the pinned AppKit DocC umbrella. Objective-C DocC
+relationships establish conformances to protocols defined by Foundation.
+The selection excludes incomplete or incompatible declarations, including
+signatures that need unsupported dependencies. InstallAPI reads the
+generated interfaces as public headers so the AppKit stub exports the
+selected class symbols on the normal link path.
+
+Apple's CoreGraphics declarations supply the scalar glyph and opaque
+pointer types available in the standalone AppKit profile. AppKit's DocC
+declarations provide the string aliases, glyph and animation types. The
+layout priority uses the scalar type corroborated by GNUstep.
+
+- [Apple AppKit Objective-C documentation](https://developer.apple.com/documentation/appkit?language=objc)
+- [Apple CoreGraphics Objective-C documentation](https://developer.apple.com/documentation/coregraphics?language=objc)
+- [Pinned GNUstep NSLayoutConstraint header](https://github.com/gnustep/libs-gui/blob/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit/NSLayoutConstraint.h)
