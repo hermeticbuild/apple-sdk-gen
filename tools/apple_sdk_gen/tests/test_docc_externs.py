@@ -58,3 +58,20 @@ class DocCExternsTest(TestCase):
                       c_aliases=["Flags", "ChannelRef", "AudioRef"]))
         with self.assertRaisesRegex(ValueError, "Callback: 0"):
             project(self.header, self.selection, c_aliases=["Callback"])
+
+    def test_only_marks_reviewed_empty_parameter_lists_as_void(self):
+        self.selection.write_text("Calculate\nLegacy\n")
+        self.header.write_text("extern int Calculate() API_AVAILABLE(macos(14.0));\nextern int Legacy();\n")
+
+        generated = project(self.header, self.selection, void_prototypes=["Calculate"])
+
+        self.assertIn("extern int Calculate(void) API_AVAILABLE(macos(14.0));", generated)
+        self.assertIn("extern int Legacy();", generated)
+        with self.assertRaisesRegex(ValueError, "no declaration selected for Missing"):
+            project(self.header, self.selection, void_prototypes=["Missing"])
+
+    def test_rejects_void_prototype_selection_for_a_function_with_parameters(self):
+        self.selection.write_text("Calculate\n")
+        self.header.write_text("extern int Calculate(int value);\n")
+        with self.assertRaisesRegex(ValueError, "expected an empty parameter list for Calculate"):
+            project(self.header, self.selection, void_prototypes=["Calculate"])
