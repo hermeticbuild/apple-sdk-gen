@@ -1,7 +1,11 @@
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import tempfile
 import unittest
 
-from .__main__ import diff_rows
-from .headers import AST
+from .__main__ import bundle_path, composition_layers, diff_rows, raw_overlay
+from .headers import AST, path_owner
+from .scope import build
 
 
 class HeaderInventoryTests(unittest.TestCase):
@@ -22,6 +26,71 @@ class HeaderInventoryTests(unittest.TestCase):
         self.assertEqual([x["value"] for x in ast.rows["EnumDecl Mode"]["cases"]], [5, 6])
         self.assertEqual(ast.rows["class NSImage"]["header"], "NSImage.h")
         self.assertIn("NSImage -isTemplate", ast.rows)
+
+class NestedBundleTests(unittest.TestCase):
+    def test_parent_and_nested_raw_overlays_are_isolated(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            parent = bundle_path(root, "Parent")
+            child = bundle_path(root, "Parent/Leaf")
+            child.mkdir(parents=True)
+            with ThreadPoolExecutor(2) as pool:
+                parent_overlay = pool.submit(raw_overlay, root, "Parent", parent)
+                child_overlay = pool.submit(raw_overlay, root, "Parent/Leaf", child)
+                parent_link, child_link = parent_overlay.result(), child_overlay.result()
+            self.assertEqual(child_link.resolve(), child)
+            self.assertEqual(parent_link.resolve(), parent)
+            self.assertEqual(child_link.parent.parent.name, "Parent.framework")
+            self.assertFalse(child_link.parent.parent.is_symlink())
+            self.assertNotEqual(parent_link.parent, child_link.parent.parent.parent)
+
+    def test_parent_does_not_own_nested_headers_or_composition_layers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = Path(directory).resolve()
+            parent = bundle_path(sdk, "Parent")
+            framework_directory = parent / "Versions/A/Frameworks"
+            nested = framework_directory / "Leaf.framework"
+            nested_header = nested / "Headers/Leaf.h"
+            nested_header.parent.mkdir(parents=True)
+            parent_header = parent / "Headers/Parent.h"
+            parent_header.parent.mkdir()
+            (parent / "Frameworks").symlink_to("Versions/A/Frameworks")
+            nested_alias = bundle_path(sdk, "Parent/Leaf")
+            self.assertEqual(nested_alias.resolve(), nested)
+            self.assertIsNone(path_owner(parent)(str(nested_header)))
+            self.assertEqual(path_owner(nested_alias)(str(nested_header)), "Headers/Leaf.h")
+            composition = {"files": {parent_header.relative_to(sdk).as_posix(): {"layer": "parent"},
+                                     nested_header.relative_to(sdk).as_posix(): {"layer": "child"}}}
+            self.assertEqual(composition_layers(sdk, parent, composition), {"parent": 1})
+            self.assertEqual(composition_layers(sdk, nested_alias, composition), {"child": 1})
+
+
+class ScopeTests(unittest.TestCase):
+    def test_combines_receipts_without_promoting_private_or_pending_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            first, second = [Path(directory) / name for name in ("first.tsv", "second.tsv")]
+            first.write_text("header-input\tpublic\tParent/Leaf\nlink-input\tprivate\tProvider\n")
+            second.write_text("header-input\tpublic\tParent\nbinary-load\tpublic\tParent/Leaf\n")
+            receipts = [("fixtures", first), ("fixture-compile", first), ("fixtures", second)]
+            scope = build(receipts, {"actual-ci"}, {"fixtures"})
+            self.assertEqual(scope, build(list(reversed(receipts)), {"actual-ci"}, {"fixtures"}))
+            self.assertEqual(scope["jobs"]["actual-ci"], {"status": "pending", "receipt_sha256": []})
+            self.assertEqual(scope["jobs"]["fixtures"]["status"], "partial")
+            self.assertEqual(scope["frameworks"], [
+                {"name": "Parent", "jobs": {"fixtures": ["header-input"]}},
+                {"name": "Parent/Leaf", "jobs": {"fixture-compile": ["header-input"],
+                                                 "fixtures": ["binary-load", "header-input"]}},
+            ])
+            self.assertEqual(scope["private_providers"], [
+                {"name": "Provider", "jobs": {"fixture-compile": ["link-input"], "fixtures": ["link-input"]}},
+            ])
+
+    def test_rejects_traversal_in_receipt_names(self):
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = Path(directory) / "input.tsv"
+            receipt.write_text("header-input\tpublic\tParent/../Nested\n")
+            with self.assertRaisesRegex(ValueError, "input.tsv:1"):
+                build([("fixtures", receipt)], set(), set())
 
 
 class FindingTests(unittest.TestCase):

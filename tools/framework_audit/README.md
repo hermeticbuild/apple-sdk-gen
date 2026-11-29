@@ -20,16 +20,45 @@ build/inputs/python/bin/python -m tools.framework_audit \
 
 Repeat `--framework` to select a subset. The default audits every
 top-level bundle under the reference's `System/Library/Frameworks`,
-including header-only bundles. Repeat `--language` to restrict the
-default C, Objective-C, and Objective-C++ routes. Add a differential
+including header-only bundles. Use `--framework CoreServices/FSEvents`
+to select a nested bundle. Repeat `--language` to select C, Objective-C,
+Objective-C++, or plain C++ (`--language c++`). The default runs the
+first three. Add a differential
 link probe with `--link-probe 'AVFoundation=objc_class AVPlayer'` or
 `--link-probe 'AppKit=global _NSBeep'`.
+
+## Select frameworks from reference build receipts
+
+Capture a normalized `frameworks.tsv` for each observed job with
+[the collector](consumer-capture.md). Pass `--partial JOB` if a build
+stopped early or some actions lacked evidence. Use `--pending JOB`
+for expected jobs whose receipts have not arrived.
+
+```sh
+python3 -m tools.framework_audit.scope \
+  --receipt local-fixtures=reference-use.tsv --partial local-fixtures \
+  --pending external-ci --output scope.json
+```
+
+Repeat `--receipt JOB=TSV` to merge more files. Scope JSON records the
+evidence types and job aliases behind each observed framework. Private
+providers and pending jobs carry through to the report as context.
+Add `--scope scope.json` to the inventory command to select the public
+bundles in that scope. Scope from partial or pending jobs leaves audit
+coverage incomplete.
 
 Read `summary.md` first, then the Markdown report for each framework.
 Its JSON has the full declaration and provider differences, paths,
 module-import diagnostics, and supplemental headers the compiler could
 not measure. `inputs.json` records SDK identities. These output files
 are local audit artifacts.
+
+Nested bundles have reports under paths such as
+`frameworks/CoreServices/FSEvents.json`. Their textual inventory adds
+the SDK's nested framework search directory so Clang can probe the
+bundle in isolation. The Objective-C module check uses the standard
+SDK search path with `@import CoreServices.FSEvents`. An explicit nested
+link probe passes that bundle's stub directly to the linker.
 
 ## Reading the results
 
