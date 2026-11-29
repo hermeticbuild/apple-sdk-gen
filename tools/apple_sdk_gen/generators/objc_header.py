@@ -61,9 +61,9 @@ _C_TYPE_HEADERS = {
     **{f"c:@T@{name}": "MacTypes.h" for name in
        ("AbsoluteTime", "ByteCount", "BytePtr", "Duration", "Fixed", "Float32", "Float64",
         "Fract", "Handle", "ItemCount", "LogicalAddress", "OptionBits", "Ptr", "ResType",
-        "SInt8", "SInt16", "SInt32", "SignedByte", "UInt64", "UnsignedWide")},
+        "SInt8", "SInt16", "SInt32", "SignedByte", "UInt8", "UInt16", "UInt64", "UnsignedWide")},
     **{f"c:@T@{name}": "device/device_types.h" for name in
-       ("io_name_t", "io_string_t", "io_struct_inband_t", "io_user_reference_t")},
+       ("io_name_t", "io_object_t", "io_string_t", "io_struct_inband_t", "io_user_reference_t")},
     **{f"c:@T@{name}": "mach/message.h" for name in ("audit_token_t", "mach_msg_header_t")},
     **{f"c:@T@{name}": "mach/vm_types.h" for name in
        ("mach_vm_address_t", "mach_vm_size_t", "vm_address_t", "vm_size_t")},

@@ -609,6 +609,32 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn("CDMSF arg3", header)
         self.assertTrue(any("CDMSF" in message for message in logs.output), logs.output)
 
+    async def test_driverkit_topics_use_the_header_that_declares_each_type(self):
+        for name, usr, header in (
+            ("UInt8", "c:@T@UInt8", "MacTypes.h"),
+            ("UInt16", "c:@T@UInt16", "MacTypes.h"),
+            ("io_object_t", "c:@T@io_object_t", "device/device_types.h"),
+            ("IOService", "c:@S@IOService", "DriverKit/DriverKit.h"),
+        ):
+            with self.subTest(name=name):
+                tokens = [
+                    {"kind": "text", "text": "void UseType("},
+                    {"kind": "typeIdentifier", "text": name,
+                     "identifier": f"doc://com.apple.documentation/documentation/DriverKit/{name}",
+                     "preciseIdentifier": usr},
+                    {"kind": "text", "text": " *value);"},
+                ]
+                docc = DocC({"/documentation/foundation/usetype":
+                             page("UseType", "func", {"languages": ["occ"], "tokens": tokens})})
+                with tempfile.TemporaryDirectory() as directory:
+                    contents = assemble_header(Path(directory), "macos", await docc.symbols()).read_text()
+
+                self.assertEqual(
+                    [line for line in contents.splitlines() if line.startswith("#import <")],
+                    [f"#import <{header}>"],
+                )
+                self.assertIn(f"void UseType({name} *value);", contents)
+
     async def test_c_function_availability_precedes_the_semicolon(self):
         docc = DocC({
             "/documentation/foundation/lookup": {
