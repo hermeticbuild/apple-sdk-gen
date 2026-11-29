@@ -43,6 +43,15 @@ VTABLE_SLOT(EndIOOperation, 22);
 
 int main(void) {
 #if __has_include(<CoreAudio/DocCExterns.h>)
+    AudioObjectPropertyAddress devices = {
+        kAudioHardwarePropertyDevices,
+        kAudioObjectPropertyScopeGlobal,
+        kAudioObjectPropertyElementMain,
+    };
+    UInt32 size = 0;
+    if (AudioObjectGetPropertyDataSize(kAudioObjectSystemObject, &devices, 0, NULL, &size)
+        != kAudioHardwareNoError)
+        return 2;
     return AudioGetCurrentHostTime() == 0 || AudioGetHostClockFrequency() <= 0;
 #else
     return 0;
