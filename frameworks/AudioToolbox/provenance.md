@@ -13,3 +13,9 @@ The five entries in [exports.list](exports.list) come from the local
 profile and have typed references in the [ABI probe](test.c).
 The `rules_rs` CoreAudio test also exercises enumeration through
 `AudioComponentCount`.
+
+When the generated AudioToolbox bundle and the CoreFoundation headers are
+available, the umbrella also exposes the 11 C functions and two notification
+constants in [docc-externs.txt](docc-externs.txt). Their declarations come from
+the pinned macOS DocC snapshot and omit Xcode's nullability annotations.
+The existing merged stub supplies their exports.

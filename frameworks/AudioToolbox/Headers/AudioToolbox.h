@@ -28,3 +28,15 @@ extern OSStatus AudioComponentInstanceDispose(AudioComponentInstance instance);
 #ifdef __cplusplus
 }
 #endif
+
+// A selected SDK can ship the audio profile without CoreFoundation.
+#if __has_include(<AudioToolbox/DocCExterns.h>) && \
+    __has_include(<CoreFoundation/CFArray.h>) && \
+    __has_include(<CoreFoundation/CFDictionary.h>) && \
+    __has_include(<CoreFoundation/CFURL.h>)
+#include <CoreFoundation/CFArray.h>
+#include <CoreFoundation/CFDictionary.h>
+#include <CoreFoundation/CFURL.h>
+#include <stdio.h>
+#include <AudioToolbox/DocCExterns.h>
+#endif
