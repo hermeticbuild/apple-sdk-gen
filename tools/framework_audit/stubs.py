@@ -105,7 +105,13 @@ def inventory(sdk, bundle, reader, architecture, providers):
             "metadata": root.libraries[root.main][slices[root.main]].metadata if root.main in slices else {}}
 
 
-def probe(clang, sdk, target, framework, symbol):
+def probe(clang, sdk, target, bundle, symbol, *, nested=False):
+    linkage = ["-framework", bundle.stem]
+    if nested:
+        stub = framework_stub(bundle)
+        if stub is None:
+            return {"status": "missing stub", "diagnostics": []}
+        linkage = [str(stub)]
     assembly = symbol
     if symbol.startswith("objc_class "):
         assembly = "_OBJC_CLASS_$_" + symbol.split(" ", 1)[1]
@@ -116,7 +122,7 @@ def probe(clang, sdk, target, framework, symbol):
               "int main(void) { return address == 0; }\n")
     with tempfile.TemporaryDirectory(prefix="framework-link-") as tmp:
         result = subprocess.run([str(clang), "--no-default-config", "-target", target, "-isysroot",
-                                 str(sdk), "-fuse-ld=lld", "-x", "c", "-", "-framework", framework,
+                                 str(sdk), "-fuse-ld=lld", "-x", "c", "-", "-x", "none", *linkage,
                                  "-o", str(Path(tmp) / "probe")], input=source, text=True, capture_output=True, errors="replace")
     return {"status": "linked" if result.returncode == 0 else "link failed",
             "diagnostics": result.stderr.splitlines()[:10] if result.returncode else []}

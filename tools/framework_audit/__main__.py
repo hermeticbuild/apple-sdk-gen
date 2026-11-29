@@ -13,9 +13,12 @@ import sys
 import tempfile
 
 from . import headers, stubs
+from .scope import valid_framework
 
 FRAMEWORKS = Path("System/Library/Frameworks")
 LANGUAGES = tuple(headers.LANGUAGES)
+DEFAULT_LANGUAGES = ("c", "objective-c", "objective-c++")
+LANGUAGE_LABELS = {"c": "C", "c++": "C++", "objective-c": "ObjC", "objective-c++": "ObjC++"}
 
 
 def sdk_version(root):
@@ -24,6 +27,10 @@ def sdk_version(root):
 
 def bundles(sdk):
     return {p.stem for p in (sdk / FRAMEWORKS).glob("*.framework") if p.is_dir()}
+
+
+def bundle_path(root, name):
+    return root / FRAMEWORKS / "/Frameworks/".join(f"{part}.framework" for part in name.split("/"))
 
 
 def header_paths(bundle):
@@ -74,16 +81,32 @@ def diff_rows(reference, candidate, generated, raw_names, raw_words, *, stub=Fal
 
 
 def raw_overlay(work, framework, bundle):
-    directory = work / "raw" / framework
-    directory.mkdir(parents=True, exist_ok=True)
-    path = directory / bundle.name
+    overlay = Path(tempfile.mkdtemp(prefix="raw-", dir=work))
+    path = bundle_path(overlay, framework)
+    path.parent.mkdir(parents=True)
     path.symlink_to(bundle, target_is_directory=True)
     return path
 
 
+def composition_layers(sdk, bundle, composition):
+    prefixes = [bundle.relative_to(sdk)]
+    canonical = bundle.resolve()
+    if canonical.is_relative_to(sdk) and canonical != bundle:
+        prefixes.append(canonical.relative_to(sdk))
+    counts = Counter()
+    for path, row in composition.get("files", {}).items():
+        for prefix in prefixes:
+            suffix = path.removeprefix(prefix.as_posix() + "/")
+            if suffix != path and not any(part.endswith(".framework") for part in suffix.split("/")):
+                counts[row["layer"]] += 1
+                break
+    return dict(counts)
+
+
 def audit_one(name, args, roots, composition):
     ref, composed, generated = roots
-    rb, cb, gb = (root / FRAMEWORKS / f"{name}.framework" for root in roots)
+    rb, cb, gb = (bundle_path(root, name) for root in roots)
+    nested = "/" in name
     variants = [header_paths(bundle) for bundle in (rb, cb, gb)]
     overlay = raw_overlay(args.work, name, gb) if gb.is_dir() else gb
     raw_names, raw_words = headers.generated_candidates(gb)
@@ -95,15 +118,13 @@ def audit_one(name, args, roots, composition):
                   "generated_count": len(variants[2]),
                   "generated_forwarders": sum(kind == "forwarder" for kind in variants[2].values()),
               }, "languages": {}}
-    prefix = (FRAMEWORKS / f"{name}.framework").as_posix() + "/"
-    result["composition_layers"] = dict(Counter(
-        row["layer"] for path, row in composition.get("files", {}).items() if path.startswith(prefix)))
+    result["composition_layers"] = composition_layers(composed, cb, composition)
     for language in args.languages:
         left = headers.measure(args.clang, ref, rb, args.target, language,
-                               modules=args.work / "modules/reference")
+                               modules=args.work / "modules/reference", nested=nested)
         right = headers.measure(args.clang, composed, cb, args.target, language,
-                                modules=args.work / "modules/composed")
-        raw = headers.measure(args.clang, composed, overlay, args.target, language, original=gb)
+                                modules=args.work / "modules/composed", nested=nested)
+        raw = headers.measure(args.clang, composed, overlay, args.target, language, original=gb, nested=nested)
         changes = diff_rows(left, right, raw, raw_names, raw_words)
         result["languages"][language] = {"differences": changes,
             "counts": {side: len(item["rows"]) for side, item in zip(("reference", "composed", "generated"), (left, right, raw))},
@@ -122,16 +143,17 @@ def audit_one(name, args, roots, composition):
         **{side: {k: v for k, v in item.items() if k != "rows"}
            for side, item in zip(("reference", "composed", "generated"), linkage)}}
     result["linkage"]["probes"] = {symbol: {
-        "reference": stubs.probe(args.clang, ref, args.target, name, symbol),
-        "composed": stubs.probe(args.clang, composed, args.target, name, symbol),
+        "reference": stubs.probe(args.clang, ref, args.target, rb, symbol, nested=nested),
+        "composed": stubs.probe(args.clang, composed, args.target, cb, symbol, nested=nested),
     } for framework, symbol in args.probes if framework == name}
     return result
 
 
 def render_details(report):
     name = report["framework"]
-    lines = [f"# {name}", "", "[Summary](../summary.md) · [Full differences and diagnostics]("
-             f"{name}.json)", "", f"Composition layers: `{report['composition_layers']}`", "",
+    summary_link = "../" * (name.count("/") + 1) + "summary.md"
+    lines = [f"# {name}", "", f"[Summary]({summary_link}) · [Full differences and diagnostics]("
+             f"{Path(name).name}.json)", "", f"Composition layers: `{report['composition_layers']}`", "",
              f"Header paths: {report['headers']['reference_count']} reference, "
              f"{report['headers']['composed_count']} composed, {report['headers']['generated_count']} generated.", ""]
     for label, section in (*report["languages"].items(), ("Linker exports", report["linkage"])):
@@ -140,6 +162,8 @@ def render_details(report):
             details = section[side]
             module = f", module {details['module']['status']}" if details.get("module") else ""
             lines.append(f"- {side}: {details['status']}{module}, {section['counts'][side]} observed entries.")
+            if details.get("route"):
+                lines.append(f"  Route: `{details['route']}`.")
             if details.get("diagnostics"):
                 lines.append(f"  First diagnostic: `{details['diagnostics'][0]}`")
             if details.get("unmeasured"):
@@ -170,6 +194,9 @@ def render_details(report):
 
 
 def summary(args, roots, reports):
+    languages = [language for language in LANGUAGES if language in args.languages]
+    columns = " | ".join(LANGUAGE_LABELS[language] for language in languages)
+    separators = " | ".join("---" for _ in languages)
     text = ["# macOS public framework audit", "",
             f"SDK {sdk_version(roots[0])} · `{args.target}` · {len(reports)} public frameworks", "",
             f"Clang: {subprocess.check_output([args.clang, '--version'], text=True).splitlines()[0]}", "",
@@ -177,15 +204,15 @@ def summary(args, roots, reports):
             "Each framework report links to its full JSON.",
             "A blocked or partial route limits what can be concluded from its missing declarations.",
             "Counts include declared properties and their selectors as separate entries.", "",
-            "| Framework | Composed bundle | C | ObjC | ObjC++ | Matching generated declarations* | Generated text candidates* | Generated binding candidates |",
-            "| --- | --- | --- | --- | --- | ---: | ---: | ---: |"]
+            f"| Framework | Composed bundle | {columns} | Matching generated declarations* | Generated text candidates* | Generated binding candidates |",
+            f"| --- | --- | {separators} | ---: | ---: | ---: |"]
     for report in reports:
         name = report["framework"]
-        languages = report["languages"]
-        statuses = [languages[lang]["composed"]["status"] if lang in languages else "—" for lang in LANGUAGES]
-        header_gaps = {row["name"] for entry in languages.values() for row in entry["differences"]
+        inventory = report["languages"]
+        statuses = [inventory[lang]["composed"]["status"] for lang in languages]
+        header_gaps = {row["name"] for entry in inventory.values() for row in entry["differences"]
                        if row["reason"] == "generated declaration missing from composition"}
-        text_candidates = {row["name"] for entry in languages.values() for row in entry["differences"]
+        text_candidates = {row["name"] for entry in inventory.values() for row in entry["differences"]
                            if row["reason"] == "generated declaration found in text; compile probe needed"}
         stub_gaps = sum(row["reason"] == "generated binding missing from composition"
                         for row in report["linkage"]["differences"])
@@ -198,8 +225,10 @@ def summary(args, roots, reports):
 
 def write_report(out, report):
     name = report["framework"]
-    (out / f"{name}.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-    (out / f"{name}.md").write_text(render_details(report))
+    report_path = out / name
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.with_name(report_path.name + ".json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    report_path.with_name(report_path.name + ".md").write_text(render_details(report))
 
 
 def input_identity(sdk):
@@ -219,13 +248,15 @@ def main():
     for name in ("reference-sdk", "composed-sdk", "generated-sdk", "llvm", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--target", required=True)
-    parser.add_argument("--framework", action="append", help="Repeat to select public frameworks")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--framework", action="append", help="Repeat to select public frameworks (Parent/Child for nested bundles)")
+    selection.add_argument("--scope", type=Path, help="audit the public frameworks named in a receipt-derived scope JSON")
     parser.add_argument("--language", action="append", choices=LANGUAGES)
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--link-probe", action="append", default=[], metavar="FRAMEWORK=KIND NAME")
     args = parser.parse_args()
     args.output = args.output.resolve()
-    args.languages = args.language or LANGUAGES
+    args.languages = tuple(dict.fromkeys(args.language or DEFAULT_LANGUAGES))
     args.clang = args.llvm.resolve() / "bin/clang"
     args.reader = args.llvm.resolve() / "bin/llvm-readtapi"
     args.probes = [item.split("=", 1) for item in args.link_probe]
@@ -236,9 +267,21 @@ def main():
         parser.error("--link-probe requires FRAMEWORK=KIND NAME")
     if len({sdk_version(root) for root in roots}) != 1 or any(not (root / FRAMEWORKS).is_dir() for root in roots):
         parser.error("the three SDK trees must have the same version and a public framework directory")
-    names = sorted(set(args.framework or bundles(roots[0])))
-    if not names or set(names) - bundles(roots[0]):
-        parser.error("select frameworks from the local reference SDK")
+    scope = None
+    if args.scope:
+        try:
+            scope = json.loads(args.scope.read_text())
+            names = [item["name"] for item in scope["frameworks"]]
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            parser.error(f"invalid --scope {args.scope}: {exc}")
+    else:
+        names = args.framework or bundles(roots[0])
+    if not names or not all(valid_framework(name) for name in names):
+        parser.error("specify at least one valid public framework name")
+    names = sorted(set(names))
+    missing = [name for name in names if not bundle_path(roots[0], name).is_dir()]
+    if missing:
+        parser.error(f"public frameworks absent from the local reference SDK: {', '.join(missing)}")
     if any(not tool.is_file() for tool in (args.clang, args.reader)):
         parser.error("--llvm must contain clang and llvm-readtapi")
     composition = json.loads((roots[1] / "composition.json").read_text())
@@ -247,6 +290,8 @@ def main():
     output.mkdir()
     inputs = {side: input_identity(root) for side, root in zip(("reference", "composed", "generated"), roots)}
     (args.output / "inputs.json").write_text(json.dumps(inputs, indent=2, sort_keys=True) + "\n")
+    if scope is not None:
+        (args.output / "scope.json").write_text(json.dumps(scope, indent=2, sort_keys=True) + "\n")
     reports = []
     with tempfile.TemporaryDirectory(prefix="framework-audit-work-") as work, ThreadPoolExecutor(max_workers=args.jobs) as pool:
         args.work = Path(work)
