@@ -15,6 +15,12 @@ FRAMEWORK = "_LocationEssentials"
 UMBRELLA = "LocationEssentials.h"
 INSTALL_NAME = f"/System/Library/Frameworks/{FRAMEWORK}.framework/Versions/A/{FRAMEWORK}"
 CORE_LOCATION_INSTALL_NAME = "/System/Library/Frameworks/CoreLocation.framework/Versions/A/CoreLocation"
+# Xcode 26 supports macOS deployment from 11 onward. Tahoe adds the split
+# provider, which Firefox's older macOS runtime comparison did not have.
+# https://developer.apple.com/xcode/system-requirements/
+# https://bugzilla.mozilla.org/show_bug.cgi?id=1988774#c13
+MACOS_ARM64_MINIMUM = "11.0"
+MACOS_SPLIT_MAJOR = 26
 
 # Public CoreLocation documentation supplies the declarations for this split.
 # https://developer.apple.com/documentation/corelocation/cllocation?language=objc
@@ -31,7 +37,7 @@ PUBLIC_NAMES = frozenset({
 
 
 def is_available(sdk_version: str) -> bool:
-    return int(sdk_version.partition(".")[0]) >= 26
+    return int(sdk_version.partition(".")[0]) >= MACOS_SPLIT_MAJOR
 
 
 def partition(symbols: list[Symbol]) -> tuple[list[Symbol], list[Symbol]]:
@@ -76,8 +82,9 @@ def assemble_location_essentials(
     (modules / "module.modulemap").write_text(generate_modulemap(FRAMEWORK, umbrella_header=UMBRELLA))
 
     exports = collect_tbd_symbols(symbols)
-    # Darwin linkers retain CoreLocation as the provider before the split.
-    previous = f"$ld$previous${CORE_LOCATION_INSTALL_NAME}$$1$10.6$16.0$$"
+    # LLD uses an inclusive minimum and an exclusive upper bound here.
+    # https://github.com/llvm/llvm-project/blob/llvmorg-21.1.6/lld/MachO/InputFiles.cpp
+    previous = f"$ld$previous${CORE_LOCATION_INSTALL_NAME}$$1${MACOS_ARM64_MINIMUM}${MACOS_SPLIT_MAJOR}.0$$"
     stub = version / f"{FRAMEWORK}.tbd"
     stub.write_text(tbd_document(targets, INSTALL_NAME, exports=[(targets, {
         "symbols": [previous, *exports.symbols], "objc-classes": list(exports.objc_classes),
