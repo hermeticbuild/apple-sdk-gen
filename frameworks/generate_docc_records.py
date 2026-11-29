@@ -1,4 +1,4 @@
-"""Emit the audio records whose public field types the composed SDK provides."""
+"""Emit selected macOS C record definitions from the pinned DocC snapshot."""
 
 import asyncio
 import sys
@@ -11,32 +11,26 @@ from tools.apple_sdk_gen.generators.objc_header import render_struct_definition
 from tools.apple_sdk_gen.models.types import PlatformName
 
 
-RECORDS = (
-    "AudioBuffer", "AudioBufferList", "AudioClassDescription",
-    "AudioStreamPacketDependencyDescription", "AudioStreamPacketDescription",
-    "AudioValueRange", "AudioValueTranslation",
-)
-
-
-async def read_declaration(client, path):
-    symbol = await parse_symbol(client, path, "CoreAudioTypes")
+async def read_declaration(client, framework, path):
+    symbol = await parse_symbol(client, path, framework)
     symbol = symbol.for_platform(PlatformName.MACOS).for_objc() if symbol else None
     if not symbol or not symbol.objc_declaration:
         raise ValueError(f"Missing macOS C declaration at {path}")
     return symbol
 
 
-async def emit(cache_dir):
+async def emit(cache_dir, framework, records):
     if not (cache_dir / "cache.db").is_file():
         raise ValueError(f"Missing pinned DocC cache at {cache_dir}")
     cache = CacheDB(cache_dir, ttl=None)
     try:
         async with APIClient(cache=cache, cache_only=True) as client:
-            for name in RECORDS:
-                record = await read_declaration(client, f"/documentation/coreaudiotypes/{name.lower()}")
-                fields = [await read_declaration(client, path) for path in record.children]
+            for name in records:
+                path = f"/documentation/{framework.lower()}/{name.lower()}"
+                record = await read_declaration(client, framework, path)
+                fields = [await read_declaration(client, framework, child) for child in record.children]
                 declaration = render_struct_definition(record, fields)
-                if not declaration or not declaration.startswith(f"typedef struct {name} {{"):
+                if not declaration or f"typedef struct {name} {{" not in declaration.splitlines():
                     raise ValueError(f"Cannot establish the fields and their order for {name}")
                 print(f"\n{declaration}")
     finally:
@@ -44,4 +38,4 @@ async def emit(cache_dir):
 
 
 if __name__ == "__main__":
-    asyncio.run(emit(Path(sys.argv[1])))
+    asyncio.run(emit(Path(sys.argv[1]), sys.argv[2], sys.argv[3:]))
