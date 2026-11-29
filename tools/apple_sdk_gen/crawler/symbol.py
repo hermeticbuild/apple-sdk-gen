@@ -121,8 +121,8 @@ async def parse_symbol(
     declaration_metadata = metadata
     if objc_declarations:
         name = objc_metadata.get("title")
-        usr = objc_metadata.get("externalID", "")
-        parent, _, case = usr.removeprefix("c:@E@").partition("@")
+        objc_usr = objc_metadata.get("externalID", "")
+        parent, _, case = objc_usr.removeprefix("c:@E@").partition("@")
         route_type = framework_name == "AVFAudio" and name in AVFAUDIO_SESSION_ROUTE_TYPES
         verified_case = case in TEST_BACKED_ENUM_VALUES.get(framework_name, {})
         native_enum = (
@@ -132,8 +132,9 @@ async def parse_symbol(
                 "kCTFontTableOptionExcludeSynthetic", "kCTParagraphStyleSpecifierLineSpacing",
             ))
         )
-        if route_type or (usr.startswith("c:@E@") and native_enum):
+        if route_type or (objc_usr.startswith("c:@E@") and native_enum):
             declaration_metadata = objc_metadata
+            usr = objc_usr or usr
     availability = []
     for plat_data in declaration_metadata.get("platforms", []):
         if (avail := PlatformAvailability.from_api(plat_data)) is not None:
