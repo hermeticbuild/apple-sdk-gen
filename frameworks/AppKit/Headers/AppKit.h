@@ -278,5 +278,14 @@ typedef NS_ENUM(NSUInteger, NSTIFFCompression) {
 #include <AppKit/DocCExterns.h>
 #include <AppKit/DocCInterfaces.h>
 #include <AppKit/DocCProtocols.h>
+
+typedef id<NSObject, NSSecureCoding> NSAccessibilityLoadingToken;
+
+API_AVAILABLE(macos(12.0))
+@protocol NSTextLocation <NSObject>
+- (NSComparisonResult)compare:(id<NSTextLocation> _Nonnull)location;
+@end
+
+#include <AppKit/DocCCompleteProtocols.h>
 #include <AppKit/DocCMembers.h>
 #endif
