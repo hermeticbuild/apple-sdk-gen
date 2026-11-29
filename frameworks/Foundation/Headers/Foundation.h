@@ -3,6 +3,7 @@
 #include <CoreFoundation/CFBase.h>
 #include <objc/objc.h>
 #include <stdarg.h>
+#include <Foundation/NSByteOrder.h>
 #include <Foundation/NSGeometry.h>
 
 #ifndef NS_ENUM
@@ -36,6 +37,14 @@ static inline NSRange NSMakeRange(NSUInteger location, NSUInteger length) {
 
 static inline NSUInteger NSMaxRange(NSRange range) {
     return range.location + range.length;
+}
+
+static inline BOOL NSEqualRanges(NSRange left, NSRange right) {
+    return left.location == right.location && left.length == right.length;
+}
+
+static inline BOOL NSLocationInRange(NSUInteger location, NSRange range) {
+    return location >= range.location && location - range.location < range.length;
 }
 
 #ifdef __OBJC__

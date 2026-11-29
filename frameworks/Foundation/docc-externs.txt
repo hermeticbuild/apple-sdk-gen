@@ -69,6 +69,7 @@ NSDecimalNumberDivideByZeroException
 NSDecimalNumberExactnessException
 NSDecimalNumberOverflowException
 NSDecimalNumberUnderflowException
+NSDefaultMallocZone
 NSDestinationInvalidException
 NSDidBecomeSingleThreadedNotification
 NSDistinctUnionOfArraysKeyValueOperator
@@ -132,6 +133,7 @@ NSFileTypeSocket
 NSFileTypeSymbolicLink
 NSFileTypeUnknown
 NSFreeHashTable
+NSFullUserName
 NSGenericException
 NSGetSizeAndAlignment
 NSGlobalDomain
@@ -173,6 +175,7 @@ NSHashInsertKnownAbsent
 NSHashRemove
 NSHebrewCalendar
 NSHelpAnchorErrorKey
+NSHomeDirectory
 NSHomeDirectoryForUser
 NSISO8601Calendar
 NSImageURLAttributeName
@@ -460,6 +463,7 @@ NSObjectInaccessibleException
 NSObjectNotAvailableException
 NSOffsetRect
 NSOldStyleException
+NSOpenStepRootDirectory
 NSOperationNotSupportedForKeyException
 NSPOSIXErrorDomain
 NSParseErrorException
@@ -577,6 +581,7 @@ NSSumKeyValueOperator
 NSSystemClockDidChangeNotification
 NSSystemTimeZoneDidChangeNotification
 NSTaskDidTerminateNotification
+NSTemporaryDirectory
 NSTextCheckingAirlineKey
 NSTextCheckingCityKey
 NSTextCheckingCountryKey
@@ -786,6 +791,7 @@ NSUnionRange
 NSUnionRect
 NSUserActivityTypeBrowsingWeb
 NSUserDefaultsDidChangeNotification
+NSUserName
 NSUserNotificationDefaultSoundName
 NSWillBecomeMultiThreadedNotification
 NSXMLParserErrorDomain
