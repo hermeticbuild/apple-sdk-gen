@@ -176,3 +176,9 @@ integer mask semantics in Objective-C++.
 
 - [Additional overlay enum values](../foundation_appkit_enum_values.py)
 - [Pinned PyObjC Foundation and AppKit tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-Cocoa/PyObjCTest)
+
+The legacy hash-table, map-table, zone, and logging externs come from the
+pinned Objective-C DocC declarations. Their types match the native
+declarations, and their addresses resolve from the Foundation dylib.
+Externs needing unproven callback-record layouts or carrying conflicting
+availability remain outside the selection.

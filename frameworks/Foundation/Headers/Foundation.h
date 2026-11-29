@@ -43,7 +43,10 @@ static inline NSUInteger NSMaxRange(NSRange range) {
 
 @class NSString;
 @class NSData;
+@class NSException;
+@class NSHashTable;
 @class NSImage;
+@class NSMapTable;
 @class NSNotification;
 @class NSUserNotificationCenter;
 @protocol NSCopying;
