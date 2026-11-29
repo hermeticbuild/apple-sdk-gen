@@ -17,7 +17,7 @@ CORE_MEDIA_DOCC_NO_ARGS = \
 	CMVideoFormatDescriptionGetExtensionKeysCommonWithImageBuffers
 
 CoreMedia: require-stage CoreVideo
-	$(call stage-framework-headers,CoreMedia,CMTime CMTimeRange CMFormatDescription CMSampleBuffer CMBlockBuffer DocCEnums DocCConstants DocCExterns)
+	$(call stage-framework-headers,CoreMedia,CMTime CMTimeRange CMFormatDescription CMSampleBuffer CMBlockBuffer CMBase CMBufferQueue CMSync DocCEnums DocCConstants DocCExterns)
 	$(call append-docc-records,CoreMedia,CMBlockBufferCustomBlockSource)
 	PYTHONPATH="$(abspath ..)" "$(INPUTS)/python/bin/python" generate_docc_enums.py \
 		"$(GENERATED_FRAMEWORKS)/CoreMedia.framework/Headers/CoreMedia.h" CoreMedia/docc-enums.txt \

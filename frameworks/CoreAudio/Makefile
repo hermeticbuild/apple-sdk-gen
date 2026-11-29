@@ -2,7 +2,7 @@ CORE_AUDIO_C_TYPES = AudioDeviceID AudioDevicePropertyID AudioHardwarePropertyID
 CORE_AUDIO_DOCC_RECORDS = AudioHardwareIOProcStreamUsage AudioStreamRangedDescription
 
 CoreAudio: require-stage
-	$(call stage-framework-headers,CoreAudio,$(if $(call generated-bundle,CoreAudio),DocCEnums DocCExterns DocCRecords))
+	$(call stage-framework-headers,CoreAudio,$(if $(call generated-bundle,CoreAudio),DocCEnums DocCExterns DocCRecords AudioHardware))
 	$(call write-tbd,CoreAudio,CoreAudio/exports.list)
 	$(if $(call generated-bundle,CoreAudio),$(call install-audio-docc-enums,CoreAudio))
 	$(if $(call generated-bundle,CoreAudio),$(call install-docc-externs,CoreAudio,--c-typedefs $(CORE_AUDIO_C_TYPES) \

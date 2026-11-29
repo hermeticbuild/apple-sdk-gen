@@ -13,8 +13,11 @@ AUDIO_TOOLBOX_C_TYPES = AudioCodec AudioCodecPropertyID AudioConverterPropertyID
 	MusicSequence MusicTimeStamp MusicTrack \
 	NoteInstanceID SystemSoundID
 
+AUDIO_TOOLBOX_PUBLIC_HEADERS = AudioCodec AudioComponent AudioConverter AudioFile AudioFormat \
+	AudioSession AudioUnitProperties ExtendedAudioFile
+
 AudioToolbox: require-stage
-	$(call stage-framework-headers,AudioToolbox,$(if $(call generated-bundle,AudioToolbox),DocCEnums DocCExterns DocCRecords DocCRecordFunctions DocCAudioUnit DocCBusType DocCInterfaces AUAudioUnit AUParameters))
+	$(call stage-framework-headers,AudioToolbox,$(if $(call generated-bundle,AudioToolbox),DocCEnums DocCExterns DocCRecords DocCRecordFunctions DocCAudioUnit DocCBusType DocCInterfaces AUAudioUnit AUParameters $(AUDIO_TOOLBOX_PUBLIC_HEADERS)))
 	$(if $(call generated-bundle,AudioToolbox),$(call install-audio-docc-enums,AudioToolbox))
 	$(call write-tbd,AudioToolbox,AudioToolbox/exports.list)
 	$(if $(call generated-bundle,AudioToolbox),$(call install-docc-externs,AudioToolbox,--c-typedefs $(AUDIO_TOOLBOX_C_TYPES) \
