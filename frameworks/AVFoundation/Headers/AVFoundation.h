@@ -38,6 +38,39 @@ enum {
     AVAssetWriterStatusCancelled = 4,
 };
 
+typedef NS_ENUM(NSInteger, AVAssetExportSessionStatus) {
+    AVAssetExportSessionStatusUnknown = 0,
+    AVAssetExportSessionStatusWaiting = 1,
+    AVAssetExportSessionStatusExporting = 2,
+    AVAssetExportSessionStatusCompleted = 3,
+    AVAssetExportSessionStatusFailed = 4,
+    AVAssetExportSessionStatusCancelled = 5,
+};
+
+typedef NS_ENUM(NSInteger, AVPlayerActionAtItemEnd) {
+    AVPlayerActionAtItemEndAdvance = 0,
+    AVPlayerActionAtItemEndPause = 1,
+    AVPlayerActionAtItemEndNone = 2,
+};
+
+typedef NS_ENUM(NSInteger, AVPlayerItemStatus) {
+    AVPlayerItemStatusUnknown = 0,
+    AVPlayerItemStatusReadyToPlay = 1,
+    AVPlayerItemStatusFailed = 2,
+};
+
+typedef NS_ENUM(NSInteger, AVPlayerStatus) {
+    AVPlayerStatusUnknown = 0,
+    AVPlayerStatusReadyToPlay = 1,
+    AVPlayerStatusFailed = 2,
+};
+
+typedef NS_ENUM(NSInteger, AVPlayerTimeControlStatus) {
+    AVPlayerTimeControlStatusPaused = 0,
+    AVPlayerTimeControlStatusWaitingToPlayAtSpecifiedRate = 1,
+    AVPlayerTimeControlStatusPlaying = 2,
+} API_AVAILABLE(macos(10.12));
+
 CF_EXTERN_C_BEGIN
 CF_EXPORT AVMediaType const AVMediaTypeVideo;
 CF_EXPORT AVMediaType const AVMediaTypeMuxed;
@@ -163,4 +196,5 @@ CF_EXTERN_C_END
 @end
 
 #include <AVFoundation/DocCExterns.h>
+#include <AVFoundation/DocCInterfaces.h>
 #endif

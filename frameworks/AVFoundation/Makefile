@@ -1,4 +1,6 @@
 AV_FOUNDATION_STAGE = $(STAGE)/AVFoundation.framework
+AV_FOUNDATION_PROJECTED_HEADERS = AVAssetExportSession AVAssetImageGenerator AVAssetResourceLoader \
+	AVComposition AVMetadataItem AVPlayer AVPlayerItem AVSampleBufferRenderSynchronizer
 AV_FOUNDATION_STRING_TYPES = AVAssetWriterInputMediaDataLocation AVAudioTimePitchAlgorithm AVCaptionConversionAdjustmentType \
 	AVCaptionConversionWarningType AVCaptionSettingsKey AVCaptureDeviceType \
 	AVCaptureReactionType AVCaptureSceneMonitoringStatus AVContentKeyRequestRetryReason \
@@ -12,11 +14,15 @@ AV_FOUNDATION_STRING_TYPES = AVAssetWriterInputMediaDataLocation AVAudioTimePitc
 	AVVideoApertureMode AVVideoCompositionPerFrameHDRDisplayMetadataPolicy AVVideoRange
 
 AVFoundation: require-stage CoreMedia CoreGraphics Foundation
-	$(call stage-framework-headers,AVFoundation,AVAsset AVAssetTrack AVAssetReader AVAssetReaderOutput AVAssetWriter AVAssetWriterInput AVCaptureDevice AVCaptureInput AVCaptureOutput AVCaptureSession AVCaptureVideoDataOutput AVMediaFormat AVVideoSettings DocCExterns)
+	$(call stage-framework-headers,AVFoundation,AVAsset AVAssetTrack AVAssetReader AVAssetReaderOutput AVAssetWriter AVAssetWriterInput AVCaptureDevice AVCaptureInput AVCaptureOutput AVCaptureSession AVCaptureVideoDataOutput AVMediaFormat AVVideoSettings $(AV_FOUNDATION_PROJECTED_HEADERS) DocCExterns DocCInterfaces)
 	$(call install-docc-externs,AVFoundation,$(AV_FOUNDATION_STRING_TYPES))
-	$(call installapi,$(objc-installapi) \
+	"$(PYTHON)" generate_docc_interfaces.py \
+		"$(GENERATED_FRAMEWORKS)/AVFoundation.framework/Headers/AVFoundation.h" \
+		AVFoundation/docc-interfaces.txt "$(AV_FOUNDATION_STAGE)/Headers/DocCInterfaces.h"
+	$(call installapi,$(objc-installapi) -fblocks \
 		-install_name /System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation \
 		-extra-public-header "$(AV_FOUNDATION_STAGE)/Headers/AVFoundation.h" \
+		-extra-public-header "$(AV_FOUNDATION_STAGE)/Headers/DocCInterfaces.h" \
 		-extra-public-header "$(AV_FOUNDATION_STAGE)/Headers/DocCExterns.h",$(AV_FOUNDATION_STAGE)/AVFoundation.tbd,objective-c)
 	mkdir -p "$(AV_FOUNDATION_STAGE)/Versions/A"
 	ln -s ../../AVFoundation.tbd "$(AV_FOUNDATION_STAGE)/Versions/A/AVFoundation.tbd"
