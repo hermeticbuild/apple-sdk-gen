@@ -14,13 +14,19 @@ typedef void (*CVPixelBufferReleaseBytesCallback)(void *context, const void *bas
 
 enum {
     kCVReturnSuccess = 0,
+#if !__has_include(<CoreVideo/DocCPixelFormats.h>)
     kCVPixelFormatType_24RGB = 24,
     kCVPixelFormatType_32BGRA = 0x42475241,
     kCVPixelFormatType_422YpCbCr8 = 0x32767579,
     kCVPixelFormatType_420YpCbCr8BiPlanarFullRange = 0x34323066,
     kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange = 0x34323076,
+#endif
     kCVPixelBufferLock_ReadOnly = 1,
 };
+
+#if __has_include(<CoreVideo/DocCPixelFormats.h>)
+#include <CoreVideo/DocCPixelFormats.h>
+#endif
 
 CF_EXTERN_C_BEGIN
 CF_EXPORT CFStringRef const kCVPixelBufferWidthKey;

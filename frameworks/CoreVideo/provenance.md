@@ -39,3 +39,11 @@ local pixel-buffer profile when the generated CoreVideo bundle is absent.
 - [Pixel-buffer pool attributes](https://developer.apple.com/documentation/corevideo/cvpixelbufferpoolgetattributes(_:)?language=objc)
 - [Attributes of buffers created by a pool](https://developer.apple.com/documentation/corevideo/cvpixelbufferpoolgetpixelbufferattributes(_:)?language=objc)
 - [FourCC formatter](https://developer.apple.com/documentation/corevideo/cvpixelformattypecopyfourcharcodestring(_:)?language=objc)
+
+The [pixel format selection](docc-pixel-formats.txt) projects 99 documented
+integer identifiers, including the compressed lossless and lossy formats.
+The pinned DocC snapshot supplies their public spellings, availability and
+anonymous enum groupings. The public macios binding supplies the values.
+
+- [Apple's pixel format identifiers](https://developer.apple.com/documentation/corevideo/pixel-format-identifiers)
+- [Pinned macios pixel format values](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/CoreVideo/CVPixelFormatType.cs)
