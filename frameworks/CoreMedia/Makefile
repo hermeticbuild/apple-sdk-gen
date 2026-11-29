@@ -36,6 +36,7 @@ CoreMedia: require-stage CoreAudio CoreAudioTypes CoreVideo
 	$(call install-docc-externs,CoreMedia,--c-typedefs $(CORE_MEDIA_DOCC_C_TYPES) \
 		--callback-typedefs $(CORE_MEDIA_DOCC_CALLBACKS) --void-prototypes $(CORE_MEDIA_DOCC_NO_ARGS))
 	patch -f -s -F 0 -V none "$(CORE_MEDIA_STAGE)/Headers/DocCExterns.h" CoreMedia/docc-externs.patch
+	patch -f -s -F 0 -V none "$(CORE_MEDIA_STAGE)/Headers/DocCExterns.h" CoreMedia/docc-externs-nullability.patch
 	$(call installapi,-F "$(STAGE)" -fblocks \
 		-install_name /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia \
 		-extra-public-header "$(CORE_MEDIA_STAGE)/Headers/CoreMedia.h" \
@@ -45,10 +46,21 @@ CoreMedia: require-stage CoreAudio CoreAudioTypes CoreVideo
 	mkdir -p "$(CORE_MEDIA_STAGE)/Versions/A"
 	ln -s ../../CoreMedia.tbd "$(CORE_MEDIA_STAGE)/Versions/A/CoreMedia.tbd"
 
-test-CoreMedia:
+.PHONY: test-CoreMedia-nullability
+test-CoreMedia: test-CoreMedia-nullability
 	$(call test-framework-link,CoreMedia)
 	$(call test-sdk-link,CoreMedia/test.c,-framework CoreMedia,-x c++ -std=c++17)
 	$(call test-sdk-link,CoreMedia/test-block-buffer.c,-framework CoreFoundation)
 	$(call test-sdk-link,CoreMedia/test-block-buffer.c,-framework CoreFoundation,-x objective-c++ -std=c++17)
 	$(call test-sdk-link,CoreMedia/test-externs.c,-framework CoreMedia -framework CoreFoundation,-fblocks)
 	$(call test-sdk-link,CoreMedia/test-externs.c,-framework CoreMedia -framework CoreFoundation,-x c++ -std=c++17 -fblocks)
+
+test-CoreMedia-nullability: check-test-tools
+	@set -eu; \
+		resource=$$("$(CLANG)" --no-default-config -print-resource-dir); \
+		for cpu in $(SDK_TEST_ARCHS); do \
+			flags="-fsyntax-only -fblocks -Werror=nonnull -Xclang -verify -Xclang -verify-ignore-unexpected=note"; \
+			$(test-clang) $$flags -x c CoreMedia/test-nullability.c; \
+			$(test-clang) $$flags -x c++ -std=c++17 CoreMedia/test-nullability.c; \
+			echo "$$cpu CoreMedia nullability probes passed in C and C++"; \
+		done

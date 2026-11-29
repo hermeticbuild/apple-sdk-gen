@@ -76,9 +76,11 @@ DocC SDK also supplies the `CMTag.h` spelling for direct imports.
 - [Xamarin tag binding](https://github.com/dotnet/macios/blob/3009694c636914dfae3893a8bc34f1d88d98532e/src/CoreMedia/CMTag.cs)
 - [Xamarin collection binding](https://github.com/dotnet/macios/blob/3009694c636914dfae3893a8bc34f1d88d98532e/src/CoreMedia/CMTagCollection.cs)
 
-The projection and local tag declarations preserve the documented C
-types. DocC omits many pointer annotations from its C declarations, so
-some restored APIs accept a null argument at compile time where the
-reference warns. The locally declared sample creation handler uses the
-paired Swift declaration to preserve pointer optionality, including the
-required output pointer and its nullable result.
+The [nullability patch](docc-externs-nullability.patch) pairs declarations
+by C symbol identity in the pinned Objective-C and Swift DocC pages.
+It keeps the Objective-C types and ownership and takes optionality from
+the Swift pointer type at each level. The fixtures exercise both a required
+output slot with a nullable result and an optional output slot with a
+nullable result. The local sample creation handler follows the same paired
+sources. Other signatures can still differ from the reference where the
+snapshot has no matching Swift declaration or the callback shape differs.
