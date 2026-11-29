@@ -17,6 +17,13 @@ FIELD_AT(AudioComponentDescription, componentManufacturer, 8);
 FIELD_AT(AudioComponentDescription, componentFlags, 12);
 FIELD_AT(AudioComponentDescription, componentFlagsMask, 16);
 
+#if __has_include(<AudioToolbox/DocCRecords.h>) && __has_include(<CoreAudioTypes/CoreAudioTypes.h>)
+_Static_assert(sizeof(AudioQueueBuffer) == 56, "AudioQueueBuffer");
+_Static_assert(sizeof(AudioUnitConnection) == 16, "AudioUnitConnection");
+FIELD_AT(AudioUnitConnection, sourceOutputNumber, 8);
+FIELD_AT(AudioOutputUnitStartAtTimeParams, mTimestamp, 0);
+#endif
+
 int main(void) {
     AudioComponentDescription wildcard = {0};
     if (AudioComponentCount(&wildcard) == 0)

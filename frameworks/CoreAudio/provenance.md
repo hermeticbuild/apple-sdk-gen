@@ -1,5 +1,9 @@
 # CoreAudio
 
+`AudioHardwareIOProcStreamUsage` and `AudioStreamRangedDescription` use
+field declarations and order from the pinned macOS DocC snapshot.
+[Core Audio documentation](https://developer.apple.com/documentation/coreaudio?language=objc)
+
 The two local C headers carry forward the handwritten macOS audio profile
 from the SDK Gen prototype based on `0828b2e9`. The profile uses Apple
 documentation for the property types and signatures. It uses the

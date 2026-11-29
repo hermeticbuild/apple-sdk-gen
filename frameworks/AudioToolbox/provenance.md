@@ -1,5 +1,9 @@
 # AudioToolbox
 
+The [C record selection](docc-records.txt) uses the pinned macOS DocC
+field declarations and order. It imports the public CoreAudioTypes profile
+for shared audio layouts. [Audio Toolbox documentation](https://developer.apple.com/documentation/audiotoolbox?language=objc)
+
 The local C header carries forward the handwritten macOS audio profile
 from the SDK Gen prototype based on `0828b2e9`. The profile records
 Apple's documentation for the Audio Component descriptor and functions
