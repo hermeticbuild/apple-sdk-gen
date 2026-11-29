@@ -281,6 +281,16 @@ NETWORK_NEWER_ENUM_CASES = {
 }
 
 
+# https://github.com/dotnet/macios/blob/3009694c636914dfae3893a8bc34f1d88d98532e/src/MediaToolbox/MTAudioProcessingTap.cs
+MEDIA_TOOLBOX_ANONYMOUS_ENUM_VALUES = {
+    "kMTAudioProcessingTapCallbacksVersion_0": "0",
+    "kMTAudioProcessingTapCreationFlag_PostEffects": "2",
+    "kMTAudioProcessingTapCreationFlag_PreEffects": "1",
+    "kMTAudioProcessingTapFlag_EndOfStream": "512",
+    "kMTAudioProcessingTapFlag_StartOfStream": "256",
+}
+
+
 # The same UserNotifications bindings declare the zero-valued option constants.
 # DocC presents these four separately as typed static const variables.
 USER_NOTIFICATIONS_CONSTANT_INITIALIZERS = {
