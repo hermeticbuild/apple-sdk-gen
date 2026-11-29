@@ -102,3 +102,17 @@ checks a system symbol, property access, and the edge inset layout by value.
 snapshot. The AppKit umbrella exposes them in Objective-C and Objective-C++.
 InstallAPI reads the projected header as public input to add the corresponding
 exports to the versioned AppKit stub.
+
+The accessibility and binding batch adds 127 attribute names, 79 binding
+names, and `NSAccessibilityRaiseBadArgumentException`. Their macOS
+Objective-C declarations, availability, and the two `NSString *` typedefs
+come from the public DocC pages in the snapshot pinned by
+[`locks/macosx26.5.json`](../../locks/macosx26.5.json). The typedefs retain the
+public C-family spelling. Xcode's `NS_TYPED_ENUM` annotation on
+`NSAccessibilityAttributeName` and `NS_TYPED_EXTENSIBLE_ENUM` on
+`NSBindingName` are Swift importer metadata that the DocC typedef declarations
+omit.
+
+- [Accessibility attribute names](https://developer.apple.com/documentation/appkit/nsaccessibility-swift.struct/attribute?language=objc)
+- [Binding names](https://developer.apple.com/documentation/appkit/nsbindingname?language=objc)
+- [Accessibility argument exception](https://developer.apple.com/documentation/appkit/nsaccessibility-swift.struct/raisebadargumentexception(_:_:_:)?language=objc)
