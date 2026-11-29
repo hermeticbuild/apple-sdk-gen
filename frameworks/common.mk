@@ -79,6 +79,12 @@ define install-audio-docc-enums
 		--options-macro CF_OPTIONS --anonymous "$(1)/docc-anonymous-enums.txt" $(2)
 endef
 
+define install-audio-docc-objc-enums
+	PYTHONPATH="$(abspath ..)" "$(PYTHON)" generate_docc_enums.py \
+		"$(GENERATED_FRAMEWORKS)/$(1).framework/Headers/$(1).h" \
+		"$(1)/docc-objc-enums.txt" "$(STAGE)/$(1).framework/Headers/DocCObjCEnums.h" --options-macro CF_OPTIONS
+endef
+
 # Keep the generated audio exports alongside the C header profile's exports.
 define merge-generated-stub
 @set -eu; \

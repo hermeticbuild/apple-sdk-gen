@@ -15,9 +15,10 @@ CORE_MIDI_EMIT_RECORDS = PYTHONPATH="$(abspath ..)" "$(INPUTS)/python/bin/python
 	generate_docc_records.py "$(INPUTS)/docc" CoreMIDI
 
 CoreMIDI: require-stage
-	$(call stage-framework-headers,CoreMIDI,$(if $(CORE_MIDI_DOCC),DocCEnums DocCExterns DocCRecords DocCRecordFunctions))
+	$(call stage-framework-headers,CoreMIDI,$(if $(CORE_MIDI_DOCC),DocCEnums DocCObjCEnums DocCExterns DocCRecords DocCRecordFunctions))
 ifneq ($(CORE_MIDI_DOCC),)
-	$(call install-audio-docc-enums,CoreMIDI,--type-aliases MIDIUInteger7 MIDITimeStamp MIDIUniqueID)
+	$(call install-audio-docc-enums,CoreMIDI,--type-aliases MIDIUInteger4 MIDIUInteger7 MIDITimeStamp MIDIUniqueID)
+	$(call install-audio-docc-objc-enums,CoreMIDI)
 	$(call install-docc-externs,CoreMIDI,--c-typedefs $(CORE_MIDI_DOCC_C_TYPES) --void-prototypes $(CORE_MIDI_DOCC_NO_ARGS))
 	set -e; { \
 		printf '#pragma once\n#pragma pack(push, 4)\n'; \
