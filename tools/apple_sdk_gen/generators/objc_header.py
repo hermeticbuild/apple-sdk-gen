@@ -408,7 +408,7 @@ def generate_umbrella_header(
         if sym.kind == SymbolKind.ENUM:
             decl = _render_enum_definition(sym, symbols, all_symbols)
         elif sym.kind == SymbolKind.STRUCT:
-            decl = _render_struct_definition(sym, symbols, all_symbols)
+            decl = render_struct_definition(sym, symbols, all_symbols)
         else:
             decl = _render_symbol_declaration(sym)
         if decl:
@@ -804,7 +804,7 @@ def _render_enum_definition(
     return "\n".join(lines)
 
 
-def _render_struct_definition(
+def render_struct_definition(
     sym: Symbol,
     all_framework_symbols: list[Symbol],
     all_symbols: dict[str, Symbol] | None = None,
