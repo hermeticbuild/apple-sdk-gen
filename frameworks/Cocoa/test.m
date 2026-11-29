@@ -2,6 +2,12 @@
 #import <AppKit/NSColor.h>
 #import <CoreData/NSEntityDescription.h>
 
+#ifdef __cplusplus
+static_assert(__is_same(NSEventModifierFlags, NSUInteger));
+static_assert(__is_same(NSWindowStyleMask, NSUInteger));
+static_assert(__is_same(NSKeyValueObservingOptions, NSUInteger));
+#endif
+
 int main(void) {
     @autoreleasepool {
         NSColor *color = [NSColor colorWithSRGBRed:0.25 green:0.5 blue:0.75 alpha:1];

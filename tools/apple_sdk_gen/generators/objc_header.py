@@ -250,7 +250,7 @@ typedef unsigned int NSUInteger;
 #define NS_ENUM(_type, _name) enum _name : _type _name; enum _name : _type
 #endif
 #ifndef NS_OPTIONS
-#define NS_OPTIONS(_type, _name) enum _name : _type _name; enum _name : _type
+#define NS_OPTIONS(_type, _name) CF_OPTIONS(_type, _name)
 #endif
 #ifndef NS_CLOSED_ENUM
 #define NS_CLOSED_ENUM(_type, _name) enum _name : _type _name; enum _name : _type
@@ -259,7 +259,13 @@ typedef unsigned int NSUInteger;
 #define CF_ENUM(_type, _name) enum _name : _type _name; enum _name : _type
 #endif
 #ifndef CF_OPTIONS
+#if defined(__cplusplus) && __cplusplus >= 201103L && (__has_extension(cxx_strong_enums) || __has_feature(objc_fixed_enum))
+#define CF_OPTIONS(_type, _name) _type _name; enum : _type
+#elif !defined(__cplusplus) && __has_feature(objc_fixed_enum)
 #define CF_OPTIONS(_type, _name) enum _name : _type _name; enum _name : _type
+#else
+#define CF_OPTIONS(_type, _name) _type _name; enum
+#endif
 #endif
 #ifndef CF_CLOSED_ENUM
 #define CF_CLOSED_ENUM(_type, _name) enum _name : _type _name; enum _name : _type
