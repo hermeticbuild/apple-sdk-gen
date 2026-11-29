@@ -9,6 +9,7 @@ from ..config import FRAMEWORK_NAME_MAPPINGS
 from ..models.availability import availability_macro, deprecated_macro
 from ..models.symbol import Declaration, Symbol
 from ..models.types import SymbolKind, TokenKind
+from ..supplements.cloudkit_enum_values import CLOUDKIT_ENUM_VALUES, CLOUDKIT_OPTIONS_ENUMS
 from ..supplements.coregraphics_enum_values import CORE_GRAPHICS_OPTIONS_ENUMS
 from ..supplements.coretext_font_values import CORE_TEXT_FONT_VALUES
 from ..supplements.coreimage_enum_values import CORE_IMAGE_ENUM_VALUES
@@ -28,12 +29,14 @@ logger = logging.getLogger(__name__)
 
 # These sources supply values independently of DocC's case ordering.
 _VERIFIED_ENUM_VALUES = {
+    "CloudKit": CLOUDKIT_ENUM_VALUES,
     "CoreImage": CORE_IMAGE_ENUM_VALUES,
     "ImageIO": IMAGE_IO_ENUM_VALUES,
     "Metal": METAL_ENUM_VALUES,
     "ModelIO": MODEL_IO_ENUM_VALUES,
 }
 _NATIVE_OPTIONS_ENUMS = {
+    "CloudKit": CLOUDKIT_OPTIONS_ENUMS,
     "CoreGraphics": CORE_GRAPHICS_OPTIONS_ENUMS,
     "UserNotifications": USER_NOTIFICATIONS_OPTIONS_ENUMS,
     "Metal": METAL_OPTIONS_ENUMS,
