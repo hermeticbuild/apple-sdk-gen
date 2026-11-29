@@ -1,11 +1,40 @@
 APPKIT_STAGE = $(STAGE)/AppKit.framework
 APPKIT_DOCC_HEADER = $(GENERATED_FRAMEWORKS)/AppKit.framework/Headers/AppKit.h
+APPKIT_DOCC_STRING_TYPES = \
+	NSAboutPanelOptionKey NSAccessibilityActionName NSAccessibilityAnnotationAttributeKey \
+	NSAccessibilityAttributeName NSAccessibilityFontAttributeKey NSAccessibilityNotificationName \
+	NSAccessibilityNotificationUserInfoKey NSAccessibilityOrientationValue \
+	NSAccessibilityParameterizedAttributeName NSAccessibilityRole \
+	NSAccessibilityRulerMarkerTypeValue NSAccessibilityRulerUnitValue NSAccessibilitySearchKey \
+	NSAccessibilitySortDirectionValue NSAccessibilitySubrole NSAnimatablePropertyKey \
+	NSAttributedStringDocumentAttributeKey NSAttributedStringDocumentReadingOptionKey \
+	NSAttributedStringDocumentType NSBindingInfoKey NSBindingName NSBindingOption \
+	NSBitmapImageRepPropertyKey NSCollectionViewSupplementaryElementKind NSColorSpaceName \
+	NSDefinitionOptionKey NSDefinitionPresentationType NSDeviceDescriptionKey \
+	NSDraggingImageComponentKey NSFontCollectionActionTypeKey NSFontCollectionMatchingOptionKey \
+	NSFontCollectionName NSFontCollectionUserInfoKey NSFontDescriptorAttributeName \
+	NSFontDescriptorFeatureKey NSFontDescriptorSystemDesign NSFontDescriptorTraitKey \
+	NSFontDescriptorVariationKey NSFontTextStyle NSGraphicsContextAttributeKey \
+	NSGraphicsContextRepresentationFormatName NSImageHintKey NSPasteboardDetectionPattern \
+	NSPasteboardMetadataType NSPasteboardName NSPasteboardReadingOptionKey NSPasteboardType \
+	NSPasteboardTypeFindPanelSearchOptionKey NSPasteboardTypeTextFinderOptionKey \
+	NSPopoverCloseReasonValue NSPrintInfoAttributeKey NSPrintJobDispositionValue \
+	NSPrintPanelAccessorySummaryKey NSPrintPanelJobStyleHint NSRuleEditorPredicatePartKey \
+	NSRulerViewUnitName NSServiceProviderName NSSharingServiceName NSSpeechCommandDelimiterKey \
+	NSSpeechDictionaryKey NSSpeechErrorKey NSSpeechMode NSSpeechPhonemeInfoKey NSSpeechPropertyKey \
+	NSSpeechStatusKey NSSpeechSynthesizerInfoKey NSTextCheckingOptionKey NSTextContentType \
+	NSTextEffectStyle NSTextHighlightColorScheme NSTextHighlightStyle NSTextLayoutSectionKey \
+	NSTextListMarkerFormat NSTextTabOptionKey NSToolbarItemIdentifier NSToolbarUserInfoKey \
+	NSTouchBarItemIdentifier NSUserInterfaceItemIdentifier NSViewAnimationEffectName \
+	NSViewAnimationKey NSViewFullScreenModeOptionKey NSVoiceAttributeKey NSVoiceGenderName \
+	NSWorkspaceDesktopImageOptionKey NSWorkspaceFileOperationName NSWorkspaceLaunchConfigurationKey
 
 AppKit: require-stage Foundation QuartzCore
 AppKit: $(filter ApplicationServices CoreGraphics,$(FRAMEWORKS))
 	@test -f "$(OBJC4_INSTALL)/usr/include/objc/NSObject.h" || { echo "Set OBJC4_INSTALL to the pinned objc4 installation." >&2; exit 1; }
 	$(call stage-framework-headers,AppKit,NSColor NSResponder NSApplication NSEvent NSGraphicsContext NSScreen NSView NSCell NSControl NSSlider NSTextField NSAlert NSImage NSImageRep NSBitmapImageRep NSWindow DocCExterns)
-	$(call install-docc-externs,AppKit,NSAccessibilityAttributeName NSBindingName)
+	$(call install-docc-externs,AppKit,$(APPKIT_DOCC_STRING_TYPES))
+	patch -f -s -F 0 -V none "$(APPKIT_STAGE)/Headers/DocCExterns.h" AppKit/docc-externs.patch
 	@set -eu; \
 		declarations=$$(sed -n '/^@interface NSImage[[:space:]]*:/,/^@end$$/p' "$(APPKIT_DOCC_HEADER)"); \
 		test -n "$$declarations" || { echo "Missing NSImage declaration in $(APPKIT_DOCC_HEADER)." >&2; exit 1; }; \
