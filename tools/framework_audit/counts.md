@@ -21,6 +21,11 @@ individual client receipts. `counts.json` keeps the same coverage measures,
 scanner statuses, SDK identities and inventory-relative keys. Receipt paths
 appear in the Markdown links.
 
+Receipts must agree with the inventory on shared SDK identity fields and
+the target architecture when recorded. The report labels receipt profiles.
+Identical client results from repeated receipts count once per profile.
+Conflicting results with the same client ID and profile stop the report.
+
 - **Declarations** count extracted identities present on both SDKs over
   identities observed on the reference SDK, per language. Same details
   additionally requires the extracted rows to match. For example, a changed

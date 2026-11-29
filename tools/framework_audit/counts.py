@@ -5,6 +5,7 @@ from collections import Counter
 import json
 import os
 from pathlib import Path
+import re
 from urllib.parse import quote
 
 from .headers import LANGUAGES
@@ -16,11 +17,48 @@ LANGUAGE_LABELS = {"c": "C", "c++": "C++", "objective-c": "Objective-C", "object
 ROUTE_KINDS = ("header", "module")
 REPLAY_COUNTS = ("reference_pass", "composed_pass", "confirmed_gaps", "reference_declined",
                  "reference_unmeasured", "composed_unmeasured")
-SDK_IDENTITY_KEYS = ("version", "build", "SDKSettings.json_sha256", "composition.json_sha256")
+SDK_SIDES = ("reference", "composed", "generated")
+PROFILE_KEYS = ("language", "mode", "standard", "target", "clang")
 
 
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def sdk_identities(inputs):
+    return {side: {key: value for key, value in inputs[side].items()
+                   if value is not None and (key in {"version", "build"} or key.endswith("_sha256"))}
+            for side in SDK_SIDES if side in inputs}
+
+
+def inventory_target(root, inputs):
+    if "target" in inputs:
+        return inputs["target"]
+    # Older reports record the target in the SDK line of the summary.
+    summary = root / "summary.md"
+    match = re.search(r"^SDK [^\n]+ · `([^`]+)` · \d+ public frameworks$",
+                      summary.read_text(encoding="utf-8"), re.MULTILINE) if summary.is_file() else None
+    return match[1] if match else None
+
+
+def verify_inputs(path, expected, target, receipt, receipt_target):
+    if target and receipt_target and target.split("-", 1)[0] != receipt_target.split("-", 1)[0]:
+        raise ValueError(f"{path}: target architecture mismatch ({receipt_target} versus inventory {target})")
+    for side, fields in sdk_identities(receipt).items():
+        inventory = expected.get(side, {})
+        for field in sorted(fields.keys() & inventory.keys()):
+            if fields[field] != inventory[field]:
+                raise ValueError(f"{path}: {side} {field} does not match inventory")
+
+
+def route_metadata(root):
+    if root is not None:
+        path = root / "inputs.json"
+        if not path.is_file() and root.name == "frameworks":
+            path = root.parent / "inputs.json"
+        if path.is_file():
+            return path, read_json(path)
+    return None, {}
 
 
 def coverage(reference, composed, reference_total=None, matching=None):
@@ -78,8 +116,9 @@ def record_replay(counts, status, reference):
         counts["reference_unmeasured"] += 1
 
 
-def count_checks(root, name):
+def count_checks(root, name, inputs, target):
     receipts, results = [], {}
+    profiles = {}
     directory = root / name if root is not None else None
     if directory is not None:
         paths = sorted(directory.glob("*/checks.json"))
@@ -92,27 +131,33 @@ def count_checks(root, name):
                 if path == primary:
                     raise ValueError(f"framework in {path} does not match {name}")
                 continue  # A nested framework may keep its primary receipt here.
-            receipts.append(path)
-            profile = json.dumps(report.get("profile"), sort_keys=True)
+            profile = report.get("profile") or {}
+            verify_inputs(path, inputs, target, report.get("inputs", {}), profile.get("target"))
+            profile_key = json.dumps(profile, sort_keys=True)
+            shown_profile = {key: profile[key] for key in PROFILE_KEYS if profile.get(key)}
+            profiles[profile_key] = shown_profile
+            receipts.append((path, shown_profile))
             for row in report["results"]:
                 if row["status"] not in CHECK_STATUSES:
                     raise ValueError(f"unknown client check status in {path}: {row['status']}")
-                route = json.dumps(row.get("route", report.get("route")), sort_keys=True)
-                key = (profile, route, row["id"])
-                reference = row.get("outcomes", {}).get("reference")
-                if reference is None and row["status"] in {"pass", "confirmed_gap"}:
-                    reference = "pass"  # These results require a reference pass.
-                result = (row["operation"], row["status"], reference)
-                if results.setdefault(key, result) != result:
-                    raise ValueError(f"conflicting results in {path} for {row['id']}")
+                key = (profile_key, row["id"])
+                route = row.get("route", report.get("route"))
+                previous, previous_route, previous_path = results.setdefault(key, (row, route, path))
+                if previous != row or previous_route != route:
+                    raise ValueError(f"{path}: duplicate client check ID {row['id']!r} differs from {previous_path}")
     routes, operations, by_operation = Counter(), Counter(), {}
-    for operation, status, reference in results.values():
+    for row, _, _ in results.values():
+        operation, status = row["operation"], row["status"]
+        reference = row.get("outcomes", {}).get("reference")
+        if reference is None and status in {"pass", "confirmed_gap"}:
+            reference = "pass"  # These results require a reference pass.
         if operation == "import":
             routes[status] += 1
         else:
             operations[status] += 1
             record_replay(by_operation.setdefault(operation, Counter()), status, reference)
     return {"receipt_count": len(receipts),
+            "profiles": [profile for _, profile in sorted(profiles.items())],
             "has_semantic_evidence": bool(operations["pass"] or operations["confirmed_gap"]),
             "routes": {status: routes[status] for status in CHECK_STATUSES},
             "operations": {status: operations[status] for status in CHECK_STATUSES},
@@ -120,13 +165,15 @@ def count_checks(root, name):
                              for name, counts in by_operation.items()}}, receipts
 
 
-def count_routes(root, name):
+def count_routes(root, name, inputs, target, metadata):
     path = Path(name) / "routes.json"
     if root is None or not (root / path).is_file():
         return {"evidence": None, **dict.fromkeys(ROUTE_KINDS)}
     receipt = read_json(root / path)
     if receipt["framework"] != name:
         raise ValueError(f"framework in {root / path} does not match {name}")
+    profile = {key: receipt.get(key, metadata.get(key)) for key in ("language", "target")}
+    verify_inputs(root / path, inputs, target, receipt.get("inputs", {}), profile["target"])
     totals = {kind: Counter() for kind in ROUTE_KINDS}
     for row in receipt["results"]:
         counts = totals[row["kind"]]
@@ -135,7 +182,7 @@ def count_routes(root, name):
         if (status, composed) not in {("pass", "pass"), ("confirmed_gap", "fail")}:
             status = "unmeasured"
         record_replay(counts, status, reference)
-    return {"evidence": path.as_posix(),
+    return {"evidence": path.as_posix(), "profile": {key: value for key, value in profile.items() if value},
             **{kind: {field: counts[field] for field in REPLAY_COUNTS} for kind, counts in totals.items()}}
 
 
@@ -175,6 +222,11 @@ def render_count(count):
 
 def link(label, path, output):
     return f"[{label}]({quote(os.path.relpath(path, output))})"
+
+
+def profile_label(label, profile):
+    parts = [profile[key] for key in ("language", "mode", "standard", "target") if key in profile]
+    return f"{label} ({', '.join(parts)})" if parts else label
 
 
 def render_checks(checks, field):
@@ -227,10 +279,11 @@ def render_report(frameworks, scope, inventory, routes, receipt_paths, output):
             evidence.append(link("inventory", inventory / row["inventory_evidence"], output))
         route_checks = row["public_routes"]
         if route_checks["evidence"] is not None:
-            evidence.append(link("routes", routes / route_checks["evidence"], output))
+            label = profile_label("routes", route_checks["profile"])
+            evidence.append(link(label, routes / route_checks["evidence"], output))
         receipt = row["client_checks"]
-        evidence.extend(link(f"checks {i}", path, output)
-                        for i, path in enumerate(receipt_paths[row["framework"]], 1))
+        evidence.extend(link(profile_label(f"checks {i}", profile), path, output)
+                        for i, (path, profile) in enumerate(receipt_paths[row["framework"]], 1))
         cells = [row["framework"], render_count(row["headers"]),
                  *(render_count(row["declarations"][lang]) for lang in LANGUAGES),
                  render_count(row["bindings"]), *(render_replays(route_checks[kind]) for kind in ROUTE_KINDS),
@@ -272,15 +325,19 @@ def main():
     if args.routes is not None and not args.routes.is_dir():
         parser.error("--routes must be a directory containing standalone route receipts")
     try:
+        metadata = read_json(args.inventory / "inputs.json")
+        inputs = sdk_identities(metadata)
+        target = inventory_target(args.inventory, metadata)
+        route_path, route_inputs = route_metadata(args.routes)
+        if route_path is not None:
+            verify_inputs(route_path, inputs, target, route_inputs.get("sdks", {}), route_inputs.get("target"))
         frameworks, receipt_paths = [], {}
         for name in framework_names(read_json(args.scope)):
             row = count_framework(args.inventory, name)
-            row["public_routes"] = count_routes(args.routes, name)
-            row["client_checks"], receipt_paths[name] = count_checks(args.checks, name)
+            row["public_routes"] = count_routes(args.routes, name, inputs, target, route_inputs)
+            row["client_checks"], receipt_paths[name] = count_checks(args.checks, name, inputs, target)
             frameworks.append(row)
-        inputs = {side: {key: identity[key] for key in SDK_IDENTITY_KEYS if key in identity}
-                  for side, identity in read_json(args.inventory / "inputs.json").items()}
-        report = {"schema_version": 1, "sdk_identities": inputs, "frameworks": frameworks}
+        report = {"schema_version": 1, "sdk_identities": inputs, "inventory_target": target, "frameworks": frameworks}
         markdown = render_report(frameworks, args.scope, args.inventory, args.routes, receipt_paths, args.output)
         args.output.mkdir(parents=True, exist_ok=False)
     except (OSError, ValueError, KeyError, TypeError) as exc:
