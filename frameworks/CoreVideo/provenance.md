@@ -54,3 +54,10 @@ verified values for the anonymous `CVReturn` group. The option types
 preserve their integral mask semantics in C++ and Objective-C++.
 
 - [Pinned macios Core Video enums](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/CoreVideo/CVEnums.cs)
+
+The [buffer and timing selection](docc-extra-externs.txt) adds attachment
+management, display-link timing and callback APIs, planar buffer creation,
+pool flushing, and the two timing constants. The [Metal selection](docc-metal-externs.txt)
+adds the texture and cache reference typedefs and their functions in Objective-C
+and Objective-C++. The block callback and its setter are present when blocks
+are enabled. All declarations come from the pinned Objective-C DocC variants.

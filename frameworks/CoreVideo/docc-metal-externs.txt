@@ -1,0 +1,5 @@
+CVMetalTextureCacheFlush
+CVMetalTextureCacheGetTypeID
+CVMetalTextureGetCleanTexCoords
+CVMetalTextureGetTypeID
+CVMetalTextureIsFlipped
