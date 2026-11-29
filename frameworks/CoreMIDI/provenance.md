@@ -16,3 +16,11 @@ pinned Apple DocC snapshot. The local stub combines that selection with
 the two device discovery exports. The new declarations use the existing
 CoreFoundation C types and retain their DocC availability annotations.
 [CoreMIDI C documentation](https://developer.apple.com/documentation/coremidi?language=objc)
+
+The next selection adds 40 C functions and seven public `MIDIObjectRef`
+aliases from the same snapshot. No-argument C functions use `(void)`
+prototypes. The standalone build still exposes the two device discovery
+functions when the generated CoreMIDI bundle is absent.
+
+- [Client identifier](https://developer.apple.com/documentation/coremidi/midiclientref?language=objc)
+- [Setup identifier](https://developer.apple.com/documentation/coremidi/midisetupref?language=objc)
