@@ -10,7 +10,7 @@ OPTIONAL_FRAMEWORKS := CoreServices ApplicationServices CoreGraphics CoreVideo C
 SUPPORTED := $(C_FRAMEWORKS) $(OBJC_FRAMEWORKS) $(OPTIONAL_FRAMEWORKS)
 FRAMEWORKS ?= $(C_FRAMEWORKS)
 TESTS := $(addprefix test-,$(C_FRAMEWORKS))
-OBJC_TESTS := test-Foundation test-Foundation-modules test-Cocoa test-Cocoa-modules
+OBJC_TESTS := test-Foundation test-Foundation-modules test-Cocoa test-Cocoa-modules test-CoreData
 OPTIONAL_TESTS := $(addprefix test-,$(OPTIONAL_FRAMEWORKS))
 PYTHON ?= python3
 

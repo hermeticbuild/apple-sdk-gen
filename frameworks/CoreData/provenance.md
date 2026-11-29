@@ -1,12 +1,22 @@
 # Core Data
 
-Render the public Objective-C declarations for NSManagedObjectModel and
-NSEntityDescription from Apple's documentation. Use the pinned Apple OSS
-objc4 superclass through the Foundation package. The recipe runs InstallAPI
-over the staged headers to produce the class and extern exports. The Cocoa probe
-sets an entity name and round-trips the entity through an in-memory model
-using the real system Core Data library. Persistence and the other public
-classes are outside the current profile.
+When the generated Core Data bundle is present, project its Objective-C class
+definitions and their members in superclass order. The pinned DocC snapshot
+also supplies the forward declarations. Five classes are deferred. DocC
+omits the type parameters on the four generic fetch classes and the expression
+subclass requires the complete Foundation NSExpression interface. The fetched
+results delegate additionally refers to two unprovided generic collection types.
+The two classes using CloudKit types require the CloudKit headers.
+The source references to native header names in the .NET bindings support the
+additional direct include paths in the package Makefile.
+
+The two small local declarations preserve the model and entity APIs when only
+the Cocoa recipe is requested and Core Data DocC input is absent. InstallAPI
+reads the staged class and extern declarations. The installed macOS 26.5
+CoreData dylib supplies the versioned install name, current and compatibility
+versions, and the Mach-O application-extension-safe flag. The package test
+sets an attribute type and constructs a real managed object context. The
+Cocoa probe round-trips an entity through an in-memory model.
 
 - [NSManagedObjectModel](https://developer.apple.com/documentation/coredata/nsmanagedobjectmodel?language=objc)
 - [NSEntityDescription](https://developer.apple.com/documentation/coredata/nsentitydescription?language=objc)
