@@ -1,14 +1,12 @@
 #import <UserNotifications/UserNotifications.h>
 
-@interface NotificationResponseDelegate : NSObject <UNUserNotificationCenterDelegate>
+@interface NotificationHandler : NSObject <UNUserNotificationCenterDelegate>
 @end
 
-@implementation NotificationResponseDelegate
-
+@implementation NotificationHandler
 - (void)userNotificationCenter:(UNUserNotificationCenter *)center
-    didReceiveNotificationResponse:(UNNotificationResponse *)response
-             withCompletionHandler:(void (^)(void))completionHandler {
-    completionHandler();
+ didReceiveNotificationResponse:(UNNotificationResponse *)response
+         withCompletionHandler:(void (^)(void))completion {
+    completion();
 }
-
 @end
