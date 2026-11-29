@@ -1087,10 +1087,12 @@ void deliver(id<{protocol}> delegate, void (^completion)(void)) {{
         })
         with tempfile.TemporaryDirectory() as directory:
             header = assemble_header(Path(directory), "macos", await docc.symbols())
+            # Use the standalone fallback even on hosts with objc4 installed.
             result = subprocess.run(
-                [CLANG, "-target", "arm64-apple-macos11", "-ffreestanding", "-fblocks",
+                [CLANG, "-target", "arm64-apple-macos11", "-isysroot", directory, "-ffreestanding", "-fblocks",
                  "-fsyntax-only", "-Werror", "-include", str(header), "-x", "objective-c", "-"],
                 input="""
+                    _Static_assert(__builtin_types_compatible_p(IMP, void (*)(void)), "arm64 IMP");
                     void use(Operation *operation) {
                         operation.completion = ^(int code, void (^observer)(int)) { observer(code); };
                         operation.alreadyNamed = ^(int code) { (void)code; };
