@@ -161,8 +161,8 @@ def project_members(source: str, selection: str) -> str:
     blocks = re.split(r"\n(?=\S)", selection.strip())
     selections = selected_rows("\n".join(" ".join(block.split()) for block in blocks))
     projected = []
-    for _, _, name, body in INTERFACE.findall(source):
-        if name not in selections:
+    for _, _, kind, name, body in INTERFACE.findall(source):
+        if kind != "interface" or name not in selections:
             continue
         entries = selections.pop(name)
         parameters = ""

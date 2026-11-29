@@ -79,7 +79,10 @@ API_AVAILABLE(macos(10.12))
             project_protocols(source, "Delegate ?-unknown\n")
 
     def test_projects_members_of_existing_parameterized_classes(self):
-        source = """@interface List : NSObject
+        source = """@protocol List <NSObject>
+- (void)other;
+@end
+@interface List : NSObject
 @property (readonly) Item firstObject API_AVAILABLE(macos(15.0));
 - (void)unselected;
 @end
