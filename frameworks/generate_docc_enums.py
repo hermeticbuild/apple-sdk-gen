@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 import re
 
+from frameworks.foundation_appkit_enum_values import MACOS_INTRODUCTIONS, VALUES
 from frameworks.generate_docc_externs import ATTRIBUTES, C_TYPEDEF
 from tools.apple_sdk_gen.supplements.enum_values import ENUM_CASE_MACOS_INTRODUCTIONS, get_case_value
 
@@ -17,10 +18,12 @@ CASE = re.compile(r"^\s*(\w+) = .+,$")
 
 
 def render_case(name: str) -> str:
-    value = get_case_value(name)
+    value = VALUES.get(name)
+    if value is None:
+        value = get_case_value(name)
     if value is None:
         raise ValueError(f"unverified case: {name}")
-    introduction = ENUM_CASE_MACOS_INTRODUCTIONS.get(name)
+    introduction = MACOS_INTRODUCTIONS.get(name) or ENUM_CASE_MACOS_INTRODUCTIONS.get(name)
     availability = f" API_AVAILABLE(macos({introduction}))" if introduction else ""
     return f"    {name}{availability} = {value},\n"
 
