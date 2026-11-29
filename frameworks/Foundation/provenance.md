@@ -89,22 +89,27 @@ stub already provides all four classes.
 
 ## Objective-C extern declarations
 
-[docc-externs.txt](docc-externs.txt) selects 504 public functions and variables
+[docc-externs.txt](docc-externs.txt) selects 762 public functions and variables
 from the generated macOS Foundation umbrella. The [SDK lock](../../locks/macosx26.5.json)
-pins the public Foundation DocC snapshot at SHA-256
+pins the public DocC snapshot at SHA-256
 `d0d3b32afe8eaad975fd63b3c6a270f6e224684480aeac5f4a105c7a2ae298d9`.
-The selection includes 121 constants declared as `NSURLResourceKey const`
-on their Objective-C DocC pages. The recipe projects the documented
-`NSString *` typedef before the selected externs and preserves the generated
-availability attributes. The umbrella includes the result in its Objective-C
-section, with C linkage for the symbols in Objective-C++. The existing
-generated Foundation stub supplies all 504 symbols.
+The recipe projects 37 `NSString *` typedefs before the selected externs,
+including `NSAttributedStringKey` and `NSExceptionName` used by AppKit.
+The selection includes string constants for calendars, file attributes,
+exceptions, locales, progress, streams, text transforms, and URL resources.
+The umbrella includes the projection in its Objective-C section and gives
+the symbols C linkage in Objective-C++. The generated Foundation stub
+already exports these symbols.
 
-The pinned Objective-C typedef is unqualified. Xcode 26.5's comparison
-header also applies `NS_TYPED_EXTENSIBLE_ENUM` for Swift import.
-The 121 key declarations were checked against their exact pinned pages
-and used in Objective-C and Objective-C++ clients. Both the composed SDK
-and Xcode 26.5 clients linked and loaded on arm64 macOS 26.5.2.
+The pinned Objective-C declarations and their availability attributes
+provide the projected surface. Xcode 26.5 applies Swift importer annotations
+to some typedefs. The comparison checks the Objective-C and Objective-C++
+types and Mach-O imports. The pinned linguistic tag typedefs are available
+in the projection. The generated tag and scheme constants carry a future
+deprecation version that differs from Xcode 26.5, so the constants remain
+outside the selection.
 [Foundation DocC catalog](https://developer.apple.com/documentation/foundation?language=objc)
+· [NSAttributedStringKey](https://developer.apple.com/documentation/foundation/nsattributedstring/key?language=objc)
+· [NSExceptionName](https://developer.apple.com/documentation/foundation/nsexceptionname?language=objc)
+· [NSCalendarIdentifier](https://developer.apple.com/documentation/foundation/nscalendar/identifier?language=objc)
 · [NSURLResourceKey](https://developer.apple.com/documentation/foundation/urlresourcekey?language=objc)
-· [NSURLNameKey](https://developer.apple.com/documentation/foundation/urlresourcekey/namekey?language=objc)
