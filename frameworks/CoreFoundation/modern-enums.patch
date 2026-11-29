@@ -1,0 +1,49 @@
+Expose CoreFoundation enum cases published in the pinned Swift Corelibs headers.
+https://github.com/swiftlang/swift-corelibs-foundation/blob/c078b15534d3463a0368b03ae3eee8504dbd8311/CoreFoundation/Locale.subproj/CFDateFormatter.h
+https://github.com/swiftlang/swift-corelibs-foundation/blob/c078b15534d3463a0368b03ae3eee8504dbd8311/CoreFoundation/Locale.subproj/CFNumberFormatter.h
+https://github.com/swiftlang/swift-corelibs-foundation/blob/c078b15534d3463a0368b03ae3eee8504dbd8311/CoreFoundation/URL.subproj/CFURL.h
+The ARM64 mach architecture uses the native value in the .NET CoreFoundation binding.
+https://github.com/dotnet/macios/blob/3009694c636914dfae3893a8bc34f1d88d98532e/src/CoreFoundation/Architecture.cs
+--- a/Headers/CFBundle.h
++++ b/Headers/CFBundle.h
+@@ -269 +269,2 @@
+-    kCFBundleExecutableArchitecturePPC64    = 0x01000012
++    kCFBundleExecutableArchitecturePPC64    = 0x01000012,
++    kCFBundleExecutableArchitectureARM64    = 0x0100000c
+--- a/Headers/CFDateFormatter.h
++++ b/Headers/CFDateFormatter.h
+@@ -55,0 +56,19 @@
++
++typedef CF_OPTIONS(CFOptionFlags, CFISO8601DateFormatOptions) {
++    kCFISO8601DateFormatWithYear API_AVAILABLE(macos(10.12), ios(10.0), watchos(3.0), tvos(10.0)) = (1UL << 0),
++    kCFISO8601DateFormatWithMonth API_AVAILABLE(macos(10.12), ios(10.0), watchos(3.0), tvos(10.0)) = (1UL << 1),
++    kCFISO8601DateFormatWithWeekOfYear API_AVAILABLE(macos(10.12), ios(10.0), watchos(3.0), tvos(10.0)) = (1UL << 2),
++    kCFISO8601DateFormatWithDay API_AVAILABLE(macos(10.12), ios(10.0), watchos(3.0), tvos(10.0)) = (1UL << 4),
++    kCFISO8601DateFormatWithTime API_AVAILABLE(macos(10.12), ios(10.0), watchos(3.0), tvos(10.0)) = (1UL << 5),
++    kCFISO8601DateFormatWithTimeZone API_AVAILABLE(macos(10.12), ios(10.0), watchos(3.0), tvos(10.0)) = (1UL << 6),
++    kCFISO8601DateFormatWithSpaceBetweenDateAndTime API_AVAILABLE(macos(10.12), ios(10.0), watchos(3.0), tvos(10.0)) = (1UL << 7),
++    kCFISO8601DateFormatWithDashSeparatorInDate API_AVAILABLE(macos(10.12), ios(10.0), watchos(3.0), tvos(10.0)) = (1UL << 8),
++    kCFISO8601DateFormatWithColonSeparatorInTime API_AVAILABLE(macos(10.12), ios(10.0), watchos(3.0), tvos(10.0)) = (1UL << 9),
++    kCFISO8601DateFormatWithColonSeparatorInTimeZone API_AVAILABLE(macos(10.12), ios(10.0), watchos(3.0), tvos(10.0)) = (1UL << 10),
++    kCFISO8601DateFormatWithFractionalSeconds API_AVAILABLE(macos(10.13), ios(11.0), watchos(4.0), tvos(11.0)) = (1UL << 11),
++    kCFISO8601DateFormatWithFullDate API_AVAILABLE(macos(10.12), ios(10.0), watchos(3.0), tvos(10.0)) = kCFISO8601DateFormatWithYear | kCFISO8601DateFormatWithMonth | kCFISO8601DateFormatWithDay | kCFISO8601DateFormatWithDashSeparatorInDate,
++    kCFISO8601DateFormatWithFullTime API_AVAILABLE(macos(10.12), ios(10.0), watchos(3.0), tvos(10.0)) = kCFISO8601DateFormatWithTime | kCFISO8601DateFormatWithColonSeparatorInTime | kCFISO8601DateFormatWithTimeZone | kCFISO8601DateFormatWithColonSeparatorInTimeZone,
++    kCFISO8601DateFormatWithInternetDateTime API_AVAILABLE(macos(10.12), ios(10.0), watchos(3.0), tvos(10.0)) = kCFISO8601DateFormatWithFullDate | kCFISO8601DateFormatWithFullTime,
++};
++
++CF_EXPORT CFDateFormatterRef CFDateFormatterCreateISO8601Formatter(CFAllocatorRef allocator, CFISO8601DateFormatOptions formatOptions) API_AVAILABLE(macos(10.12), ios(10.0), watchos(3.0), tvos(10.0));
+--- a/Headers/CFNumberFormatter.h
++++ b/Headers/CFNumberFormatter.h
+@@ -51 +51,5 @@
+-	kCFNumberFormatterSpellOutStyle = 5
++	kCFNumberFormatterSpellOutStyle = 5,
++	kCFNumberFormatterOrdinalStyle API_AVAILABLE(macos(10.11), ios(9.0), watchos(2.0), tvos(9.0)) = 6,
++	kCFNumberFormatterCurrencyISOCodeStyle API_AVAILABLE(macos(10.11), ios(9.0), watchos(2.0), tvos(9.0)) = 8,
++	kCFNumberFormatterCurrencyPluralStyle API_AVAILABLE(macos(10.11), ios(9.0), watchos(2.0), tvos(9.0)) = 9,
++	kCFNumberFormatterCurrencyAccountingStyle API_AVAILABLE(macos(10.11), ios(9.0), watchos(2.0), tvos(9.0)) = 10,
+--- a/Headers/CFURL.h
++++ b/Headers/CFURL.h
+@@ -1088,0 +1089 @@
++    kCFURLBookmarkCreationWithoutImplicitSecurityScope  API_AVAILABLE(macos(10.7), ios(5.0), watchos(2.0), tvos(9.0)) = (1 << 29),
+@@ -1097,0 +1099 @@
++    kCFURLBookmarkResolutionWithoutImplicitStartAccessing API_AVAILABLE(macos(11.2), ios(14.2), watchos(7.2), tvos(14.2)) = ( 1 << 15 ),
