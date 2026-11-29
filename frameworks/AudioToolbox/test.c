@@ -22,6 +22,14 @@ _Static_assert(sizeof(AudioUnitRenderActionFlags) == sizeof(UInt32), "render act
 _Static_assert(kAudioOfflineUnitRenderAction_Preflight == 32 &&
                kAudioOfflineUnitRenderAction_Render == 64 &&
                kAudioOfflineUnitRenderAction_Complete == 128, "offline render action flags");
+_Static_assert(k3DMixerAttenuationCurve_Power == 0 &&
+               k3DMixerAttenuationCurve_Linear == 3, "3D mixer attenuation curves");
+_Static_assert((k3DMixerRenderingFlags_DistanceAttenuation |
+                k3DMixerRenderingFlags_ConstantReverbBlend) == 68, "3D mixer rendering flags");
+_Static_assert(sizeof(AudioFilePermissions) == sizeof(SInt8), "audio file permissions ABI");
+_Static_assert(kAudioFileReadWritePermission == 3, "audio file permissions");
+_Static_assert(kCAFMarkerType_RegionSyncPoint == 0x72737963, "CAF region marker");
+_Static_assert(kMatrixMixerParam_PostPeakHoldLevelLinear == 8000, "matrix mixer parameter");
 #endif
 
 #if __has_include(<AudioToolbox/DocCRecords.h>) && __has_include(<CoreAudioTypes/CoreAudioTypes.h>)
