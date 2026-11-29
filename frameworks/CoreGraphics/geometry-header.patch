@@ -19,7 +19,7 @@ Foundation aliases these types on LP64, also when included from C++.
 
  struct CGAffineTransform;
  struct CGAffineTransformComponents;
-@@ -518,11 +511,6 @@
+@@ -518,10 +511,5 @@
  typedef uint32_t CGOpenGLDisplayMask;
 
  typedef const struct CGPath * CGPathRef;
@@ -30,7 +30,6 @@ Foundation aliases these types on LP64, also when included from C++.
 -} CGPoint;
 
  enum CGPathElementType : int32_t {
-     kCGPathElementAddCurveToPoint = 0,
 @@ -609,13 +597,3 @@
  typedef struct CGRenderingBufferProvider * CGRenderingBufferProviderRef;
 -
