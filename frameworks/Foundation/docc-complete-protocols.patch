@@ -1,0 +1,47 @@
+# Treat the DocC macOS 10.0 placeholder as ungated on these older protocols.
+# WebKit's delegate corroborates the unarchiver ARC contract:
+# https://github.com/WebKit/WebKit/blob/32606b32b2a931b28523140b733c6b82ad309645/Source/WebKit/Shared/Cocoa/ArgumentCodersCocoa.mm
+# GNUstep exposes both XML callbacks under its macOS 10.3 API guard:
+# https://github.com/gnustep/libs-base/blob/085531c9ea5aa228f0e37ad96ee8fa5c8182004a/Headers/Foundation/NSXMLParser.h
+--- DocCCompleteProtocols.h
++++ DocCCompleteProtocols.h
+@@ -103,3 +103,3 @@
+
+-API_AVAILABLE(ios(2.0), macCatalyst(13.0), macos(10.0), tvos(9.0), visionos(1.0), watchos(2.0))
++API_AVAILABLE(ios(2.0), macCatalyst(13.0), tvos(9.0), visionos(1.0), watchos(2.0))
+ @protocol NSFileManagerDelegate <NSObject>
+@@ -150,3 +150,3 @@
+
+-API_AVAILABLE(ios(2.0), macCatalyst(13.0), macos(10.0), tvos(9.0), visionos(1.0), watchos(2.0))
++API_AVAILABLE(ios(2.0), macCatalyst(13.0), tvos(9.0), visionos(1.0), watchos(2.0))
+ @protocol NSKeyedUnarchiverDelegate <NSObject>
+@@ -154,3 +154,3 @@
+ - (Class _Nullable) unarchiver:(NSKeyedUnarchiver * _Nonnull) unarchiver cannotDecodeObjectOfClassName:(NSString * _Nonnull) name originalClasses:(NSArray<NSString *> * _Nonnull) classNames;
+-- (id _Nullable) unarchiver:(NSKeyedUnarchiver * _Nonnull) unarchiver didDecodeObject:(id _Nullable) object;
++- (id _Nullable) unarchiver:(NSKeyedUnarchiver * _Nonnull) unarchiver didDecodeObject:(id _Nullable __attribute__((ns_consumed))) object __attribute__((ns_returns_retained));
+ - (void) unarchiver:(NSKeyedUnarchiver * _Nonnull) unarchiver willReplaceObject:(id _Nonnull) object withObject:(id _Nonnull) newObject;
+@@ -189,3 +189,3 @@
+
+-API_AVAILABLE(ios(2.0), macCatalyst(13.0), macos(10.0), tvos(9.0), visionos(1.0), watchos(2.0))
++API_AVAILABLE(ios(2.0), macCatalyst(13.0), tvos(9.0), visionos(1.0), watchos(2.0))
+ @protocol NSPortDelegate <NSObject>
+@@ -195,3 +195,3 @@
+
+-API_AVAILABLE(ios(2.0), macCatalyst(13.0), macos(10.0), tvos(9.0), visionos(1.0), watchos(2.0))
++API_AVAILABLE(ios(2.0), macCatalyst(13.0), tvos(9.0), visionos(1.0), watchos(2.0))
+ @protocol NSStreamDelegate <NSObject>
+@@ -221,3 +221,3 @@
+
+-API_AVAILABLE(ios(2.0), macCatalyst(13.0), macos(10.0), tvos(9.0), visionos(1.0), watchos(2.0))
++API_AVAILABLE(ios(2.0), macCatalyst(13.0), tvos(9.0), visionos(1.0), watchos(2.0))
+ @protocol NSXMLParserDelegate <NSObject>
+@@ -229,3 +229,3 @@
+ - (void) parser:(NSXMLParser * _Nonnull) parser foundAttributeDeclarationWithName:(NSString * _Nonnull) attributeName forElement:(NSString * _Nonnull) elementName type:(NSString * _Nullable) type defaultValue:(NSString * _Nullable) defaultValue;
+-- (void) parser:(NSXMLParser * _Nonnull) parser foundCDATA:(NSData * _Nonnull) CDATABlock API_AVAILABLE(macos(10.10));
++- (void) parser:(NSXMLParser * _Nonnull) parser foundCDATA:(NSData * _Nonnull) CDATABlock;
+ - (void) parser:(NSXMLParser * _Nonnull) parser foundCharacters:(NSString * _Nonnull) string;
+@@ -240,3 +240,3 @@
+ - (void) parser:(NSXMLParser * _Nonnull) parser parseErrorOccurred:(NSError * _Nonnull) parseError;
+-- (NSData * _Nullable) parser:(NSXMLParser * _Nonnull) parser resolveExternalEntityName:(NSString * _Nonnull) name systemID:(NSString * _Nullable) systemID API_AVAILABLE(macos(10.10));
++- (NSData * _Nullable) parser:(NSXMLParser * _Nonnull) parser resolveExternalEntityName:(NSString * _Nonnull) name systemID:(NSString * _Nullable) systemID;
+ - (void) parser:(NSXMLParser * _Nonnull) parser validationErrorOccurred:(NSError * _Nonnull) validationError;

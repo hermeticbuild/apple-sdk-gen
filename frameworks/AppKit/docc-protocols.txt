@@ -5,7 +5,6 @@ NSAnimationDelegate ?-animation:didReachProgressMark: ?-animation:valueForProgre
 NSAppearanceCustomization !.appearance !.effectiveAppearance
 NSCandidateListTouchBarItemDelegate ?-candidateListTouchBarItem:beginSelectingCandidateAtIndex: ?-candidateListTouchBarItem:changeSelectionFromCandidateAtIndex:toIndex: ?-candidateListTouchBarItem:changedCandidateListVisibility: ?-candidateListTouchBarItem:endSelectingCandidateAtIndex:
 NSChangeSpelling !-changeSpelling:
-NSCloudSharingServiceDelegate ?-sharingService:didCompleteForItems:error: ?-sharingService:didSaveShare: ?-sharingService:didStopSharing:
 NSCollectionLayoutEnvironment !.container
 NSCollectionLayoutVisibleItem !.alpha !.bounds !.center !.frame !.hidden !.indexPath !.name !.representedElementCategory !.representedElementKind !.zIndex
 NSCollectionViewDataSource !-collectionView:itemForRepresentedObjectAtIndexPath: !-collectionView:numberOfItemsInSection: ?-collectionView:viewForSupplementaryElementOfKind:atIndexPath: ?-numberOfSectionsInCollectionView:
@@ -25,7 +24,6 @@ NSEditorRegistration ?-objectDidBeginEditing: ?-objectDidEndEditing:
 NSGestureRecognizerDelegate ?-gestureRecognizer:shouldAttemptToRecognizeWithEvent: ?-gestureRecognizer:shouldBeRequiredToFailByGestureRecognizer: ?-gestureRecognizer:shouldReceiveTouch: ?-gestureRecognizer:shouldRecognizeSimultaneouslyWithGestureRecognizer: ?-gestureRecognizer:shouldRequireFailureOfGestureRecognizer: ?-gestureRecognizerShouldBegin:
 NSHapticFeedbackPerformer !-performFeedbackPattern:performanceTime:
 NSIgnoreMisspelledWords !-ignoreSpelling:
-NSLayoutManagerDelegate ?-layoutManager:boundingBoxForControlGlyphAtIndex:forTextContainer:proposedLineFragment:glyphPosition:characterIndex: ?-layoutManager:didCompleteLayoutForTextContainer:atEnd: ?-layoutManager:lineSpacingAfterGlyphAtIndex:withProposedLineFragmentRect: ?-layoutManager:paragraphSpacingAfterGlyphAtIndex:withProposedLineFragmentRect: ?-layoutManager:paragraphSpacingBeforeGlyphAtIndex:withProposedLineFragmentRect: ?-layoutManager:shouldBreakLineByHyphenatingBeforeCharacterAtIndex: ?-layoutManager:shouldBreakLineByWordBeforeCharacterAtIndex: ?-layoutManager:shouldSetLineFragmentRect:lineFragmentUsedRect:baselineOffset:inTextContainer:forGlyphRange: ?-layoutManager:shouldUseTemporaryAttributes:forDrawingToScreen:atCharacterIndex:effectiveRange: ?-layoutManager:textContainer:didChangeGeometryFromSize: ?-layoutManagerDidInvalidateLayout:
 NSMenuDelegate ?-confinementRectForMenu:onScreen: ?-menu:updateItem:atIndex:shouldCancel: ?-menu:willHighlightItem: ?-menuDidClose: ?-menuHasKeyEquivalent:forEvent:target:action: ?-menuNeedsUpdate: ?-menuWillOpen: ?-numberOfItemsInMenu:
 NSMenuItemValidation !-validateMenuItem:
 NSOpenSavePanelDelegate ?-panel:didChangeToDirectoryURL: ?-panel:didSelectType: ?-panel:displayNameForType: ?-panel:shouldEnableURL: ?-panel:userEnteredFilename:confirmed: ?-panel:validateURL:error: ?-panel:willExpand: ?-panelSelectionDidChange:

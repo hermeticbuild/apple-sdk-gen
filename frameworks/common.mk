@@ -141,6 +141,18 @@ test-framework-link = $(call test-sdk-link,$(1)/test.c,-framework "$(1)" $(2))
 test-objc-modules = $(call test-sdk-link,$(1)/test.m,-fobjc-arc -framework "$(1)" -lobjc -lc++ -lc++abi,\
 	-x objective-c++ -std=$(or $(2),c++17) -fmodules -fcxx-modules -fmodules-cache-path="$$work/modules")
 
+define test-objc-protocols
+@set -eu; \
+	resource=$$("$(CLANG)" --no-default-config -print-resource-dir); \
+	for cpu in $(SDK_TEST_ARCHS); do \
+		$(test-clang) -fsyntax-only -fobjc-arc -Werror=objc-method-access -Werror=protocol \
+			-Werror=nullable-to-nonnull-conversion -x objective-c "$(1)"; \
+		$(test-clang) -fsyntax-only -fobjc-arc -Werror=objc-method-access -Werror=protocol \
+			-Werror=nullable-to-nonnull-conversion -x objective-c++ -std=c++17 "$(1)"; \
+		echo "$$cpu $(@:test-%=%) Objective-C and Objective-C++ probes passed"; \
+	done
+endef
+
 # Treat an unsafe-dylib diagnostic as a failed link probe.
 application-extension-link = -fapplication-extension -Wl,-fatal_warnings
 

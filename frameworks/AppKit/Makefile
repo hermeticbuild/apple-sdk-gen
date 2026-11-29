@@ -50,6 +50,7 @@ AppKit: $(filter ApplicationServices CoreGraphics,$(FRAMEWORKS))
 		--pointer-alias NSRangePointer --pointer-alias NSPasteboardType --pointer-alias SEL \
 		--owner-path NSAccessibilityElement=/documentation/appkit/nsaccessibilityelementprotocol \
 		--owner-path NSWritingToolsCoordinatorDelegate=/documentation/appkit/nswritingtoolscoordinator/delegate-swift.protocol
+	patch -f -s -F 0 -V none "$(APPKIT_STAGE)/Headers/DocCCompleteProtocols.h" AppKit/docc-complete-protocols.patch
 	$(call install-docc-members,AppKit)
 	@set -eu; \
 		declarations=$$(sed -n '/^@interface NSImage[[:space:]]*:/,/^@end$$/p' "$(APPKIT_DOCC_HEADER)"); \
@@ -67,9 +68,12 @@ AppKit: $(filter ApplicationServices CoreGraphics,$(FRAMEWORKS))
 	mkdir -p "$(APPKIT_STAGE)/Versions/C"
 	ln -s ../../AppKit.tbd "$(APPKIT_STAGE)/Versions/C/AppKit.tbd"
 
-.PHONY: test-AppKit-exports test-AppKit-image
+.PHONY: test-AppKit-exports test-AppKit-image test-AppKit-protocols
 test-AppKit-exports:
 	$(call test-sdk-link,AppKit/test-exports.c,-framework AppKit)
 
 test-AppKit-image:
 	$(call test-sdk-link,AppKit/test-image.m,-framework AppKit -framework Foundation -lobjc,-fobjc-arc)
+
+test-AppKit-protocols: check-test-tools
+	$(call test-objc-protocols,AppKit/test-protocols.m)

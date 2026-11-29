@@ -188,6 +188,15 @@ Foundation comparison enum. Its remaining DocC entries are inherited from
 `NSObject`. The public DocC typedef supplies `NSAccessibilityLoadingToken`.
 The PyObjC tests corroborate the `NSDragOperation` option values.
 
+The complete text-layout and CloudKit sharing delegate selections retain
+all published callbacks and reuse the existing enum declarations. The
+pinned .NET bindings corroborate the cloud-sharing methods' availability
+without individual method gates. The text-layout Swift declarations
+identify `NSAttributedString.Key` as the temporary-attribute dictionary key.
+
+- [Pinned .NET AppKit bindings](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/appkit.cs#L27969-L28008)
+- [Apple NSLayoutManagerDelegate documentation](https://developer.apple.com/documentation/appkit/nslayoutmanagerdelegate)
+
 AppKit preserves the published availability for the scrubber layout
 callback (macOS 10.12.2) and `preferredTextAccessoryPlacement` (macOS 14).
 The macOS 26.5 reference accepts unguarded calls before those versions.

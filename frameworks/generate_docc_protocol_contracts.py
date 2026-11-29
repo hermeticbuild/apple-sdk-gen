@@ -90,7 +90,7 @@ def annotate_type(objc, swift, pointer_aliases, *, parameter=False):
     if re.search(r'\b_?(?:nonnull|nullable|null_unspecified)\b', objc, re.I):
         raise ValueError(f'expected an unannotated C-family type: {objc}')
     objc_outer = re.sub(r'<[^<>]*>', '', objc)
-    if '(^)' not in objc and not ('*' in objc_outer or objc_outer == 'id' or objc in pointer_aliases):
+    if '(^)' not in objc and not ('*' in objc_outer or objc_outer in {'id', 'Class'} or objc in pointer_aliases):
         return objc
     if swift.endswith('!'):
         raise ValueError(f'cannot recover Clang qualifier from Swift IUO {swift}')
@@ -138,15 +138,7 @@ def apply_availability(line, platform, owner_platform, sdk_version):
     return AVAILABILITY.sub('', line).removesuffix(';') + suffix + ';'
 
 
-def annotate_member(line, key, optional, page, owner_platform, pointer_aliases, sdk_version):
-    declaration = AVAILABILITY.sub('', line).removesuffix(';')
-    compact = lambda text: re.sub(r'\s+', '', text).removesuffix(';')
-    if compact(declaration) not in map(compact, declaration_texts(page, 'occ')):
-        raise ValueError(f'no matching Objective-C declaration for {line}')
-    swift = [value for value in declaration_texts(page, 'swift') if ' async' not in value]
-    if len(swift) != 1 or ('optional ' in swift[0]) != optional:
-        raise ValueError(f'no unambiguous Swift declaration for {line}')
-    signature = swift_signature(swift[0])
+def annotate_signature(line, declaration, key, signature, pointer_aliases):
     positions = list(groups(declaration))
     if key.startswith('.'):
         match = re.search(r' (\w+)$', declaration)
@@ -158,7 +150,23 @@ def annotate_member(line, key, optional, page, owner_platform, pointer_aliases, 
         for index, ((start, end, objc_type), swift_type) in reversed(list(enumerate(zip(positions, signature, strict=True)))):
             annotated = annotate_type(objc_type, swift_type, pointer_aliases, parameter=index > 0)
             line = line[:start+1] + annotated + line[end-1:]
-    return apply_availability(line, macos_platform(page), owner_platform, sdk_version)
+    return line
+
+
+def annotate_member(line, key, optional, page, owner_platform, pointer_aliases, sdk_version):
+    declaration = AVAILABILITY.sub('', line).removesuffix(';')
+    compact = lambda text: re.sub(r'\s+', '', text).removesuffix(';')
+    if compact(declaration) not in map(compact, declaration_texts(page, 'occ')):
+        raise ValueError(f'no matching Objective-C declaration for {line}')
+    swift = [value for value in declaration_texts(page, 'swift') if ' async' not in value]
+    if not swift or any(('optional ' in variant) != optional for variant in swift):
+        raise ValueError(f'no unambiguous Swift declaration for {line}')
+    declarations = {
+        annotate_signature(line, declaration, key, swift_signature(variant), pointer_aliases) for variant in swift
+    }
+    if len(declarations) != 1:
+        raise ValueError(f'conflicting Swift declarations for {line}')
+    return apply_availability(declarations.pop(), macos_platform(page), owner_platform, sdk_version)
 
 
 def project(source, selection, cache, framework, pointer_aliases, owner_paths, sdk_version):
