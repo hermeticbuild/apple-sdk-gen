@@ -250,5 +250,6 @@ enum {
 @property (readonly, getter=isVisible) BOOL visible;
 @end
 
+#include <AppKit/DocCEnums.h>
 #include <AppKit/DocCExterns.h>
 #endif

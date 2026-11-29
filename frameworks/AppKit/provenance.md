@@ -140,3 +140,14 @@ returned for a window depth and the services provider argument.
 - [Bitmap planes](https://developer.apple.com/documentation/appkit/nsdrawbitmap(_:_:_:_:_:_:_:_:_:_:_:)?language=objc)
 - [Window depth](https://developer.apple.com/documentation/appkit/nswindow/depth?language=objc)
 - [Optional exact-match output](https://developer.apple.com/documentation/appkit/nsbestdepth?language=objc)
+
+The [enum selection](docc-enums.txt) exposes 185 C enum and option types.
+The pinned DocC declarations provide type and case spellings. The
+[numeric table](../../tools/apple_sdk_gen/supplements/foundation_appkit_enum_values.py)
+provides verified values for all 781 selected cases using GNUstep and the
+.NET Apple bindings. The option types support direct bitwise combinations
+in Objective-C++. The case availability on the two newer bezel styles
+and the extra-large control size comes from the pinned Objective-C DocC pages.
+
+- [Pinned GNUstep AppKit headers](https://github.com/gnustep/libs-gui/tree/af9ee9812aaef80a00645b3dcea29ab4d0eef8d8/Headers/AppKit)
+- [Pinned .NET AppKit bindings](https://github.com/dotnet/macios/blob/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/AppKit/Enums.cs)
