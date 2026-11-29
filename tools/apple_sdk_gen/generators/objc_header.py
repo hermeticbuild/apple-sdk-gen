@@ -35,21 +35,44 @@ def _c_object_tag(name: str) -> str:
     return f"{name}_s" if name.startswith("dispatch_") else name
 
 
-# DocC's Kernel and DriverKit topics also document shared C typedefs.
+# DocC groups these C declarations under Kernel or DriverKit. Use their public
+# headers from CarbonHeaders, XNU and the other pinned C installation sources.
 _C_TYPE_HEADERS = {
     "c:@T@au_asid_t": "bsm/audit.h",
     "c:@S@sockaddr": "sys/socket.h",
+    "c:@S@in_addr": "netinet/in.h",
+    "c:@S@iovec": "sys/uio.h",
+    "c:@S@timespec": "time.h",
+    "c:@T@HFSUniStr255": "hfs/hfs_unistr.h",
     "c:@T@CFMachPortRef": "CoreFoundation/CFMachPort.h",
     "c:@T@boolean_t": "mach/boolean.h",
+    "c:@T@cpu_type_t": "mach/machine.h",
+    "c:@T@double_t": "math.h",
     "c:@T@kern_return_t": "mach/kern_return.h",
+    "c:@T@mach_error_t": "mach/error.h",
     "c:@T@mach_port_t": "mach/port.h",
+    "c:@T@mach_timespec_t": "mach/clock_types.h",
+    "c:@T@ptrdiff_t": "stddef.h",
+    "c:@T@task_port_t": "mach/mach_types.h",
     "c:@T@task_id_token_t": "mach/mach_types.h",
     "c:@T@size_t": "stddef.h",
+    "c:@T@uuid_t": "uuid/uuid.h",
     "c:@T@va_list": "stdarg.h",
+    **{f"c:@T@{name}": "MacTypes.h" for name in
+       ("AbsoluteTime", "ByteCount", "BytePtr", "Duration", "Fixed", "Float32", "Float64",
+        "Fract", "Handle", "ItemCount", "LogicalAddress", "OptionBits", "Ptr", "ResType",
+        "SInt8", "SInt16", "SInt32", "SignedByte", "UInt64", "UnsignedWide")},
+    **{f"c:@T@{name}": "device/device_types.h" for name in
+       ("io_name_t", "io_string_t", "io_struct_inband_t", "io_user_reference_t")},
+    **{f"c:@T@{name}": "mach/message.h" for name in ("audit_token_t", "mach_msg_header_t")},
+    **{f"c:@T@{name}": "mach/vm_types.h" for name in
+       ("mach_vm_address_t", "mach_vm_size_t", "vm_address_t", "vm_size_t")},
     **{f"c:@T@{name}": "stdint.h" for name in
-       ("int8_t", "int32_t", "int64_t", "uint8_t", "uint16_t", "uint32_t")},
+       ("int8_t", "int16_t", "int32_t", "int64_t", "intptr_t",
+        "uint8_t", "uint16_t", "uint32_t", "uint64_t", "uintptr_t")},
+    **{f"c:@T@{name}": "sys/socket.h" for name in ("sa_family_t", "socklen_t")},
     **{f"c:@T@{name}": "sys/types.h" for name in
-       ("gid_t", "mode_t", "off_t", "pid_t", "uid_t")},
+       ("dev_t", "gid_t", "id_t", "mode_t", "off_t", "pid_t", "uid_t")},
     **{f"c:@T@{name}": "CoreFoundation/CFBase.h" for name in
        ("Boolean", "FourCharCode", "OSType", "SInt64", "UInt32", "UniChar")},
 }
@@ -526,6 +549,7 @@ def _collect_dependencies(
 ) -> tuple[set[str], set[str]]:
     imports: set[str] = set()
     external_classes: set[str] = set()
+    unresolved_kernel_types: set[str] = set()
     for sym in symbols:
         if sym.objc_declaration is None:
             continue
@@ -570,7 +594,13 @@ def _collect_dependencies(
                 if following.startswith("*"):
                     external_classes.add(class_usr[1])
                     continue
+            if module.casefold() == "kernel":
+                unresolved_kernel_types.add(token.precise_identifier or token.text)
+                continue
             imports.add(f"{framework}/{framework}.h")
+    if unresolved_kernel_types:
+        logger.warning("%s: no public header mapped for DocC Kernel types: %s",
+                       framework_name, ", ".join(sorted(unresolved_kernel_types)))
     return imports, external_classes
 
 
