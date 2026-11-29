@@ -49,3 +49,23 @@ FIELD(AudioValueTranslation, mInputData, void *, 0);
 FIELD(AudioValueTranslation, mInputDataSize, UInt32, 8);
 FIELD(AudioValueTranslation, mOutputData, void *, 16);
 FIELD(AudioValueTranslation, mOutputDataSize, UInt32, 24);
+
+#if (__has_include(<CoreAudioTypes/DocCAudioRecords.h>) && __has_include(<CoreFoundation/CFAvailability.h>)) || __has_include(<CoreAudioTypes/CoreAudioBaseTypes.h>)
+RECORD(AudioChannelDescription, 20, 4);
+FIELD(AudioChannelDescription, mChannelLabel, AudioChannelLabel, 0);
+FIELD(AudioChannelDescription, mChannelFlags, AudioChannelFlags, 4);
+FIELD(AudioChannelDescription, mCoordinates, Float32[3], 8);
+RECORD(AudioChannelLayout, 32, 4);
+FIELD(AudioChannelLayout, mChannelLayoutTag, AudioChannelLayoutTag, 0);
+FIELD(AudioChannelLayout, mChannelBitmap, AudioChannelBitmap, 4);
+FIELD(AudioChannelLayout, mNumberChannelDescriptions, UInt32, 8);
+FIELD(AudioChannelLayout, mChannelDescriptions, AudioChannelDescription[1], 12);
+RECORD(SMPTETime, 24, 4);
+FIELD(SMPTETime, mType, SMPTETimeType, 8);
+FIELD(SMPTETime, mFlags, SMPTETimeFlags, 12);
+FIELD(SMPTETime, mFrames, SInt16, 22);
+RECORD(AudioTimeStamp, 64, 8);
+FIELD(AudioTimeStamp, mSMPTETime, SMPTETime, 32);
+FIELD(AudioTimeStamp, mFlags, AudioTimeStampFlags, 56);
+FIELD(AudioTimeStamp, mReserved, UInt32, 60);
+#endif

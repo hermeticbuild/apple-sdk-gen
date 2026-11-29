@@ -29,6 +29,10 @@ extern OSStatus AudioComponentInstanceDispose(AudioComponentInstance instance);
 }
 #endif
 
+#if __has_include(<AudioToolbox/DocCEnums.h>) && __has_include(<CoreFoundation/CFAvailability.h>)
+#include <AudioToolbox/DocCEnums.h>
+#endif
+
 // A selected SDK can ship the audio profile without CoreFoundation.
 #if __has_include(<AudioToolbox/DocCExterns.h>) && \
     __has_include(<CoreFoundation/CFArray.h>) && \
@@ -39,4 +43,8 @@ extern OSStatus AudioComponentInstanceDispose(AudioComponentInstance instance);
 #include <CoreFoundation/CFURL.h>
 #include <stdio.h>
 #include <AudioToolbox/DocCExterns.h>
+#endif
+
+#if __has_include(<AudioToolbox/DocCAudioUnit.h>)
+#include <AudioToolbox/DocCAudioUnit.h>
 #endif

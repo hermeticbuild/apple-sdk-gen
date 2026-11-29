@@ -39,3 +39,19 @@ name for the heart reaction.
 Arm64 Objective-C and Objective-C++ header and module clients linked the 196
 new names and resolved their addresses on macOS 26.5.2. Their import strengths
 match the Apple macOS 26.5 SDK at deployment targets 11.0, 15.0, and 26.5.
+
+The [interface selection](docc-interfaces.txt) projects 220 Objective-C class
+definitions from the same pinned snapshot, preserving their documented
+superclasses and class availability. Objective-C clients checked the selected
+method and property types against the macOS 26.5 SDK. The manifest excludes
+members with incomplete dependencies or mismatched types and property semantics.
+The asset-download and layer subclasses require complete NSURLSession and
+CALayer interfaces, respectively. Three other class definitions have differing
+macOS availability in the snapshot. The checked-in capture, reading, and
+writing interfaces continue to supply their existing declaration sets.
+
+Five playback and export enum families use the documented Objective-C names
+and `NSInteger` representation. Their numeric values follow the native enum
+bindings in [dotnet/macios](https://github.com/dotnet/macios/blob/3009694c636914dfae3893a8bc34f1d88d98532e/src/AVFoundation/Enums.cs).
+The arm64 framework test imports the AVPlayer header and creates a player
+without loading an asset.

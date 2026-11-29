@@ -9,7 +9,14 @@ from ..config import FRAMEWORK_NAME_MAPPINGS
 from ..models.availability import availability_macro, deprecated_macro
 from ..models.symbol import Declaration, Symbol
 from ..models.types import SymbolKind, TokenKind
+from ..supplements.coretext_font_values import CORE_TEXT_FONT_VALUES
+from ..supplements.coreimage_enum_values import CORE_IMAGE_ENUM_VALUES
 from ..supplements.enum_values import CORE_GRAPHICS_CONSTANT_INITIALIZERS, get_case_value, is_options_enum
+from ..supplements.imageio_enum_values import IMAGE_IO_ENUM_VALUES
+from ..supplements.native_framework_enum_values import (
+    USER_NOTIFICATIONS_CONSTANT_INITIALIZERS,
+    USER_NOTIFICATIONS_OPTIONS_ENUMS,
+)
 from ..supplements.inline_functions import INLINE_FUNCTIONS
 from ..supplements.metal import METAL_CONSTANT_INITIALIZERS, METAL_RECORDS
 from ..supplements.metal_enum_values import METAL_ENUM_VALUES, METAL_OPTIONS_ENUMS
@@ -18,7 +25,12 @@ from ..supplements.modelio_enum_values import MODEL_IO_ENUM_VALUES
 logger = logging.getLogger(__name__)
 
 # These sources supply values independently of DocC's case ordering.
-_VERIFIED_ENUM_VALUES = {"Metal": METAL_ENUM_VALUES, "ModelIO": MODEL_IO_ENUM_VALUES}
+_VERIFIED_ENUM_VALUES = {
+    "CoreImage": CORE_IMAGE_ENUM_VALUES,
+    "ImageIO": IMAGE_IO_ENUM_VALUES,
+    "Metal": METAL_ENUM_VALUES,
+    "ModelIO": MODEL_IO_ENUM_VALUES,
+}
 
 _OS_OBJECT_POINTER = re.compile(r"NSObject\s*<OS_((?:nw|dispatch|sec)_\w+)>\s*\*")
 _OBJC_SUPERCLASS = re.compile(r"@interface\s+\w+(?:\s*<[^>]+>)?\s*:\s*(\w+)")
@@ -453,10 +465,25 @@ def generate_umbrella_header(
     if forward_classes or forward_protocols:
         lines.extend(("#endif", ""))
 
+    if framework_name == "CoreText":
+        # DocC gives an anonymous enum group in the C USR but no parent
+        # declaration for these cases. Preserve each group in C and C++.
+        font_enums = defaultdict(dict)
+        for sym in symbols:
+            case = re.fullmatch(r"c:@Ea@(\w+)@(\w+)", sym.usr or "")
+            if case and sym.is_objc and case[2] in CORE_TEXT_FONT_VALUES:
+                font_enums[case[1]][case[2]] = CORE_TEXT_FONT_VALUES[case[2]]
+        for group in sorted(font_enums):
+            lines.append("enum {")
+            lines.extend(f"    {name} = {value}," for name, value in sorted(font_enums[group].items()))
+            lines.extend(("};", ""))
+
     # Emit complete C types before clients that use them by value.
     for sym in _ordered_c_types(groups, symbols, all_symbols):
         if sym.kind == SymbolKind.ENUM:
             decl = _render_enum_definition(sym, symbols, all_symbols)
+            if decl and sym.framework == "CoreImage":
+                decl = f"#ifdef __OBJC__\n{decl}\n#endif"
         elif sym.kind in (SymbolKind.STRUCT, SymbolKind.UNION):
             decl = render_struct_definition(sym, symbols, all_symbols)
         else:
@@ -715,7 +742,10 @@ def _render_symbol_declaration(sym: Symbol, objc_string_types: set[str]) -> str 
 
     initializer = ""
     if sym.kind == SymbolKind.VAR and decl_text.startswith("static const ") and "=" not in decl_text:
-        values = METAL_CONSTANT_INITIALIZERS if sym.framework == "Metal" else CORE_GRAPHICS_CONSTANT_INITIALIZERS
+        values = {
+            "Metal": METAL_CONSTANT_INITIALIZERS,
+            "UserNotifications": USER_NOTIFICATIONS_CONSTANT_INITIALIZERS,
+        }.get(sym.framework, CORE_GRAPHICS_CONSTANT_INITIALIZERS)
         value = values.get(sym.objc_name)
         if value is not None:
             initializer = f" = {value}"
@@ -818,7 +848,7 @@ def _render_enum_definition(
 
     header = placeholder[1].rstrip() if placeholder else decl_text.rstrip(";").rstrip()
     alias = f" {placeholder[2]}" if placeholder else ""
-    tag = re.fullmatch(r"enum\s+([A-Za-z_]\w*)(?:\s*:[^{}]+)?", header)
+    tag = re.fullmatch(r"enum\s+([A-Za-z_]\w*)(?:\s*:\s*([^{}]+))?", header)
     typedef = f"\ntypedef enum {tag[1]} {tag[1]}{suffix};" if tag else ""
     bitmap_flags = bool(tag and tag[1] == "CGBitmapInfo")
     metal = sym.framework == "Metal"
@@ -891,7 +921,7 @@ def _render_enum_definition(
         if opaque:
             return f"enum{suffix} {opaque[1]} : {opaque[2]};\ntypedef enum {opaque[1]}{alias}{suffix};"
         return None
-    if metal_options and tag:
+    if tag and tag[2] and (metal_options or sym.framework == "UserNotifications" and tag[1] in USER_NOTIFICATIONS_OPTIONS_ENUMS):
         # Apple's CF_OPTIONS uses an integer typedef in C++ so callers can
         # assign the result of a bitwise operation to the option type.
         # https://github.com/apple-oss-distributions/CF/blob/dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3/CFAvailability.h
@@ -900,7 +930,7 @@ def _render_enum_definition(
         enum_availability = f" {avail}" if avail else ""
         lines = [
             "#ifdef __cplusplus",
-            f"typedef {base} {name};",
+            f"typedef {base} {name}{enum_availability};",
             f"enum{enum_availability} : {base} {{",
             "#else",
             f"{header} {{",

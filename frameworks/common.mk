@@ -54,6 +54,13 @@ define install-docc-externs
 		"$(1)/docc-externs.txt" "$(STAGE)/$(1).framework/Headers/DocCExterns.h" $(2)
 endef
 
+define install-audio-docc-enums
+	PYTHONPATH="$(abspath ..)" "$(PYTHON)" generate_docc_enums.py \
+		"$(GENERATED_FRAMEWORKS)/$(1).framework/Headers/$(1).h" \
+		"$(1)/docc-enums.txt" "$(STAGE)/$(1).framework/Headers/DocCEnums.h" \
+		--options-macro CF_OPTIONS --anonymous "$(1)/docc-anonymous-enums.txt" $(2)
+endef
+
 # Keep the generated audio exports alongside the C header profile's exports.
 define merge-generated-stub
 @set -eu; \

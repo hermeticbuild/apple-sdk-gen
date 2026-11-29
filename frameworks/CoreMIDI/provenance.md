@@ -24,3 +24,12 @@ functions when the generated CoreMIDI bundle is absent.
 
 - [Client identifier](https://developer.apple.com/documentation/coremidi/midiclientref?language=objc)
 - [Setup identifier](https://developer.apple.com/documentation/coremidi/midisetupref?language=objc)
+
+The enum selection exposes 182 values from 28 complete families found in
+the pinned Apple DocC snapshot. Authored PyObjC API tests and the .NET Apple
+bindings establish the numeric values. The projection uses the documented
+`UInt8`-backed `MIDIUInteger7` alias and preserves option combinations in C++.
+The no-DocC device discovery profile still builds independently.
+
+- [Pinned PyObjC CoreMIDI tests](https://github.com/ronaldoussoren/pyobjc/tree/3da6df922074bfacd677991eb4a57ac65d218b62/pyobjc-framework-CoreMIDI/PyObjCTest)
+- [Pinned .NET CoreMIDI sources](https://github.com/dotnet/macios/tree/c44b15e690f573f900aebc33686cd2f3ecf76a8d/src/CoreMidi)
