@@ -833,6 +833,78 @@ class DocCHeadersTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
 
     @unittest.skipUnless(CLANG, "requires Clang")
+    async def test_coretext_sfnt_union_and_container_layout(self):
+        root = "/documentation/coretext"
+        pages = {}
+
+        def add_record(kind, name, fields, initializers):
+            path = f"{root}/{name.lower()}"
+            references = {}
+            for field, type_name, array in reversed(fields):
+                field_path = f"{path}/{field.lower()}"
+                references[field] = (field, field_path)
+                pages[field_path] = page(field, "property", {
+                    "languages": ["occ"], "platforms": ["macOS"], "tokens": [
+                        {"kind": "typeIdentifier", "text": type_name},
+                        {"kind": "text", "text": f" {field}{array};"},
+                    ],
+                })
+            for index, initializer in enumerate(initializers):
+                label = f"init({':'.join(initializer)}:)"
+                references[f"init-{index}"] = (label, f"{path}/{label.lower()}")
+            pages[path] = {
+                **page(name, "struct", declaration(f"{kind} {name};", "macOS")),
+                "topicSections": [{"identifiers": list(references)}],
+                "references": {
+                    key: {"kind": "symbol", "role": "symbol", "title": title, "url": url}
+                    for key, (title, url) in references.items()
+                },
+            }
+            if kind == "union":
+                pages[path]["metadata"]["externalID"] = f"c:@U@{name}"
+                pages[path]["variantOverrides"] = [{
+                    "traits": [{"interfaceLanguage": "occ"}],
+                    "patch": [{"op": "replace", "path": "/metadata/symbolKind", "value": "union"}],
+                }]
+
+        members = (
+            ("orderedList", "KerxOrderedListHeader", (("nPairs", "uint32_t", ""),)),
+            ("stateTable", "KerxStateHeader", (("nClasses", "uint32_t", ""),)),
+            ("simpleArray", "KerxSimpleArrayHeader", (("rowWidth", "uint32_t", ""),)),
+            ("controlPoint", "KerxControlPointHeader", (
+                ("flags", "uint32_t", ""), ("controlPoints", "uint16_t", "[1]"),
+            )),
+            ("indexArray", "KerxIndexArrayHeader", (("flags", "uint32_t", ""),)),
+        )
+        fields = [(field, name, "") for field, name, _ in members]
+        add_record("union", "KerxFormatSpecificHeader", fields, [(field,) for field, _, _ in fields])
+        add_record("struct", "KerxSubtableHeader", [("length", "uint32_t", ""),
+                   ("fsHeader", "KerxFormatSpecificHeader", "")], [("length", "fsHeader")])
+        for _, name, fields in members:
+            add_record("struct", name, fields, [tuple(field for field, _, _ in fields)])
+
+        docc = DocC(pages)
+        symbols = [await parse_symbol(docc, path, "CoreText") for path in pages]
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = assemble_sdk(Path(directory), "macos", "26.5", {"CoreText": symbols})
+            header = sdk / "System/Library/Frameworks/CoreText.framework/Headers/CoreText.h"
+            result = subprocess.run(
+                [CLANG, "-target", "arm64-apple-macos15", "-ffreestanding", "-std=c11",
+                 "-fsyntax-only", "-Werror", "-include", str(header), "-x", "c", "-"],
+                input=(
+                    'KerxFormatSpecificHeader pairCount = {{.nPairs = 1}};\n'
+                    '_Static_assert(sizeof(KerxControlPointHeader) == 6, "member size");\n'
+                    '_Static_assert(sizeof(KerxFormatSpecificHeader) == 6, "union size");\n'
+                    '_Static_assert(__builtin_offsetof(KerxFormatSpecificHeader, indexArray) == 0, "overlay");\n'
+                    '_Static_assert(sizeof(KerxSubtableHeader) == 10, "container size");\n'
+                    '_Static_assert(_Alignof(KerxSubtableHeader) == 2, "container alignment");\n'
+                    'struct NaturalLayout { char first; uint32_t next; };\n'
+                    '_Static_assert(_Alignof(struct NaturalLayout) == 4, "pack restored");\n'
+                ), text=True, capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(CLANG, "requires Clang")
     async def test_coremedia_callback_fields_have_the_documented_types(self):
         path = "/documentation/coremedia/cmblockbuffercustomblocksource"
         fields = ("version", "AllocateBlock", "FreeBlock", "refCon")
