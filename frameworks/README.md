@@ -87,3 +87,14 @@ for the remaining framework coverage.
 make -C frameworks test-CoreServices test-ApplicationServices \
   CLANG="$LLVM/bin/clang" SDK="$NEW_SDK" RUN=1
 ```
+
+### Public leaf headers
+
+Selected leaf headers forward to the framework umbrella after a typed
+probe confirms a declaration from the original leaf. The staged audio
+and QuartzCore routes require the generated inputs that provide their APIs.
+AVFAudio, CoreGraphics, and CoreText routes are generated only when their
+representative declaration is present in the umbrella.
+
+- [Pinned WebKit include paths](https://github.com/WebKit/WebKit/tree/421dbcb42db46be1a79e0a3939708f0347f21a68/Source)
+- [Pinned Skia font-manager include](https://github.com/google/skia/blob/044893652d327bbd814e942a0d765ccc5031f827/src/utils/mac/SkCTFont.cpp)

@@ -1,7 +1,7 @@
 QUARTZ_CORE_STAGE = $(STAGE)/QuartzCore.framework
 QUARTZ_CORE_COMPLETE_INPUTS = $(and $(call generated-bundle,QuartzCore),$(call generated-bundle,CoreGraphics),$(call generated-bundle,CoreVideo),$(call generated-bundle,Metal))
 QUARTZ_CORE_INTERFACE_HEADERS = CAAnimation CAConstraintLayoutManager CADisplayLink CAMetalDisplayLink \
-	CAMetalLayer CAOpenGLLayer CARenderer CATransaction DocCInterfaces
+	CAMetalLayer CAOpenGLLayer CARenderer CATextLayer CATransaction DocCInterfaces
 QUARTZ_CORE_DOCC_STRING_TYPES = \
 	CAAnimationCalculationMode CAAnimationRotationMode CADynamicRange \
 	CAEmitterLayerEmitterMode CAEmitterLayerEmitterShape CAEmitterLayerRenderMode CAGradientLayerType \

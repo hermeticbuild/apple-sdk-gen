@@ -47,10 +47,7 @@ Foundation aliases these types on LP64, also when included from C++.
  typedef void (*CGScreenRefreshCallback)(unsigned int, const struct CGRect *, void *);
 --- a/Modules/module.modulemap
 +++ b/Modules/module.modulemap
-@@ -1,5 +1,6 @@
+@@ -1,2 +1,3 @@
  framework module CoreGraphics [system] {
-   umbrella header "CoreGraphics.h"
 +  textual header "CGGeometry.h"
-   export *
-   module * { export * }
- }
+   umbrella header "CoreGraphics.h"

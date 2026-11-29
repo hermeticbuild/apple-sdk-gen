@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
@@ -32,6 +33,30 @@ logger = logging.getLogger(__name__)
 # Both paths match macOS 15.2, 15.5, 26.0 and 26.5 SDKs and the deployed
 # macOS 26.5.2 dylibs on each architecture.
 _MACOS_FRAMEWORK_VERSIONS = {"AppKit": "C", "Foundation": "C"}
+
+# Public include paths used by the pinned WebKit clients.
+# https://github.com/WebKit/WebKit/tree/421dbcb42db46be1a79e0a3939708f0347f21a68/Source
+# Skia also imports CoreText/CTFontManager.h.
+# https://github.com/google/skia/blob/044893652d327bbd814e942a0d765ccc5031f827/src/utils/mac/SkCTFont.cpp
+_MACOS_HEADER_ROUTES = {
+    "AVFAudio": {"AVSpeechSynthesis": "AVSpeechBoundaryImmediate"},
+    "CoreGraphics": {
+        "CGBitmapContext": "CGBitmapContextCreate",
+        "CGColor": "CGColorCreate",
+        "CGContext": "CGContextAddArc",
+        "CGDataProvider": "CGDataProviderCopyData",
+        "CGDisplayConfiguration": "CGBeginDisplayConfiguration",
+        "CGFont": "CGFontCanCreatePostScriptSubset",
+        "CGImage": "CGBitmapInfoMake",
+        "CGPath": "CGPathAddArc",
+        "CGWindow": "CGWindowListCopyWindowInfo",
+    },
+    "CoreText": {
+        "CTFont": "CTFontCopyAttribute",
+        "CTFontDescriptor": "CTFontDescriptorCopyAttribute",
+        "CTFontManager": "CTFontManagerCompareFontFamilyNames",
+    },
+}
 
 
 def _macos_install_name(name: str) -> str:
@@ -249,6 +274,13 @@ def _assemble_framework(
     # Linux-generated SDKs must also extract on case-insensitive filesystems.
     seen_names = {normalize("NFC", framework_name).casefold()}
     forwarding_names = [sym.objc_name or sym.title for sym in forwarding_symbols if not sym.parent_identifier]
+    authored_routes = ()
+    if platform_config.name is PlatformName.MACOS:
+        authored_routes = tuple(
+            leaf for leaf, anchor in _MACOS_HEADER_ROUTES.get(framework_name, {}).items()
+            if re.search(rf"\b{anchor}\s*(?:[=(;,])", header_content)
+        )
+        forwarding_names.extend(authored_routes)
     if framework_name == "CoreText":
         # https://developer.apple.com/library/archive/documentation/StringsTextFonts/Conceptual/TextAndWebiPhoneOS/CustomTextProcessing/CustomTextProcessing.html
         forwarding_names.append("SFNTLayoutTypes")
@@ -274,12 +306,12 @@ def _assemble_framework(
     modules_dir = fw_dir / "Modules"
     modules_dir.mkdir(parents=True, exist_ok=True)
 
-    textual_headers = ()
+    textual_headers = tuple(f"{name}.h" for name in authored_routes)
     if framework_name == "AVFAudio" and platform_config.name is PlatformName.MACOS:
         route_header = generate_session_route_header(symbols)
         if route_header is not None:
             (headers_dir / "AVAudioSessionRoute.h").write_text(route_header)
-            textual_headers = ("AVAudioSessionRoute.h",)
+            textual_headers = (*textual_headers, "AVAudioSessionRoute.h")
     modulemap = generate_modulemap(framework_name, textual_headers)
     (modules_dir / "module.modulemap").write_text(modulemap)
 
