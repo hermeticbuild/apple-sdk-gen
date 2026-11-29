@@ -1,0 +1,58 @@
+# Audit macOS frameworks
+
+Start with the [measured findings](investigation.md), the [two-SDK comparison procedure](procedure.md), and the [instructions for a consumer CI job](consumer-capture.md). The per-entry-point command in the procedure produces replayable client tests and TSV differences. The command below is the broader inventory for exploring all installed bundles.
+
+Run the audit after generating and composing an SDK. It reads the three
+SDK trees locally and writes reports to a new directory. The official
+SDK serves as the comparison reference. The build consumes its public
+DocC and OSS inputs separately.
+
+```sh
+generated="$PWD/build/generated/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
+build/inputs/python/bin/python -m tools.framework_audit \
+  --reference-sdk "$(xcrun --show-sdk-path)" \
+  --generated-sdk "$generated" \
+  --composed-sdk "$PWD/build/sdk/MacOSX.sdk" \
+  --llvm "$PWD/build/inputs/llvm" \
+  --target arm64-apple-macos15.0 \
+  --output "$PWD/build/framework-audit"
+```
+
+Repeat `--framework` to select a subset. The default audits every
+top-level bundle under the reference's `System/Library/Frameworks`,
+including header-only bundles. Repeat `--language` to restrict the
+default C, Objective-C, and Objective-C++ routes. Add a differential
+link probe with `--link-probe 'AVFoundation=objc_class AVPlayer'` or
+`--link-probe 'AppKit=global _NSBeep'`.
+
+Read `summary.md` first, then the Markdown report for each framework.
+Its JSON has the full declaration and provider differences, paths,
+module-import diagnostics, and supplemental headers the compiler could
+not measure. `inputs.json` records SDK identities. These output files
+are local audit artifacts.
+
+## Reading the results
+
+- Declaration inventory follows the framework umbrella and attempts its
+  remaining public headers together. Forwarding headers count as include
+  paths. A failed supplemental route retains the umbrella observations
+  and lists the unmeasured headers. A failed umbrella makes absence
+  ambiguous for that language. The inventory attributes declarations to
+  the bundle that supplies them. Imported declarations in other bundles
+  are audited under their own framework. C and Objective-C record rows
+  include Clang layout measurements where available. Macro differences
+  compare preprocessed definitions. C++ template and Swift API coverage
+  are outside this audit.
+- DocC headers are probed with the generated bundle in front of the
+  composed SDK's dependencies. If it fails to parse, an explicit class
+  or selector in the generated text is still a candidate. A name match
+  alone can also be a reference to a type or a forward declaration.
+  Compile a candidate with its dependencies and verify its public
+  provenance before installing it.
+- Linker differences follow embedded stubs and explicit reexports,
+  recording providers and routes. Explicit Swift-mangled exports are
+  outside the C-family audit. The report exposes unresolved providers
+  and which slice was read. A reference arm64e slice can model an arm64
+  client link. Use a differential link probe to check that behavior for
+  a specific symbol. Dependency and deployment claims are scoped to the
+  compiler and target in the report.
