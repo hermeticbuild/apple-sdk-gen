@@ -22,6 +22,7 @@ int main(void) {
     @autoreleasepool {
         NSString *prefix = [NSString stringWithUTF8String:"sdk"];
         NSString *text = [prefix stringByAppendingString:@" probe"];
+        NSDictionary<NSString *, NSString *> *lookup = @{prefix: text};
         NSRange range = [text rangeOfString:@"probe"];
         NSArray<NSString *> *items = [NSArray arrayWithObject:text];
         NSArray<NSString *> *desktop = NSSearchPathForDirectoriesInDomains(NSDesktopDirectory, NSUserDomainMask, NO);
@@ -32,6 +33,7 @@ int main(void) {
 
         if (range.location != 4 || range.length != 5 || NSMaxRange(NSMakeRange(4, 5)) != 9 ||
             items.count != 1 || ![items.firstObject isEqualToString:@"sdk probe"] ||
+            ![lookup[@"sdk"] isEqualToString:text] ||
             ![desktop.firstObject isEqualToString:@"~/Desktop"] || nameKey.length == 0 ||
             attributeKey.length == 0 || calendar.length == 0 || exceptionName.length == 0 ||
             observationOptions != 3)

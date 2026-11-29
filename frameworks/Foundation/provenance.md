@@ -10,6 +10,10 @@ and the Objective-C collection methods. The runtime probe checks range
 layout and by-value returns as well as behavior for the supported classes.
 Other Foundation features require additional declarations and probes.
 
+Apple’s pinned DocC page for [NSString](https://developer.apple.com/documentation/foundation/nsstring)
+lists `NSCopying` under “Conforms To”. The pinned [open-source NSString declaration](https://github.com/swiftlang/swift-corelibs-foundation/blob/c078b15534d3463a0368b03ae3eee8504dbd8311/Sources/Foundation/NSString.swift#L218)
+also declares this conformance. Objective-C dictionary literals require keys conforming to `NSCopying`.
+
 The Foundation enum, option, and nullability macros delegate to the
 corresponding definitions in the staged Apple OSS CoreFoundation headers.
 The composed SDK probe uses an `NS_ENUM` type and a declaration inside a
