@@ -1,5 +1,6 @@
 CFAllocatorAllocateBytes
 CFAllocatorReallocateBytes
+CFBundleIsArchitectureLoadable
 CFBundleIsExecutableLoadable
 CFBundleIsExecutableLoadableForURL
 CFStringCreateStringWithValidatedFormat
