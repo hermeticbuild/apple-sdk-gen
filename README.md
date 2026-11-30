@@ -35,6 +35,22 @@ packages both sysroots. See the
 [release build instructions](release/README.md) for offline builds and
 framework selection.
 
+### Update public framework header filenames
+
+The generator uses [the 26.5 filename inventory](tools/apple_sdk_gen/supplements/data/framework_headers_macos_26.5.json)
+to select and spell DocC forwarding headers. The inventory records the direct
+`.h` filenames in each public framework’s `Headers/` directory and the SDK build
+that supplied them. To refresh it, use a Mac with the reference build pinned in
+the SDK lock.
+
+```sh
+python3 tools/update_framework_header_paths.py "$(xcrun --sdk macosx --show-sdk-path)"
+```
+
+Only this update reads the reference framework directory listing. Ordinary
+builds read the checked-in inventory. Declarations come from DocC and the
+framework recipes. A listed filename alone does not add a header.
+
 ### Output layout
 
 The composed build produces two archives in `build/sdk/`.

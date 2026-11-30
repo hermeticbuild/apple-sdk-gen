@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import logging
 import re
 from collections.abc import Collection
@@ -182,6 +183,14 @@ def assemble_sdk(
         and location_essentials.FRAMEWORK not in excluded
     )
 
+    inventory = Path(__file__).parents[1] / "supplements/data" / f"framework_headers_macos_{sdk_version}.json"
+    if inventory.is_file():
+        public_headers = json.loads(inventory.read_text())["frameworks"]
+    else:
+        public_headers = {}
+        logger.warning("No public framework filename inventory for macOS %s. "
+                       "Only explicitly implemented header paths will be available.", sdk_version)
+
     # Generate each framework
     for fw_name, symbols in frameworks.items():
         # Apply name mapping (doc API name → real framework name)
@@ -195,6 +204,7 @@ def assemble_sdk(
             all_frameworks=frameworks,
             tbd_targets=tbd_targets,
             platform_config=cfg,
+            public_headers=public_headers.get(mapped_name, ()),
             split_location=split_location and mapped_name == "CoreLocation",
         )
 
@@ -235,6 +245,7 @@ def _assemble_framework(
     all_frameworks: dict[str, list[Symbol]],
     tbd_targets: list[str],
     platform_config: PlatformConfig,
+    public_headers: Collection[str],
     split_location: bool = False,
 ) -> None:
     fw_dir = sdk_root / "System" / "Library" / "Frameworks" / f"{framework_name}.framework"
@@ -269,37 +280,44 @@ def _assemble_framework(
         header_content = supplement_legacy_enums(header_content)
     (headers_dir / f"{framework_name}.h").write_text(essentials_header + header_content)
 
-    # Generate per-symbol stub headers for import compatibility
-    # (e.g. #import <UIKit/UIView.h> → re-exports umbrella)
-    # Linux-generated SDKs must also extract on case-insensitive filesystems.
-    seen_names = {normalize("NFC", framework_name).casefold()}
-    forwarding_names = [sym.objc_name or sym.title for sym in forwarding_symbols if not sym.parent_identifier]
+    # DocC names are candidate imports. The SDK filename inventory supplies
+    # their public spelling, including on case-sensitive cross-build hosts.
+    candidates = {
+        normalize("NFC", sym.objc_name or sym.title).casefold()
+        for sym in forwarding_symbols if not sym.parent_identifier and (sym.objc_name or sym.title)
+    }
+    forwarding_headers = {
+        name for name in public_headers if normalize("NFC", name[:-2]).casefold() in candidates
+    }
     authored_routes = ()
     if platform_config.name is PlatformName.MACOS:
         authored_routes = tuple(
             leaf for leaf, anchor in _MACOS_HEADER_ROUTES.get(framework_name, {}).items()
             if re.search(rf"\b{anchor}\s*(?:[=(;,])", header_content)
         )
-        forwarding_names.extend(authored_routes)
+        forwarding_headers.update(f"{name}.h" for name in authored_routes)
     if framework_name == "CoreText":
         # https://developer.apple.com/library/archive/documentation/StringsTextFonts/Conceptual/TextAndWebiPhoneOS/CustomTextProcessing/CustomTextProcessing.html
-        forwarding_names.append("SFNTLayoutTypes")
-    for name in forwarding_names:
-        # Skip names that aren't valid header filenames
-        if not name or not name.isidentifier() or len(name) > 200:
-            continue
-        filename_key = normalize("NFC", name).casefold()
-        if filename_key in seen_names:
-            continue
-        seen_names.add(filename_key)
-        stub = (
-            f"// Auto-generated stub \u2014 all declarations are in {framework_name}.h\n"
-            f"#import <{framework_name}/{framework_name}.h>\n"
-        )
-        (headers_dir / f"{name}.h").write_text(stub)
+        forwarding_headers.add("SFNTLayoutTypes.h")
+    umbrella = f"{framework_name}.h".casefold()
+    forwarding_headers = {name for name in forwarding_headers if name.casefold() != umbrella}
+    stub = (
+        f"// Auto-generated stub \u2014 all declarations are in {framework_name}.h\n"
+        f"#import <{framework_name}/{framework_name}.h>\n"
+    )
+    # Rebuilds can reuse output from the old per-symbol generator. Remove
+    # only its exact wrappers, including obsolete case spellings on macOS.
+    stub_bytes = stub.encode()
+    for previous in headers_dir.glob("*.h"):
+        if (previous.name not in forwarding_headers and not previous.is_symlink()
+                and previous.is_file() and previous.stat().st_size == len(stub_bytes)
+                and previous.read_bytes() == stub_bytes):
+            previous.unlink()
+    for name in sorted(forwarding_headers):
+        (headers_dir / name).write_text(stub)
     if macos_cfnetwork:
         for name in CFNETWORK_LEGACY_HEADER_NAMES:
-            if name.casefold() not in seen_names:
+            if f"{name}.h" not in forwarding_headers:
                 (headers_dir / f"{name}.h").write_text("#pragma once\n#include <CFNetwork/CFNetwork.h>\n")
 
     # Modules
