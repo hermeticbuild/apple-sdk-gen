@@ -2,6 +2,7 @@
 
 #include <CoreFoundation/CoreFoundation.h>
 #include <dispatch/dispatch.h>
+#include <os/availability.h>
 #include <stdint.h>
 
 /* C declarations from Apple's FSEvents DocC pages. Git's Darwin fsmonitor
@@ -25,11 +26,15 @@ typedef void (*FSEventStreamCallback)(ConstFSEventStreamRef stream, void *info,
     const FSEventStreamEventId *ids);
 
 #define kFSEventStreamEventIdSinceNow UINT64_MAX
+#define kFSEventStreamEventExtendedDataPathKey CFSTR("path")
+#define kFSEventStreamEventExtendedFileIDKey CFSTR("fileID")
 
 enum {
+    kFSEventStreamCreateFlagUseCFTypes API_AVAILABLE(macos(10.5)) = 0x01,
     kFSEventStreamCreateFlagNoDefer = 0x02,
     kFSEventStreamCreateFlagWatchRoot = 0x04,
     kFSEventStreamCreateFlagFileEvents = 0x10,
+    kFSEventStreamCreateFlagUseExtendedData API_AVAILABLE(macos(10.13)) = 0x40,
 };
 
 enum {
@@ -65,8 +70,11 @@ CF_EXPORT FSEventStreamRef FSEventStreamCreate(CFAllocatorRef allocator,
     CFArrayRef paths, FSEventStreamEventId since, CFTimeInterval latency,
     FSEventStreamCreateFlags flags);
 CF_EXPORT FSEventStreamEventId FSEventsGetCurrentEventId(void);
+CF_EXPORT void FSEventStreamScheduleWithRunLoop(FSEventStreamRef stream, CFRunLoopRef runLoop,
+    CFStringRef runLoopMode) API_DEPRECATED("Use FSEventStreamSetDispatchQueue instead.", macos(10.5, 13.0));
 CF_EXPORT void FSEventStreamSetDispatchQueue(FSEventStreamRef stream, dispatch_queue_t queue);
 CF_EXPORT Boolean FSEventStreamStart(FSEventStreamRef stream);
+CF_EXPORT void FSEventStreamFlushSync(FSEventStreamRef stream) API_AVAILABLE(macos(10.5));
 CF_EXPORT void FSEventStreamStop(FSEventStreamRef stream);
 CF_EXPORT void FSEventStreamInvalidate(FSEventStreamRef stream);
 CF_EXPORT void FSEventStreamRelease(FSEventStreamRef stream);

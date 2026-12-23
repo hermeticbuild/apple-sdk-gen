@@ -478,6 +478,9 @@ def generate_umbrella_header(
         sym.usr for sym in groups["typedef"] if sym.usr and sym.objc_declaration and
         re.fullmatch(r"typedef\s+NSString\s*\*\s*\w+\s*;", sym.objc_declaration.render().strip())
     }
+    # Clients reference NSErrorDomain by USR. Its NSString * typedef lives in Foundation.
+    # https://developer.apple.com/documentation/foundation/nserrordomain?language=objc
+    objc_string_types.add("c:@T@NSErrorDomain")
 
     forward_classes = external_classes | {sym.objc_name for sym in groups.get("class", [])}
     forward_protocols = {sym.objc_name for sym in groups.get("protocol", [])}
@@ -768,7 +771,10 @@ def _render_symbol_declaration(sym: Symbol, objc_string_types: set[str]) -> str 
     if not sym.objc_declaration:
         return None
 
-    decl_text = sym.objc_declaration.render().strip()
+    if sym.kind == SymbolKind.FUNC:
+        decl_text = _render_c_callbacks(sym.objc_declaration, TokenKind.INTERNAL_PARAM).strip()
+    else:
+        decl_text = sym.objc_declaration.render().strip()
     if not decl_text:
         return None
 
@@ -1197,7 +1203,7 @@ def _normalize_struct_field(child: Symbol) -> str | None:
     """
     # Prefer ObjC declaration
     if child.objc_declaration:
-        decl = _render_c_field(child.objc_declaration).strip()
+        decl = _render_c_callbacks(child.objc_declaration, TokenKind.IDENTIFIER).strip()
         if re.match(r"extern\b", decl):
             return None
         if decl:
@@ -1215,23 +1221,25 @@ def _normalize_struct_field(child: Symbol) -> str | None:
     return None
 
 
-def _render_c_field(declaration: Declaration) -> str:
-    # DocC can put a whole abstract callback type in one token, followed by
-    # the field name in a separate token. Put that name in the pointer slot.
-    tokens = [token for token in declaration.tokens if token.text.strip()]
-    if tokens and tokens[-1].kind == TokenKind.TEXT and tokens[-1].text.strip() == ";":
-        tokens.pop()
-    if [token.kind for token in tokens] != [TokenKind.TYPE_IDENTIFIER, TokenKind.IDENTIFIER]:
-        return declaration.render()
-
-    callback, name = tokens
-    return_type, _, parameters = callback.text.partition("(*)")
-    # The slot must precede the parameter list. Leave nested declarators alone.
-    if "(" in return_type or not (parameters.startswith("(") and parameters.endswith(")")):
-        return declaration.render()
-
-    named_callback = replace(callback, text=f"{return_type}(*{name.text}){parameters}")
-    return replace(declaration, tokens=[named_callback]).render()
+def _render_c_callbacks(declaration: Declaration, name_kind: TokenKind) -> str:
+    # DocC can put the whole abstract callback type in one token and the
+    # parameter or field name in the next. Only fill the outer pointer slot.
+    tokens = declaration.tokens.copy()
+    for index in reversed(range(len(tokens))):
+        token = tokens[index]
+        if token.kind != TokenKind.TYPE_IDENTIFIER:
+            continue
+        callback = re.fullmatch(r"([^()]+)\(([*^])\)(\(.*\))", token.text, re.DOTALL)
+        if not callback:
+            continue
+        name_index = index + 1
+        while name_index < len(tokens) and not tokens[name_index].text.strip():
+            name_index += 1
+        if name_index < len(tokens) and tokens[name_index].kind == name_kind:
+            return_type, pointer, parameters = callback.groups()
+            text = f"{return_type}({pointer}{tokens[name_index].text}){parameters}"
+            tokens[index:name_index + 1] = [replace(token, text=text)]
+    return replace(declaration, tokens=tokens).render()
 
 
 # Maps Swift types seen in struct fields to their C equivalents

@@ -4,7 +4,7 @@ include ../../frameworks/common.mk
 
 FRAMEWORK_TESTS := test-foundation-macros test-coregraphics test-security test-network \
 	test-modelio test-modelio-modules test-objc-property test-autosync-reminder test-charconv test-docc-externs \
-	test-iosurface test-uniform-types test-usernotifications-response
+	test-iosurface test-uniform-types test-usernotifications-response test-videotoolbox
 .PHONY: test $(FRAMEWORK_TESTS) test-avrouting test-metalkit
 test: $(FRAMEWORK_TESTS)
 
@@ -45,6 +45,10 @@ test-autosync-reminder:
 test-usernotifications-response:
 	"$(CLANG)" --target=arm64-apple-macos15.0 -isysroot "$(SDK)" \
 		-fobjc-arc -fblocks -Wall -Werror -fsyntax-only usernotifications-response.m
+
+test-videotoolbox:
+	"$(CLANG)" --no-default-config --target=arm64-apple-macos15.4 -isysroot "$(SDK)" \
+		-fblocks -Wall -Werror -fsyntax-only -x c videotoolbox.c -x objective-c videotoolbox.c
 
 test-charconv:
 	@set -eu; \

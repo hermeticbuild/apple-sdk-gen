@@ -245,7 +245,13 @@ class DarwinLibrariesTest(unittest.TestCase):
     def test_macos_26_5_provides_objc_compiler_entry_points(self):
         libraries = select_darwin_libraries("26.5", DATA_PATH)
         objc = yaml.safe_load(libraries["libobjc.A"].replace("--- !tapi-tbd", "---"))
-        required = {"__objc_empty_cache", "_objc_getProperty", "_objc_msgSendSuper2", "_objc_setProperty_atomic"}
+        required = {
+            "___objc_personality_v0",
+            "__objc_empty_cache",
+            "_objc_getProperty",
+            "_objc_msgSendSuper2",
+            "_objc_setProperty_atomic",
+        }
         for symbol in sorted(required):
             with self.subTest(symbol=symbol):
                 targets = {

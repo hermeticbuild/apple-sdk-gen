@@ -69,6 +69,15 @@ FSEvents child and keeps the CoreServices header route. The arm64 fixtures
 create, start and stop a stream through the CoreServices reexport, using both
 textual inclusion and `CoreServices.FSEvents`.
 
+The DocC C variants give the values of [UseCFTypes](https://developer.apple.com/documentation/coreservices/1455376-fseventstreamcreateflags/kfseventstreamcreateflagusecftypes?language=objc)
+and [UseExtendedData](https://developer.apple.com/documentation/coreservices/1455376-fseventstreamcreateflags/kfseventstreamcreateflaguseextendeddata?language=objc),
+and the signatures and availability of [ScheduleWithRunLoop](https://developer.apple.com/documentation/coreservices/1447824-fseventstreamschedulewithrunloop?language=objc)
+and [FlushSync](https://developer.apple.com/documentation/coreservices/1445629-fseventstreamflushsync?language=objc).
+DocC identifies the macOS 10.13 [path](https://developer.apple.com/documentation/coreservices/kfseventstreameventextendeddatapathkey?language=objc)
+and [file ID](https://developer.apple.com/documentation/coreservices/kfseventstreameventextendedfileidkey?language=objc)
+keys as macros but omits their expansions. The [macios binding](https://github.com/dotnet/macios/blob/0ce48694987fcd2d21d3f4562c42b0fe988b29cd/src/CoreServices/FSEvents.cs#L443-L447)
+uses the string keys `path` and `fileID`. Only the two functions require exports.
+
 - [Apple File System Events API](https://developer.apple.com/documentation/coreservices/file_system_events)
 - [C context and member declarations](https://developer.apple.com/documentation/coreservices/fseventstreamcontext?language=objc)
 - [Git Darwin fallback declarations and flag values](https://github.com/git/git/blob/a018953688f1b10bddf91bff8747068f5f4746a4/compat/fsmonitor/fsm-darwin-gcc.h)

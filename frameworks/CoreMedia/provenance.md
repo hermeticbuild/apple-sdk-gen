@@ -47,8 +47,8 @@ audio format and sample-buffer operations use CoreAudioTypes' records.
 The pinned DocC initializer and field pages establish the record layouts
 for `CMBufferCallbacks`, `CMSampleTimingInfo`, and `CMTimeMapping`.
 The queue and sample iterators invoke their callbacks during the call.
-The projection restores the nested callback declarators and marks them
-`noescape`. Escaping handler APIs retain their separate block typedefs.
+The projection uses CoreMedia typedefs and marks these callbacks `noescape`.
+Escaping handler APIs retain their separate block typedefs.
 
 The pinned DocC pages for `CMTimeGetSeconds`, `CMTimeMakeWithSeconds`, and
 `CMSampleBufferCreateWithMakeDataReadyHandler` supply the three local
