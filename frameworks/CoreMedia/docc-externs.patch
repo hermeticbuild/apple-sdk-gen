@@ -1,4 +1,4 @@
-# Restore callback declarators using the synchronous iterator contracts.
+# Use CoreMedia typedefs and mark synchronous iterator callbacks noescape.
 # https://developer.apple.com/documentation/coremedia/cmbufferqueuecallforeachbuffer(_:callback:refcon:)?language=objc
 # https://developer.apple.com/documentation/coremedia/cmbufferqueueresetwithcallback(_:callback:refcon:)?language=objc
 # https://developer.apple.com/documentation/coremedia/cmsamplebuffercallforeachsample(_:callback:refcon:)?language=objc
@@ -7,7 +7,7 @@
 --- DocCExterns.h
 +++ DocCExterns.h
 @@ -100 +100 @@
--extern OSStatus CMBufferQueueCallForEachBuffer(CMBufferQueueRef queue, int (*)(const void *, void *)callback, void *refcon) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
+-extern OSStatus CMBufferQueueCallForEachBuffer(CMBufferQueueRef queue, int (*callback)(const void *, void *), void *refcon) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
 +extern OSStatus CMBufferQueueCallForEachBuffer(CMBufferQueueRef queue, __attribute__((noescape)) OSStatus (*callback)(CMBufferRef, void *), void *refcon) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
 @@ -102 +102 @@
 -extern CMBufferRef CMBufferQueueCopyHead(CMBufferQueueRef queue) API_AVAILABLE(ios(17.0), macCatalyst(17.0), macos(14.0), tvos(17.0), visionos(1.0), watchos(10.0));
@@ -18,15 +18,15 @@
 +extern CMBufferRef CMBufferQueueDequeueAndRetain(CMBufferQueueRef queue) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0)) CF_RETURNS_RETAINED;
 +extern CMBufferRef CMBufferQueueDequeueIfDataReadyAndRetain(CMBufferQueueRef queue) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0)) CF_RETURNS_RETAINED;
 @@ -133 +133 @@
--extern OSStatus CMBufferQueueResetWithCallback(CMBufferQueueRef queue, void (*)(const void *, void *)callback, void *refcon) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
+-extern OSStatus CMBufferQueueResetWithCallback(CMBufferQueueRef queue, void (*callback)(const void *, void *), void *refcon) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
 +extern OSStatus CMBufferQueueResetWithCallback(CMBufferQueueRef queue, __attribute__((noescape)) void (*callback)(CMBufferRef, void *), void *refcon) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
 @@ -150 +150 @@
 -extern CFDictionaryRef CMCopyDictionaryOfAttachments(CFAllocatorRef allocator, CMAttachmentBearerRef target, CMAttachmentMode attachmentMode) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
 +extern CFDictionaryRef CMCopyDictionaryOfAttachments(CFAllocatorRef allocator, CMAttachmentBearerRef target, CMAttachmentMode attachmentMode) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0)) CF_RETURNS_RETAINED;
 @@ -192,3 +192,3 @@
--extern OSStatus CMSampleBufferCallBlockForEachSample(CMSampleBufferRef sbuf, int (^)(struct opaqueCMSampleBuffer *, long)handler) API_AVAILABLE(ios(8.0), macCatalyst(13.1), macos(10.10), tvos(9.0), visionos(1.0), watchos(6.0));
+-extern OSStatus CMSampleBufferCallBlockForEachSample(CMSampleBufferRef sbuf, int (^handler)(struct opaqueCMSampleBuffer *, long)) API_AVAILABLE(ios(8.0), macCatalyst(13.1), macos(10.10), tvos(9.0), visionos(1.0), watchos(6.0));
 -#endif
--extern OSStatus CMSampleBufferCallForEachSample(CMSampleBufferRef sbuf, int (*)(struct opaqueCMSampleBuffer *, long, void *)callback, void *refcon) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
+-extern OSStatus CMSampleBufferCallForEachSample(CMSampleBufferRef sbuf, int (*callback)(struct opaqueCMSampleBuffer *, long, void *), void *refcon) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
 +extern OSStatus CMSampleBufferCallBlockForEachSample(CMSampleBufferRef sbuf, __attribute__((noescape)) OSStatus (^handler)(CMSampleBufferRef, CMItemCount)) API_AVAILABLE(ios(8.0), macCatalyst(13.1), macos(10.10), tvos(9.0), visionos(1.0), watchos(6.0));
 +#endif
 +extern OSStatus CMSampleBufferCallForEachSample(CMSampleBufferRef sbuf, __attribute__((noescape)) OSStatus (*callback)(CMSampleBufferRef, CMItemCount, void *), void *refcon) API_AVAILABLE(ios(4.0), macCatalyst(13.1), macos(10.7), tvos(9.0), visionos(1.0), watchos(6.0));
