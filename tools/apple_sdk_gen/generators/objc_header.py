@@ -478,6 +478,9 @@ def generate_umbrella_header(
         sym.usr for sym in groups["typedef"] if sym.usr and sym.objc_declaration and
         re.fullmatch(r"typedef\s+NSString\s*\*\s*\w+\s*;", sym.objc_declaration.render().strip())
     }
+    # Clients reference NSErrorDomain by USR. Its NSString * typedef lives in Foundation.
+    # https://developer.apple.com/documentation/foundation/nserrordomain?language=objc
+    objc_string_types.add("c:@T@NSErrorDomain")
 
     forward_classes = external_classes | {sym.objc_name for sym in groups.get("class", [])}
     forward_protocols = {sym.objc_name for sym in groups.get("protocol", [])}

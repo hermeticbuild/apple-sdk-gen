@@ -900,6 +900,19 @@ void deliver(id<{protocol}> delegate, void (^completion)(void)) {{
             header = assemble_header(Path(directory), "macos", await docc.symbols())
             self.assertIn("#import <AppKit/AppKit.h>", header.read_text())
 
+    async def test_guards_foundation_error_domains_without_a_local_typedef(self):
+        path = "/documentation/videotoolbox/vtframeprocessorerrordomain"
+        docc = DocC({path: page("VTFrameProcessorErrorDomain", "var", {
+            "languages": ["occ"], "tokens": [
+                {"kind": "text", "text": "extern "},
+                {"kind": "typeIdentifier", "text": "NSErrorDomain", "preciseIdentifier": "c:@T@NSErrorDomain"},
+                {"kind": "text", "text": " const VTFrameProcessorErrorDomain;"},
+            ],
+        })})
+        symbol = await parse_symbol(docc, path, "VideoToolbox")
+        header = generate_umbrella_header("VideoToolbox", [symbol])
+        self.assertIn("#ifdef __OBJC__\nextern NSErrorDomain const VTFrameProcessorErrorDomain;\n#endif", header)
+
     async def test_separates_return_type_from_function_name(self):
         # DocC's CFRetain declaration has no whitespace token before CFRetain.
         retain_declaration = {
