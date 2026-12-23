@@ -38,6 +38,13 @@ The source-backed export selection uses:
   define all three, and the installed macOS 26.5.2 runtime exports them
   from `/usr/lib/libobjc.A.dylib`. The OpenCV Cocoa backend imports
   them through compiler-generated code.
+  [Clang 21.1.6](https://github.com/llvm/llvm-project/blob/a832a5222e489298337fbb5876f8dcaf072c5cca/clang/lib/CodeGen/CGException.cpp#L103)
+  emits `__objc_personality_v0` for Objective-C exception handling, including
+  cleanup of `__block` captures. The pinned objc4
+  [ABI header](https://github.com/apple-oss-distributions/objc4/blob/ebfe77e64331034c867285a95d3ac205203291d5/runtime/objc-abi.h#L385-L394)
+  declares it and the [runtime](https://github.com/apple-oss-distributions/objc4/blob/ebfe77e64331034c867285a95d3ac205203291d5/runtime/objc-exception.mm#L300-L325)
+  defines it. On macOS 26.5.2 an arm64 block client binds the Mach-O name
+  `___objc_personality_v0` through `/usr/lib/libobjc.A.dylib`.
 - [LLVM 23.1.2 Darwin libc++ ABI lists](https://github.com/llvm/llvm-project/tree/85ac560262434c9ccfc0c183ec22d4138ed647fb/libcxx/lib/abi)
   and [libc++abi export lists](https://github.com/llvm/llvm-project/tree/85ac560262434c9ccfc0c183ec22d4138ed647fb/libcxxabi/lib).
   Retain symbols present in the selected ABI and the corresponding

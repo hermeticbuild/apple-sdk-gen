@@ -6741,6 +6741,7 @@
                 "NSObject.isa"
               ],
               "symbols": [
+                "___objc_personality_v0",
                 "__objc_empty_cache",
                 "__objc_flush_caches",
                 "__objc_msgForward",
