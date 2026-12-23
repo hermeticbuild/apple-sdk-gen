@@ -936,6 +936,23 @@ void deliver(id<{protocol}> delegate, void (^completion)(void)) {{
             header = assemble_header(Path(directory), "macos", await docc.symbols()).read_text()
         self.assertIn("extern CFTypeRef CFRetain(CFTypeRef cf);", header)
 
+    async def test_renders_callback_parameter_names_inside_abstract_declarators(self):
+        # VTFrameSilo's DocC declarations put the entire callback type in one token.
+        docc = DocC({"/documentation/foundation/visit": page("Visit", "func", {
+            "languages": ["occ"], "tokens": [
+                {"kind": "text", "text": "int Visit("},
+                {"kind": "typeIdentifier", "text": "int (^)(struct Sample *)"},
+                {"kind": "internalParam", "text": "handler"},
+                {"kind": "text", "text": ", "},
+                {"kind": "typeIdentifier", "text": "int (*)(void *,\nstruct Sample *)"},
+                {"kind": "internalParam", "text": "callback"},
+                {"kind": "text", "text": ", void (*alreadyNamed)(int (*)(void)));"},
+            ],
+        })})
+        header = generate_umbrella_header("Foundation", await docc.symbols())
+        self.assertIn("int Visit(int (^handler)(struct Sample *), int (*callback)(void *,\nstruct Sample *), "
+                      "void (*alreadyNamed)(int (*)(void)));", header)
+
     @unittest.skipUnless(CLANG, "requires Clang")
     async def test_renders_callback_typedefs_with_names_inside_the_declarator(self):
         docc = DocC({
